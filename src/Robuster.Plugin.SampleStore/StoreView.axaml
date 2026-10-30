@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Robuster.Plugin.SampleStore.StoreView">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <StackPanel Spacing="5" Margin="0,0,0,24">
+            <TextBlock Classes="pageTitle" Text="Каталог сообщества" />
+            <TextBlock Classes="subtitle" Text="Пример расширения лаунчера для модов и ресурс-паков." />
+        </StackPanel>
+        <Border Grid.Row="1" Classes="notice" Margin="0,0,0,22">
+            <TextBlock Text="Это демонстрационный каталог. Загрузка и установка ещё не подключены."
+                       FontSize="13" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+        </Border>
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+            <Border Background="{StaticResource Card}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="10" ClipToBounds="True" VerticalAlignment="Top">
+                <StackPanel>
+                    <Border Classes="rowCard" Padding="24">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="9" Margin="0,0,24,0">
+                                <TextBlock Text="Dark Neon RSI Pack" FontSize="17" FontWeight="SemiBold" />
+                                <TextBlock Text="Ресурс-пак" FontSize="11" Foreground="{StaticResource AccentInk}" />
+                                <TextBlock Text="Альтернативные текстуры оборудования и освещения станции."
+                                           FontSize="13" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary" Content="Недоступно" IsEnabled="False" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="rowCard" Padding="24">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="9" Margin="0,0,24,0">
+                                <TextBlock Text="Quick Radial Hotkeys" FontSize="17" FontWeight="SemiBold" />
+                                <TextBlock Text="Модификация Harmony" FontSize="11" Foreground="{StaticResource AccentInk}" />
+                                <TextBlock Text="Настраиваемое радиальное меню для быстрых действий в игре."
+                                           FontSize="13" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary" Content="Недоступно" IsEnabled="False" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="rowCard" Padding="24">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="9" Margin="0,0,24,0">
+                                <TextBlock Text="Atmospheric Deep Space Audio" FontSize="17" FontWeight="SemiBold" />
+                                <TextBlock Text="Звуковой пак" FontSize="11" Foreground="{StaticResource AccentInk}" />
+                                <TextBlock Text="Звуки лобби и станции с атмосферой далёкого космоса."
+                                           FontSize="13" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary" Content="Недоступно" IsEnabled="False" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Robuster.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Robuster.Core\Robuster.Core.csproj" />
+    <ProjectReference Include="..\..\src\Robuster.Engine\Robuster.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Robuster.Modding\Robuster.Modding.csproj" />
+    <ProjectReference Include="..\..\src\Robuster.Extensibility\Robuster.Extensibility.csproj" />
+    <ProjectReference Include="..\..\src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+</Project>

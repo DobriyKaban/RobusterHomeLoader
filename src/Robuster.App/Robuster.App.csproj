@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Robuster.App</RootNamespace>
+    <ApplicationIcon>Assets\Robuster.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Robuster.Core\Robuster.Core.csproj" />
+    <ProjectReference Include="..\Robuster.Engine\Robuster.Engine.csproj" />
+    <ProjectReference Include="..\Robuster.Modding\Robuster.Modding.csproj" />
+    <ProjectReference Include="..\Robuster.Extensibility\Robuster.Extensibility.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Diagnostics" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="NAudio" />
+    <PackageReference Include="NAudio.Vorbis" />
+  </ItemGroup>
+
+</Project>

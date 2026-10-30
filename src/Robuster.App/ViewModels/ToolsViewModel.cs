@@ -1,0 +1,983 @@
+using System.Collections.ObjectModel;
+using System.Reflection.Metadata;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Robuster.App.Services;
+using Robuster.Engine.Content;
+using Serilog;
+
+namespace Robuster.App.ViewModels;
+
+public sealed record ToolInfo(string Id, string Title, string Description, string IconKind);
+
+public sealed record BreadcrumbSegment(string Label, string Prefix);
+
+public partial class RsiStateViewModel : ObservableObject
+{
+    public required string Name { get; init; }
+    public required Avalonia.Media.Imaging.Bitmap[] Frames { get; init; }
+    public required double[] DelaysMs { get; init; }
+    public required int FrameWidth { get; init; }
+    public required int FrameHeight { get; init; }
+    [ObservableProperty] private int _frameIndex;
+    public Avalonia.Media.Imaging.Bitmap CurrentFrame => Frames[Math.Clamp(FrameIndex, 0, Frames.Length - 1)];
+    public string FrameLabel => $"{FrameIndex + 1}/{Frames.Length}";
+}
+
+public partial class DiffEntryViewModel : ObservableObject
+{
+    public required Robuster.Engine.Content.ContentDiffKind Kind { get; init; }
+    public required string Path { get; init; }
+    public required string SizeDisplay { get; init; }
+    public string KindLabel => Kind switch
+    {
+        Robuster.Engine.Content.ContentDiffKind.Added => "+",
+        Robuster.Engine.Content.ContentDiffKind.Removed => "-",
+        _ => "~"
+    };
+}
+
+public partial class PrototypeMatchViewModel : ObservableObject
+{
+    public required string Path { get; init; }
+    public required string Snippet { get; init; }
+    public required string MatchedLine { get; init; }
+}
+
+public sealed record LintReportEntry(string ModName, string Hook, string Target, bool Found);
+
+public partial class ContentSourceItemViewModel : ObservableObject
+{
+    public required ContentDatabaseSource Source { get; init; }
+    public string Title => Source.Title;
+    public string Path => Source.Path;
+    public string SizeDisplay => TimeFormat.SizeLabel(Source.SizeBytes);
+    [ObservableProperty] private bool _isSelected;
+}
+
+public partial class VersionItemViewModel : ObservableObject
+{
+    public required ContentVersionInfo Info { get; init; }
+    public string Title => Info.DisplayTitle;
+    public string TimeAgoDisplay => TimeFormat.TimeAgo(Info.LastUsed);
+    public string StatsDisplay => $"{Info.FileCount} files • {TimeFormat.SizeLabel(Info.TotalSizeBytes)}";
+    [ObservableProperty] private bool _isSelected;
+}
+
+public partial class FolderNodeViewModel : ObservableObject
+{
+    public required string Name { get; init; }
+    public required string Prefix { get; init; }
+    public required int TotalFiles { get; init; }
+    public string CountDisplay => TotalFiles.ToString();
+    [ObservableProperty] private bool _isSelected;
+}
+
+public partial class FileItemViewModel : ObservableObject
+{
+    public required ContentFileInfo Info { get; init; }
+    public string Path => Info.Path;
+    public string Name => System.IO.Path.GetFileName(Info.Path);
+    public string Directory => System.IO.Path.GetDirectoryName(Info.Path) ?? "";
+    public string SizeDisplay => TimeFormat.SizeLabel(Info.SizeBytes);
+    public string Compression => Info.Compression;
+    [ObservableProperty] private bool _isSelected;
+}
+
+public partial class ToolFilterChipViewModel : ObservableObject
+{
+    public required string Id { get; init; }
+    public required string Label { get; init; }
+    [ObservableProperty] private bool _isChecked;
+}
+
+public partial class ToolsViewModel : ViewModelBase
+{
+    [ObservableProperty] private string? _selectedToolId;
+
+    public IReadOnlyList<ToolInfo> Tools { get; }
+
+    public ContentDecompileViewModel ContentDecompile { get; }
+
+    public ToolsViewModel(Robuster.Modding.ModManager? modManager = null)
+    {
+        Tools =
+        [
+            new ToolInfo("content", Loc.T("tools.content.name"), Loc.T("tools.content.desc"), "terminal")
+        ];
+        ContentDecompile = new ContentDecompileViewModel(modManager);
+    }
+
+    [RelayCommand]
+    public void OpenTool(string? toolId)
+    {
+        if (Tools.Any(tool => tool.Id == toolId))
+            SelectedToolId = toolId;
+    }
+
+    [RelayCommand]
+    public void BackToTools()
+    {
+        SelectedToolId = null;
+    }
+}
+
+public partial class ContentDecompileViewModel : ViewModelBase
+{
+    private static readonly string[] TextExtensions = [".txt", ".yaml", ".yml", ".json", ".xml", ".md", ".cfg", ".toml", ".ini", ".html", ".js", ".css"];
+    private static readonly (string Id, string LabelKey, string? Extension)[] ExtensionsFilters =
+    [
+        ("all", "tools.all", null),
+        ("png", "PNG", ".png"),
+        ("yaml", "YAML", ".yaml"),
+        ("json", "JSON", ".json"),
+        ("ogg", "OGG", ".ogg")
+    ];
+
+    private readonly ILogger _logger = Log.ForContext<ContentDecompileViewModel>();
+    private readonly Robuster.Modding.ModManager? _modManager;
+    private readonly Avalonia.Threading.DispatcherTimer _rsiTimer;
+    private readonly List<string> _versionPaths = [];
+    private CancellationTokenSource? _searchDebounce;
+    private bool _reloadingFiles;
+    private Dictionary<string, List<string>> _folderIndex = [];
+    private Dictionary<string, int> _folderFileCounts = [];
+
+    [ObservableProperty] private ObservableCollection<ContentSourceItemViewModel> _sources = [];
+    [ObservableProperty] private ContentSourceItemViewModel? _selectedSource;
+    [ObservableProperty] private ObservableCollection<VersionItemViewModel> _versions = [];
+    [ObservableProperty] private VersionItemViewModel? _selectedVersion;
+    [ObservableProperty] private ObservableCollection<FileItemViewModel> _filteredFiles = [];
+    [ObservableProperty] private FileItemViewModel? _selectedFile;
+    [ObservableProperty] private string _searchQuery = "";
+    [ObservableProperty] private string _selectedFilterId = "all";
+    [ObservableProperty] private ObservableCollection<ToolFilterChipViewModel> _filters = [];
+    [ObservableProperty] private bool _isLoadingVersions;
+    [ObservableProperty] private bool _isLoadingFiles;
+    [ObservableProperty] private string? _previewText;
+    [ObservableProperty] private Bitmap? _previewImage;
+    [ObservableProperty] private bool _hasNoPreview;
+    [ObservableProperty] private bool _isPreviewLoading;
+    [ObservableProperty] private bool _folderMode = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(BreadcrumbSegments))] private string _currentFolder = "";
+    [ObservableProperty] private ObservableCollection<FolderNodeViewModel> _currentFolders = [];
+    [ObservableProperty] private ObservableCollection<FileItemViewModel> _currentFolderFiles = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FilesTruncated), nameof(FilesSummary))] private int _totalFilesCount;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FilesTruncated), nameof(FilesSummary))] private int _shownFilesCount;
+    public bool FilesTruncated => ShownFilesCount < TotalFilesCount;
+    public IReadOnlyList<BreadcrumbSegment> BreadcrumbSegments
+    {
+        get
+        {
+            var segments = new List<BreadcrumbSegment> { new("Content", "") };
+            var parts = CurrentFolder.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            var prefix = "";
+            foreach (var part in parts)
+            {
+                prefix += part + "/";
+                segments.Add(new BreadcrumbSegment(part, prefix));
+            }
+            return segments;
+        }
+    }
+    public string FilesSummary => Loc.Current == Loc.English
+        ? (FilesTruncated ? $"Found {TotalFilesCount} — showing first {ShownFilesCount}, refine the search" : $"Found: {TotalFilesCount}")
+        : (FilesTruncated ? $"Найдено {TotalFilesCount} — показаны первые {ShownFilesCount}, уточните поиск" : $"Найдено: {TotalFilesCount}");
+    [ObservableProperty] private bool _isExporting;
+    [ObservableProperty] private double _exportProgress;
+    [ObservableProperty] private string? _exportStatus;
+
+    [ObservableProperty] private bool _isRsiMode;
+    [ObservableProperty] private ObservableCollection<RsiStateViewModel> _rsiStates = [];
+    [ObservableProperty] private RsiStateViewModel? _selectedRsiState;
+    [ObservableProperty] private int _rsiScale = 2;
+
+    [ObservableProperty] private bool _diffMode;
+    [ObservableProperty] private ObservableCollection<DiffEntryViewModel> _diffEntries = [];
+    [ObservableProperty] private VersionItemViewModel? _diffOtherVersion;
+    [ObservableProperty] private bool _isDiffLoading;
+    [ObservableProperty] private string? _diffSummary;
+    public int RsiPreviewWidth => (SelectedRsiState?.FrameWidth ?? 32) * RsiScale;
+    public int RsiPreviewHeight => (SelectedRsiState?.FrameHeight ?? 32) * RsiScale;
+
+    [ObservableProperty] private bool _prototypesMode;
+    [ObservableProperty] private bool _lintMode;
+    [ObservableProperty] private string _prototypeQuery = "";
+    [ObservableProperty] private ObservableCollection<PrototypeMatchViewModel> _prototypeMatches = [];
+    [ObservableProperty] private bool _isPrototypeSearchRunning;
+    [ObservableProperty] private string? _prototypesSummary;
+
+    [ObservableProperty] private bool _isLintRunning;
+    [ObservableProperty] private ObservableCollection<LintReportEntry> _lintReport = [];
+    [ObservableProperty] private string? _lintSummary;
+
+    [ObservableProperty] private bool _isSoundFile;
+    [ObservableProperty] private bool _isSoundPlaying;
+
+    private ContentExplorer Explorer => new(SelectedSource?.Source.Path ?? "");
+
+    public ContentDecompileViewModel(Robuster.Modding.ModManager? modManager = null)
+    {
+        _modManager = modManager;
+        SoundPlayerService.PlaybackStopped += () => IsSoundPlaying = false;
+        _rsiTimer = new Avalonia.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(250), Avalonia.Threading.DispatcherPriority.Render, (_, _) => AdvanceRsiFrame());
+        foreach (var (id, labelKey, _) in ExtensionsFilters)
+        {
+            _filters.Add(new ToolFilterChipViewModel
+            {
+                Id = id,
+                Label = labelKey == "tools.all" ? Loc.T("tools.all") : labelKey,
+                IsChecked = id == "all"
+            });
+        }
+        LoadSources();
+    }
+
+    [RelayCommand]
+    public void LoadSources()
+    {
+        var sources = ContentExplorer.DiscoverSources();
+        var previous = SelectedSource?.Source.Path;
+        Sources = new ObservableCollection<ContentSourceItemViewModel>(
+            sources.Select(source => new ContentSourceItemViewModel { Source = source }));
+        SelectedSource = Sources.FirstOrDefault(source => source.Source.Path == previous) ?? Sources.FirstOrDefault();
+    }
+
+    partial void OnSelectedSourceChanged(ContentSourceItemViewModel? value)
+    {
+        Versions = [];
+        SelectedVersion = null;
+        if (value != null) _ = LoadVersionsAsync();
+    }
+
+    [RelayCommand]
+    public async Task LoadVersionsAsync()
+    {
+        if (IsLoadingVersions || !Explorer.HasDatabase)
+        {
+            if (!Explorer.HasDatabase) Versions = [];
+            return;
+        }
+
+        IsLoadingVersions = true;
+        try
+        {
+            var versions = await Task.Run(() => Explorer.GetVersionsAsync());
+            var previous = SelectedVersion?.Info.Id;
+            Versions = new ObservableCollection<VersionItemViewModel>(
+                versions.Select(v => new VersionItemViewModel { Info = v }));
+            if (SelectedVersion == null || Versions.All(v => v.Info.Id != previous))
+                SelectedVersion = Versions.FirstOrDefault();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to list content versions from {Path}", Explorer.DbPath);
+        }
+        finally
+        {
+            IsLoadingVersions = false;
+        }
+    }
+
+    [RelayCommand]
+    public void SelectVersion(VersionItemViewModel? version)
+    {
+        if (version == null) return;
+        foreach (var item in Versions) item.IsSelected = item == version;
+        SelectedVersion = version;
+    }
+
+    partial void OnSelectedVersionChanged(VersionItemViewModel? value)
+    {
+        FilteredFiles = [];
+        CurrentFolders = [];
+        CurrentFolderFiles = [];
+        CurrentFolder = "";
+        _folderIndex = [];
+        _folderFileCounts = [];
+        TotalFilesCount = 0;
+        ShownFilesCount = 0;
+        SelectedFile = null;
+        ClearPreview();
+        if (value != null)
+        {
+            _ = BuildFolderIndexAsync(value.Info.Id);
+            _ = ReloadFilesAsync();
+        }
+    }
+
+    private async Task BuildFolderIndexAsync(long versionId)
+    {
+        try
+        {
+            var paths = await Task.Run(() => Explorer.GetAllPathsAsync(versionId));
+            _versionPaths.Clear();
+            _versionPaths.AddRange(paths);
+            var folders = new Dictionary<string, SortedSet<string>>();
+            var counts = new Dictionary<string, int>();
+
+            foreach (var path in paths)
+            {
+                var index = 0;
+                while (true)
+                {
+                    var slash = path.IndexOf('/', index);
+                    if (slash < 0) break;
+
+                    var prefix = path[..(slash + 1)];
+                    var rest = path[(slash + 1)..];
+                    if (!folders.TryGetValue(prefix, out var children))
+                    {
+                        children = [];
+                        folders[prefix] = children;
+                    }
+                    var childEnd = rest.IndexOf('/');
+                    children.Add(childEnd < 0 ? rest : rest[..childEnd]);
+
+                    counts.TryGetValue(prefix, out var count);
+                    counts[prefix] = count + 1;
+                    index = slash + 1;
+                }
+            }
+
+            _folderIndex = folders.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
+            _folderIndex[""] = [.. folders.Keys.Select(k => k.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(k => k, StringComparer.OrdinalIgnoreCase)];
+            _folderFileCounts = counts;
+            _folderFileCounts[""] = paths.Count;
+            if (FolderMode) OpenFolder(CurrentFolder);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to build folder index for version {VersionId}", versionId);
+        }
+    }
+
+    [RelayCommand]
+    public void OpenFolder(string? prefix)
+    {
+        if (prefix == null) return;
+        CurrentFolder = prefix;
+        SelectedFile = null;
+        ClearPreview();
+
+        CurrentFolders = new ObservableCollection<FolderNodeViewModel>(
+            (_folderIndex.GetValueOrDefault(prefix) ?? [])
+                .Where(child => child.Length > 0)
+                .OrderBy(child => child, StringComparer.OrdinalIgnoreCase)
+                .Select(child =>
+                {
+                    var childPrefix = prefix + child + "/";
+                    return new FolderNodeViewModel
+                    {
+                        Name = child,
+                        Prefix = childPrefix,
+                        TotalFiles = _folderFileCounts.GetValueOrDefault(childPrefix)
+                    };
+                }));
+
+        _ = LoadFolderFilesAsync();
+    }
+
+    private async Task LoadFolderFilesAsync()
+    {
+        if (SelectedVersion == null) return;
+        IsLoadingFiles = true;
+        try
+        {
+            var versionId = SelectedVersion.Info.Id;
+            var folder = CurrentFolder;
+            var page = await Task.Run(() => Explorer.GetFilesInFolderAsync(versionId, folder, 1000));
+            CurrentFolderFiles = new ObservableCollection<FileItemViewModel>(
+                page.Files.Select(file => new FileItemViewModel { Info = file }));
+            TotalFilesCount = page.TotalCount;
+            ShownFilesCount = page.Files.Count;
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to list folder files for {Folder}", CurrentFolder);
+        }
+        finally
+        {
+            IsLoadingFiles = false;
+        }
+    }
+
+    [RelayCommand]
+    public void ShowFolderMode()
+    {
+        FolderMode = true;
+        OpenFolder(CurrentFolder);
+    }
+
+    [RelayCommand]
+    public void ShowListMode()
+    {
+        FolderMode = false;
+        _ = ReloadFilesAsync();
+    }
+
+    private IReadOnlyList<string>? ActiveExtensions
+    {
+        get
+        {
+            var extension = ExtensionsFilters.FirstOrDefault(f => f.Id == SelectedFilterId).Extension;
+            if (extension == null) return null;
+            return extension == ".yaml" ? [".yaml", ".yml"] : [extension];
+        }
+    }
+
+    private async Task ReloadFilesAsync()
+    {
+        if (SelectedVersion == null || _reloadingFiles) return;
+        _reloadingFiles = true;
+        IsLoadingFiles = true;
+        try
+        {
+            var versionId = SelectedVersion.Info.Id;
+            var query = SearchQuery;
+            var extensions = ActiveExtensions;
+            var page = await Task.Run(() => Explorer.GetFilesAsync(versionId, query, extensions, 1000));
+            FilteredFiles = new ObservableCollection<FileItemViewModel>(
+                page.Files.Select(file => new FileItemViewModel { Info = file }));
+            TotalFilesCount = page.TotalCount;
+            ShownFilesCount = page.Files.Count;
+            SelectedFile = null;
+            ClearPreview();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to list content files for version {VersionId}", SelectedVersion.Info.Id);
+        }
+        finally
+        {
+            IsLoadingFiles = false;
+            _reloadingFiles = false;
+        }
+    }
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        if (FolderMode && !string.IsNullOrWhiteSpace(value))
+            FolderMode = false;
+        _searchDebounce?.Cancel();
+        _searchDebounce = new CancellationTokenSource();
+        var token = _searchDebounce.Token;
+        _ = Task.Delay(300, token).ContinueWith(_ =>
+        {
+            if (!token.IsCancellationRequested) _ = ReloadFilesAsync();
+        }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    [RelayCommand]
+    public void SelectFilter(string? filterId)
+    {
+        if (string.IsNullOrEmpty(filterId)) return;
+        SelectedFilterId = filterId;
+        foreach (var chip in Filters) chip.IsChecked = chip.Id == filterId;
+    }
+
+    partial void OnSelectedFilterIdChanged(string value) => _ = ReloadFilesAsync();
+
+    [RelayCommand]
+    public void SelectFile(FileItemViewModel? file)
+    {
+        if (file != null) SelectedFile = file;
+    }
+
+    partial void OnSelectedFileChanged(FileItemViewModel? value)
+    {
+        ClearPreview();
+        if (value != null && SelectedVersion != null)
+            _ = LoadPreviewAsync(SelectedVersion.Info.Id, value);
+    }
+
+    private async Task LoadPreviewAsync(long versionId, FileItemViewModel file)
+    {
+        IsPreviewLoading = true;
+        try
+        {
+            var extension = System.IO.Path.GetExtension(file.Path).ToLowerInvariant();
+            if (file.Info.SizeBytes > 8 * 1024 * 1024)
+            {
+                HasNoPreview = true;
+                return;
+            }
+
+            if (extension == ".ogg")
+            {
+                IsSoundFile = true;
+                return;
+            }
+
+            if (file.Path.EndsWith(".rsi/meta.json", StringComparison.OrdinalIgnoreCase) || file.Path.EndsWith(".rsi/meta.yml", StringComparison.OrdinalIgnoreCase))
+            {
+                await LoadRsiAsync(versionId, file.Path);
+                return;
+            }
+
+            var data = await Task.Run(() => Explorer.ReadFileAsync(versionId, file.Path));
+            if (extension == ".png" || extension == ".jpg" || extension == ".jpeg")
+            {
+                using var stream = new MemoryStream(data);
+                PreviewImage = Bitmap.DecodeToWidth(stream, 480);
+            }
+            else if (Array.IndexOf(TextExtensions, extension) >= 0 && data.Length <= 400_000)
+            {
+                PreviewText = System.Text.Encoding.UTF8.GetString(data);
+            }
+            else
+            {
+                HasNoPreview = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to load preview for {Path}", file.Path);
+            HasNoPreview = true;
+        }
+        finally
+        {
+            IsPreviewLoading = false;
+        }
+    }
+
+    private sealed record RsiMeta(List<RsiStateViewModel> States);
+
+    private async Task LoadRsiAsync(long versionId, string metaPath)
+    {
+        var folder = metaPath[..(metaPath.LastIndexOf('/') + 1)];
+        var page = await Task.Run(() => Explorer.GetFilesInFolderAsync(versionId, folder, 2000));
+
+        var states = await Task.Run(() =>
+        {
+            try
+            {
+                return BuildRsiStates(versionId, folder, page);
+            }
+            catch
+            {
+                return null;
+            }
+        });
+
+        ClearRsi();
+        if (states == null || states.Count == 0)
+        {
+            var raw = await Task.Run(() => Explorer.ReadFileAsync(versionId, metaPath));
+            if (raw.Length <= 400_000) PreviewText = System.Text.Encoding.UTF8.GetString(raw);
+            else HasNoPreview = true;
+            return;
+        }
+
+        RsiStates = new ObservableCollection<RsiStateViewModel>(states);
+        IsRsiMode = true;
+        SelectedRsiState = RsiStates.FirstOrDefault();
+    }
+
+    private List<RsiStateViewModel>? BuildRsiStates(long versionId, string folder, FilesPage page)
+    {
+        var metaFile = page.Files.FirstOrDefault(f => f.Path.EndsWith("meta.json", StringComparison.OrdinalIgnoreCase));
+        if (metaFile == null) return null;
+
+        var metaData = Explorer.ReadFileAsync(versionId, metaFile.Path).GetAwaiter().GetResult();
+        using var document = System.Text.Json.JsonDocument.Parse(metaData);
+        var root = document.RootElement;
+        var sizeX = 32;
+        var sizeY = 32;
+        if (root.TryGetProperty("size", out var sizeEl) && sizeEl.ValueKind == System.Text.Json.JsonValueKind.Array && sizeEl.GetArrayLength() >= 2)
+        {
+            sizeX = sizeEl[0].GetInt32();
+            sizeY = sizeEl[1].GetInt32();
+        }
+
+        if (!root.TryGetProperty("states", out var statesEl) || statesEl.ValueKind != System.Text.Json.JsonValueKind.Array)
+            return null;
+
+        var states = new List<RsiStateViewModel>();
+        foreach (var stateEl in statesEl.EnumerateArray())
+        {
+            if (!stateEl.TryGetProperty("name", out var nameEl)) continue;
+            var name = nameEl.GetString() ?? "";
+
+            var delays = new List<double>();
+            if (stateEl.TryGetProperty("delays", out var delaysEl) && delaysEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var delay in delaysEl.EnumerateArray())
+                {
+                    if (delay.ValueKind == System.Text.Json.JsonValueKind.Array && delay.GetArrayLength() > 0)
+                        delays.Add(delay[0].GetDouble() * 1000);
+                    else if (delay.ValueKind == System.Text.Json.JsonValueKind.Number)
+                        delays.Add(delay.GetDouble() * 1000);
+                }
+            }
+
+            var frameNames = new List<string>();
+            if (stateEl.TryGetProperty("frames", out var framesEl) && framesEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var frame in framesEl.EnumerateArray())
+                {
+                    if (frame.ValueKind == System.Text.Json.JsonValueKind.String) frameNames.Add(frame.GetString() ?? "");
+                    else if (frame.ValueKind == System.Text.Json.JsonValueKind.Object && frame.TryGetProperty("name", out var fn))
+                        frameNames.Add(fn.GetString() ?? "");
+                }
+            }
+            else
+            {
+                var count = delays.Count > 0 ? delays.Count : 1;
+                for (var i = 0; i < count; i++) frameNames.Add($"{i}.png");
+            }
+
+            var frames = new List<Bitmap>();
+            foreach (var frameName in frameNames)
+            {
+                var frameFile = page.Files.FirstOrDefault(f => f.Path == folder + frameName);
+                if (frameFile == null) continue;
+                var png = Explorer.ReadFileAsync(versionId, frameFile.Path).GetAwaiter().GetResult();
+                using var stream = new MemoryStream(png);
+                frames.Add(new Bitmap(stream));
+            }
+            if (frames.Count == 0) continue;
+            if (delays.Count == 0) delays.AddRange(Enumerable.Repeat(250.0, frames.Count));
+
+            states.Add(new RsiStateViewModel
+            {
+                Name = name,
+                Frames = [.. frames],
+                DelaysMs = [.. delays],
+                FrameWidth = sizeX,
+                FrameHeight = sizeY,
+                FrameIndex = 0
+            });
+        }
+
+        return states;
+    }
+
+    private void ClearRsi()
+    {
+        _rsiTimer.Stop();
+        foreach (var state in RsiStates)
+            foreach (var frame in state.Frames)
+                frame.Dispose();
+        RsiStates = [];
+        SelectedRsiState = null;
+        IsRsiMode = false;
+    }
+
+    partial void OnSelectedRsiStateChanged(RsiStateViewModel? value)
+    {
+        OnPropertyChanged(nameof(RsiPreviewWidth));
+        OnPropertyChanged(nameof(RsiPreviewHeight));
+        if (value == null)
+        {
+            _rsiTimer.Stop();
+            return;
+        }
+        value.FrameIndex = 0;
+        _rsiTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(30, value.DelaysMs[0]));
+        _rsiTimer.Start();
+    }
+
+    partial void OnRsiScaleChanged(int value)
+    {
+        OnPropertyChanged(nameof(RsiPreviewWidth));
+        OnPropertyChanged(nameof(RsiPreviewHeight));
+    }
+
+    private void AdvanceRsiFrame()
+    {
+        var state = SelectedRsiState;
+        if (state == null) return;
+        var next = (state.FrameIndex + 1) % state.Frames.Length;
+        state.FrameIndex = next;
+        _rsiTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(30, state.DelaysMs[Math.Min(next, state.DelaysMs.Length - 1)]));
+        OnPropertyChanged(nameof(SelectedRsiState));
+    }
+
+    [RelayCommand]
+    public void SetRsiScale(string? scale)
+    {
+        if (int.TryParse(scale, out var parsed))
+            RsiScale = Math.Clamp(parsed, 1, 8);
+    }
+
+    [RelayCommand]
+    public async Task PlaySoundAsync()
+    {
+        if (SelectedFile == null || SelectedVersion == null) return;
+        try
+        {
+            var data = await Task.Run(() => Explorer.ReadFileAsync(SelectedVersion.Info.Id, SelectedFile.Path));
+            SoundPlayerService.Play(data);
+            IsSoundPlaying = SoundPlayerService.IsPlaying;
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to play sound {Path}", SelectedFile.Path);
+        }
+    }
+
+    [RelayCommand]
+    public void StopSound()
+    {
+        SoundPlayerService.Stop();
+        IsSoundPlaying = false;
+    }
+
+    [RelayCommand]
+    public async Task RunDiffAsync()
+    {
+        if (SelectedVersion == null || DiffOtherVersion == null || IsDiffLoading) return;
+        IsDiffLoading = true;
+        try
+        {
+            var a = SelectedVersion.Info.Id;
+            var b = DiffOtherVersion.Info.Id;
+            var entries = await Task.Run(() => Explorer.GetDiffAsync(a, b));
+            DiffEntries = new ObservableCollection<DiffEntryViewModel>(
+                entries.Select(e => new DiffEntryViewModel { Kind = e.Kind, Path = e.Path, SizeDisplay = TimeFormat.SizeLabel(e.SizeBytes) }));
+            var added = entries.Count(e => e.Kind == Robuster.Engine.Content.ContentDiffKind.Added);
+            var removed = entries.Count(e => e.Kind == Robuster.Engine.Content.ContentDiffKind.Removed);
+            var changed = entries.Count(e => e.Kind == Robuster.Engine.Content.ContentDiffKind.Changed);
+            DiffSummary = Loc.Current == Loc.English
+                ? $"Added: {added} • Removed: {removed} • Changed: {changed}"
+                : $"Добавлено: {added} • Удалено: {removed} • Изменено: {changed}";
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to diff versions");
+            DiffSummary = Loc.T("tools.exportFailed");
+        }
+        finally
+        {
+            IsDiffLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    public void ToggleDiffMode()
+    {
+        DiffMode = !DiffMode;
+        if (DiffMode)
+        {
+            PrototypesMode = false;
+            DiffOtherVersion = Versions.FirstOrDefault(v => v != SelectedVersion);
+        }
+    }
+
+    [RelayCommand]
+    public void ToggleLintMode()
+    {
+        LintMode = !LintMode;
+        if (LintMode)
+        {
+            DiffMode = false;
+            PrototypesMode = false;
+            _ = LintModsAsync();
+        }
+    }
+
+    [RelayCommand]
+    public void TogglePrototypesMode()
+    {
+        PrototypesMode = !PrototypesMode;
+        if (PrototypesMode)
+        {
+            DiffMode = false;
+            var prototypes = _versionPaths.Where(p => p.StartsWith("Prototypes/", StringComparison.OrdinalIgnoreCase)).ToList();
+            var groups = prototypes
+                .Select(p => p.Split('/').Length > 1 ? p.Split('/')[1] : p)
+                .GroupBy(x => x, StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(g => g.Count());
+            PrototypesSummary = Loc.Current == Loc.English
+                ? $"Prototypes: {prototypes.Count} files — " + string.Join(", ", groups.Take(6).Select(g => $"{g.Key} ({g.Count()})"))
+                : $"Прототипов: {prototypes.Count} файлов — " + string.Join(", ", groups.Take(6).Select(g => $"{g.Key} ({g.Count()})"));
+        }
+    }
+
+    [RelayCommand]
+    public async Task SearchPrototypesAsync()
+    {
+        if (IsPrototypeSearchRunning) return;
+        var query = PrototypeQuery.Trim();
+        if (query.Length == 0 || SelectedVersion == null)
+        {
+            PrototypeMatches = [];
+            return;
+        }
+
+        IsPrototypeSearchRunning = true;
+        try
+        {
+            var versionId = SelectedVersion.Info.Id;
+            var candidates = _versionPaths
+                .Where(p => p.StartsWith("Prototypes/", StringComparison.OrdinalIgnoreCase) &&
+                            (p.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".yml", StringComparison.OrdinalIgnoreCase)))
+                .Take(400)
+                .ToList();
+
+            var matches = new List<PrototypeMatchViewModel>();
+            foreach (var candidate in candidates)
+            {
+                if (matches.Count >= 100) break;
+                try
+                {
+                    var data = await Task.Run(() => Explorer.ReadFileAsync(versionId, candidate));
+                    var text = System.Text.Encoding.UTF8.GetString(data);
+                    var lineIndex = text.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+                    if (lineIndex < 0) continue;
+                    var lineStart = text.LastIndexOf('\n', lineIndex);
+                    var lineEnd = text.IndexOf('\n', lineIndex);
+                    var line = text[(lineStart + 1)..(lineEnd < 0 ? text.Length : lineEnd)].Trim();
+                    matches.Add(new PrototypeMatchViewModel { Path = candidate, MatchedLine = line, Snippet = line });
+                }
+                catch
+                {
+                }
+            }
+            PrototypeMatches = new ObservableCollection<PrototypeMatchViewModel>(matches);
+        }
+        finally
+        {
+            IsPrototypeSearchRunning = false;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenPrototypeMatch(PrototypeMatchViewModel? match)
+    {
+        if (match == null) return;
+        PrototypesMode = false;
+        SelectedFile = new FileItemViewModel { Info = new Robuster.Engine.Content.ContentFileInfo(match.Path, 0, "raw") };
+    }
+
+    [RelayCommand]
+    public async Task LintModsAsync()
+    {
+        if (IsLintRunning) return;
+        if (_modManager == null || _modManager.Mods.Count == 0)
+        {
+            LintSummary = Loc.T("tools.lintNoHooks");
+            return;
+        }
+        if (SelectedVersion == null) return;
+
+        IsLintRunning = true;
+        try
+        {
+            var versionId = SelectedVersion.Info.Id;
+            var assemblyPaths = _versionPaths
+                .Where(p => p.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (assemblyPaths.Count == 0)
+            {
+                LintSummary = Loc.T("tools.lintNoAssemblies");
+                return;
+            }
+
+            var typeNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var assemblyPath in assemblyPaths)
+            {
+                try
+                {
+                    var bytes = await Task.Run(() => Explorer.ReadFileAsync(versionId, assemblyPath));
+                    using var stream = new MemoryStream(bytes);
+                    using var pe = new System.Reflection.PortableExecutable.PEReader(stream);
+                    if (!pe.HasMetadata) continue;
+                    var reader = pe.GetMetadataReader();
+                    foreach (var handle in reader.TypeDefinitions)
+                    {
+                        var full = Robuster.Modding.Analysis.MetadataHelper.FullTypeName(reader, handle);
+                        typeNames.Add(full);
+                        var lastDot = full.LastIndexOf('.');
+                        if (lastDot >= 0) typeNames.Add(full[(lastDot + 1)..]);
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            var report = new List<LintReportEntry>();
+            foreach (var mod in _modManager.Mods)
+            {
+                if (mod is not Robuster.Modding.CatalogMod catalog) continue;
+                foreach (var hook in catalog.Hooks)
+                {
+                    if (string.IsNullOrEmpty(hook.TargetType) || hook.TargetType is "Engine" or "UnknownTarget") continue;
+                    var target = Robuster.Modding.Analysis.PatchHeuristics.CleanTypeName(hook.TargetType);
+                    report.Add(new LintReportEntry(mod.Name, hook.HookKind, target, typeNames.Contains(target)));
+                }
+            }
+
+            LintReport = new ObservableCollection<LintReportEntry>(report);
+            var found = report.Count(r => r.Found);
+            LintSummary = Loc.Current == Loc.English
+                ? $"Hooks checked: {report.Count} • targets found: {found} • missing: {report.Count - found}"
+                : $"Проверено хуков: {report.Count} • целей найдено: {found} • отсутствует: {report.Count - found}";
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Mod lint failed");
+            LintSummary = Loc.T("tools.exportFailed");
+        }
+        finally
+        {
+            IsLintRunning = false;
+        }
+    }
+
+    private void ClearPreview()
+    {
+        var oldImage = PreviewImage;
+        PreviewText = null;
+        PreviewImage = null;
+        HasNoPreview = false;
+        IsSoundFile = false;
+        oldImage?.Dispose();
+        StopSound();
+        ClearRsi();
+    }
+
+    public async Task<byte[]?> ReadSelectedFileBytesAsync()
+    {
+        if (SelectedFile == null || SelectedVersion == null) return null;
+        return await Task.Run(() => Explorer.ReadFileAsync(SelectedVersion.Info.Id, SelectedFile.Path));
+    }
+
+    public void MarkFileExported(string path)
+    {
+        ExportStatus = Loc.T("tools.exportDone");
+    }
+
+    public async Task ExportVersionToAsync(string targetDirectory)
+    {
+        if (SelectedVersion == null) return;
+        IsExporting = true;
+        ExportProgress = 0;
+        ExportStatus = Loc.T("tools.exporting");
+        var progress = new Progress<int>(value => ExportProgress = value);
+        try
+        {
+            await Task.Run(() => Explorer.ExportVersionAsync(SelectedVersion.Info.Id, targetDirectory, progress));
+            ExportStatus = Loc.T("tools.exportDone");
+        }
+        catch (Exception ex)
+        {
+            _logger.Error(ex, "Failed to export version {VersionId}", SelectedVersion.Info.Id);
+            ExportStatus = Loc.T("tools.exportFailed");
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    [RelayCommand]
+    public void RefreshContent()
+    {
+        LoadSources();
+        _ = LoadVersionsAsync();
+    }
+}

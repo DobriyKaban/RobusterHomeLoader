@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Robuster.Core/Robuster.Core.csproj" />
+    <Project Path="src/Robuster.Extensibility/Robuster.Extensibility.csproj" />
+    <Project Path="src/Robuster.Modding/Robuster.Modding.csproj" />
+    <Project Path="src/Robuster.Engine/Robuster.Engine.csproj" />
+    <Project Path="src/Robuster.Loader/Robuster.Loader.csproj" />
+    <Project Path="src/Robuster.App/Robuster.App.csproj" />
+    <Project Path="src/Robuster.Plugin.SampleStore/Robuster.Plugin.SampleStore.csproj" />
+  </Folder>
+  <Folder Name="/submodules/">
+    <Project Path="submodules/Robust.LoaderApi/Robust.LoaderApi/Robust.LoaderApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Robuster.Tests/Robuster.Tests.csproj" />
+    <Project Path="tests/Robuster.UiTests/Robuster.UiTests.csproj" />
+  </Folder>
+</Solution>

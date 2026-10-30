@@ -1,0 +1,12 @@
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\bin\Release\net10.0\Robuster.Modding.deps.json
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\bin\Release\net10.0\Robuster.Modding.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\bin\Release\net10.0\Robuster.Modding.pdb
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.csproj.AssemblyReference.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.AssemblyInfoInputs.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.AssemblyInfo.cs
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.csproj.CoreCompileInputs.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\refint\Robuster.Modding.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\Robuster.Modding.pdb
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Modding\obj\Release\net10.0\ref\Robuster.Modding.dll

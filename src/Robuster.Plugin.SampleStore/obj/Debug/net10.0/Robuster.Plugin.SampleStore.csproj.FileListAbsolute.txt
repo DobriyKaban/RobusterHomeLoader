@@ -1,0 +1,17 @@
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\bin\Debug\net10.0\Robuster.Plugin.SampleStore.deps.json
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\bin\Debug\net10.0\Robuster.Plugin.SampleStore.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\bin\Debug\net10.0\Robuster.Plugin.SampleStore.pdb
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\bin\Debug\net10.0\Robuster.Extensibility.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\bin\Debug\net10.0\Robuster.Extensibility.pdb
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.csproj.AssemblyReference.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Avalonia\Resources.Inputs.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Avalonia\resources
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.AssemblyInfoInputs.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.AssemblyInfo.cs
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.csproj.CoreCompileInputs.cache
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Avalonia\Robuster.Plugin.SampleStore.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Avalonia\Robuster.Plugin.SampleStore.pdb
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\refint\Avalonia\Robuster.Plugin.SampleStore.dll
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.1A2F70C4.Up2Date
+C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\ref\Robuster.Plugin.SampleStore.dll

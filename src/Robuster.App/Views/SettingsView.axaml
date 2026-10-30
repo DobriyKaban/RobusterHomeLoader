@@ -1,0 +1,329 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.SettingsView" x:DataType="vm:SettingsViewModel">
+    <UserControl.Styles>
+        <Style Selector="ToggleButton.settingsTab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="13,8" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="ToggleButton.settingsTab /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="ToggleButton.settingsTab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+        </Style>
+        <Style Selector="ToggleButton.settingsTab:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="ToggleButton.settingsTab:checked /template/ ContentPresenter Border.tabIcon">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+        </Style>
+        <Style Selector="Border.presetSwatch">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Card}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.themeRow">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,0,0,10">
+            <TextBlock Classes="pageTitle" Text="{DynamicResource settings.title}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsGeneralTab}" Command="{Binding SelectGeneralTabCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <ui:VectorIcon Kind="settings" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource settings.tabGeneral}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsThemeTab}" Command="{Binding SelectThemeTabCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <ui:VectorIcon Kind="sparkles" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource settings.tabTheme}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsContentTab}" Command="{Binding SelectContentTabCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <ui:VectorIcon Kind="storage" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource settings.tabContent}" />
+                    </StackPanel>
+                </ToggleButton>
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <Panel>
+                <Grid ColumnDefinitions="*,250" VerticalAlignment="Top" IsVisible="{Binding IsGeneralTab}" Margin="0,0,0,20">
+                    <StackPanel Spacing="12" Margin="0,0,16,0">
+                        <Border Classes="notice" Classes.error="{Binding HasError}" Classes.success="{Binding !HasError}"
+                                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="11" />
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.language}" />
+                                    <TextBlock Classes="subtitle" Text="Language / Язык" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                                  IsChecked="{Binding IsRussian}" Command="{Binding SelectRussianCommand}">
+                                        <TextBlock Text="Русский" />
+                                    </ToggleButton>
+                                    <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                                  IsChecked="{Binding IsEnglish}" Command="{Binding SelectEnglishCommand}">
+                                        <TextBlock Text="English" />
+                                    </ToggleButton>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.storage}" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.storageNote}" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="3" Margin="0,0,12,0">
+                                        <TextBlock Text="{DynamicResource settings.userData}" FontWeight="SemiBold" FontSize="12" />
+                                        <SelectableTextBlock Text="{Binding UserDataDir}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding UserDataDir}" VerticalAlignment="Center" FontSize="11" Padding="8,4" />
+                                </Grid>
+                                <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="3" Margin="0,0,12,0">
+                                        <TextBlock Text="{DynamicResource settings.engines}" FontWeight="SemiBold" FontSize="12" />
+                                        <SelectableTextBlock Text="{Binding EnginesDir}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding EnginesDir}" VerticalAlignment="Center" FontSize="11" Padding="8,4" />
+                                </Grid>
+                                <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="3" Margin="0,0,12,0">
+                                        <TextBlock Text="{DynamicResource settings.logs}" FontWeight="SemiBold" FontSize="12" />
+                                        <SelectableTextBlock Text="{Binding LogsDir}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" VerticalAlignment="Center" FontSize="11" Padding="8,4" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="20" Margin="0,6,0,0">
+                        <ui:VectorIcon Kind="brand" Width="48" Height="48" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Left" />
+                        <StackPanel Spacing="7">
+                            <TextBlock Text="Robuster Home" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding LauncherVersion, StringFormat='Версия {0}'}" FontSize="12" Foreground="{DynamicResource TextDim}" />
+                        </StackPanel>
+                        <Border Background="{DynamicResource BorderDefault}" Height="1" />
+                        <Button Classes="secondary" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ui:VectorIcon Kind="terminal" Width="16" Height="16" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="{DynamicResource settings.logs}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsThemeTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="notice">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ui:VectorIcon Kind="sparkles" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.theme.hint}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.presets}" />
+                            <ItemsControl ItemsSource="{Binding Presets}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Classes="ghost" Padding="8,5" Margin="0,0,6,6" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ApplyPresetCommand}" CommandParameter="{Binding Name}">
+                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                                <Panel>
+                                                                    <Border Classes="presetSwatch" Background="{Binding BackgroundHex}" BorderBrush="{DynamicResource BorderDefault}" />
+                                                                    <Ellipse Width="10" Height="10" Fill="{Binding AccentHex}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Panel>
+                                                <TextBlock Text="{Binding Name}" FontSize="11" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.accent}" />
+                                <TextBlock Classes="subtitle" Text="{Binding AccentColor, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                            </StackPanel>
+                            <ColorPicker Color="{Binding AccentColor, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.background}" />
+                                <TextBlock Classes="subtitle" Text="{Binding BackgroundColor, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                            </StackPanel>
+                            <ColorPicker Color="{Binding BackgroundColor, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.soul}" />
+                                <TextBlock Classes="subtitle" Text="{Binding SoulTint, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                            </StackPanel>
+                            <ColorPicker Color="{Binding SoulTint, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
+                            <StackPanel Spacing="6" Margin="0,4,0,0">
+                                <TextBlock Text="{DynamicResource settings.theme.soulOpacity}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                                <Slider Minimum="0.1" Maximum="1" Value="{Binding SoulOpacity}" Width="240" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Classes="secondary" Command="{Binding ResetThemeCommand}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ui:VectorIcon Kind="refresh" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
+                            <TextBlock Text="{DynamicResource settings.theme.reset}" FontSize="11" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsContentTab}" MaxWidth="680" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ui:VectorIcon Kind="storage" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.content.profile}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding ContentProfileSummary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding OrphanSummary}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Button Classes="secondary" Command="{Binding RefreshStorageCommand}" FontSize="11" Padding="8,5">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="{DynamicResource home.refresh}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="secondary" Command="{Binding RequestCleanOrphansCommand}" FontSize="11" Padding="8,5">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="broom" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="{DynamicResource settings.content.cleanOrphans}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="secondary" Command="{Binding ClearContentCacheCommand}" FontSize="11" Padding="8,5" IsVisible="{Binding !IsCacheConfirmationVisible}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="trash" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                                        <TextBlock Text="{DynamicResource settings.clearCache}" Foreground="{DynamicResource Danger}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <Border Classes="notice error" IsVisible="{Binding IsOrphanConfirmationVisible}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{DynamicResource settings.content.orphanConfirm}" FontSize="11" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="danger" Content="{DynamicResource settings.deleteCache}" Command="{Binding ConfirmCleanOrphansCommand}" FontSize="10" Padding="8,4" />
+                                        <Button Classes="secondary" Content="{DynamicResource settings.cancel}" Command="{Binding CancelCleanOrphansCommand}" FontSize="10" Padding="8,4" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Classes="notice error" IsVisible="{Binding IsCacheConfirmationVisible}">
+                                <StackPanel Spacing="12">
+                                    <TextBlock Text="{DynamicResource settings.cacheConfirmTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{DynamicResource settings.cacheConfirmText}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="danger" Content="{DynamicResource settings.deleteCache}" Command="{Binding ConfirmClearContentCacheCommand}" />
+                                        <Button Classes="secondary" Content="{DynamicResource settings.cancel}" Command="{Binding CancelClearContentCacheCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ui:VectorIcon Kind="zap" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.engines.title}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True"
+                                    IsVisible="{Binding Engines.Count}">
+                                <ItemsControl ItemsSource="{Binding Engines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:EngineItemViewModel">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" Classes="rowCard">
+                                                <StackPanel Spacing="1" Margin="10,6" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Version}" FontSize="11" FontWeight="Medium" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="{Binding SizeDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
+                                                        <TextBlock Text="•" FontSize="9" Foreground="{DynamicResource TextDim}" />
+                                                        <TextBlock Text="{Binding LastUsedDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Classes="dangerGhost" Padding="5,4" VerticalAlignment="Center" Margin="6,0"
+                                                        Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DeleteEngineCommand}"
+                                                        CommandParameter="{Binding Version}" ToolTip.Tip="{DynamicResource settings.engines.delete}">
+                                                    <ui:VectorIcon Kind="trash" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <TextBlock Text="{DynamicResource settings.engines.empty}" FontSize="10" Foreground="{DynamicResource TextDim}"
+                                       IsVisible="{Binding !Engines.Count}" />
+                            <Button Classes="secondary" Command="{Binding RequestClearAllEnginesCommand}" FontSize="11" Padding="8,5" HorizontalAlignment="Left"
+                                    IsVisible="{Binding Engines.Count}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ui:VectorIcon Kind="trash" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                                    <TextBlock Text="{DynamicResource settings.engines.clearAll}" Foreground="{DynamicResource Danger}" />
+                                </StackPanel>
+                            </Button>
+                            <Border Classes="notice error" IsVisible="{Binding IsEnginesConfirmationVisible}">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="{DynamicResource settings.engines.confirmAll}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Classes="danger" Content="{DynamicResource settings.deleteCache}" Command="{Binding ConfirmClearAllEnginesCommand}" FontSize="10" Padding="8,4" />
+                                        <Button Classes="secondary" Content="{DynamicResource settings.cancel}" Command="{Binding CancelClearAllEnginesCommand}" FontSize="10" Padding="8,4" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
