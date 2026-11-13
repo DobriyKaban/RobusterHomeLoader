@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text.Json;
 using HarmonyLib;
 using Robuster.Modding;
 using Robuster.Modding.Stealth;
@@ -11,16 +10,17 @@ public class ModHost
     private static ModHost? _instance;
     public static ModHost Instance => _instance ??= new ModHost();
 
-    private readonly List<IRobusterMod> _activeMods = [];
+    private readonly List<IRobusterMod> _runtimeMods = [];
     private Harmony? _harmony;
-    public Harmony Harmony => _harmony ??= new Harmony("robuster.modhost");
+    public Harmony Harmony => _harmony ??= new Harmony("robuster.client.gate");
     private readonly IRobusterLogger _logger = RobusterLog.ForContext<ModHost>();
     private Assembly? _clientAssembly;
     private Assembly? _sharedAssembly;
     public Assembly? SharedAssembly => _sharedAssembly ??= AppDomain.CurrentDomain.GetAssemblies()
         .FirstOrDefault(a => a.GetName().Name == "Robust.Shared");
 
-    public bool HasActiveMods => _activeMods.Count > 0;
+    public bool HasActiveMods => _runtimeMods.Count > 0 || _payloadCount > 0;
+    private int _payloadCount;
 
     public void Preload(Assembly clientAssembly)
     {
@@ -36,45 +36,29 @@ public class ModHost
         try
         {
             var json = File.ReadAllText(configPath);
-            using var doc = JsonDocument.Parse(json);
+            var payloadPaths = ContentModuleBinder.PathsFromManifest(json).ToList();
+            payloadPaths.AddRange(DiscoverLegacyIds(json, payloadPaths));
+            payloadPaths = payloadPaths
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(File.Exists)
+                .ToList();
 
-            if (doc.RootElement.TryGetProperty("mods", out var modsElement))
-            {
-                var modManager = new ModManager();
-                var modIds = new HashSet<string>(modsElement.EnumerateArray().Select(e => e.GetString()!), StringComparer.OrdinalIgnoreCase);
+            _payloadCount = payloadPaths.Count;
+            ContentModuleBinder.Prepare(payloadPaths);
+            CollectRuntimeMods(payloadPaths);
 
-                var searchDirs = new List<string>();
-                var configDir = Path.GetDirectoryName(configPath);
-                if (!string.IsNullOrEmpty(configDir)) searchDirs.Add(Path.Combine(configDir, "mods"));
-                searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "mods"));
-                searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "..", "mods"));
-
-                modManager.DiscoverMods(searchDirs);
-
-                foreach (var mod in modManager.GetSelectedMods(modIds))
-                {
-                    if (!_activeMods.Any(am => am.Id == mod.Id))
-                    {
-                        _activeMods.Add(mod);
-                    }
-                }
-            }
-
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
             var hasResourcePacks = doc.RootElement.TryGetProperty("resource_packs", out var resPacksElement)
                                    && resPacksElement.GetArrayLength() > 0;
 
-            if (_activeMods.Count > 0 || hasResourcePacks)
+            if (HasActiveMods || hasResourcePacks)
             {
                 StealthManager.RegisterHiddenAssembly(typeof(ModHost).Assembly);
                 StealthManager.RegisterHiddenAssembly(typeof(Harmony).Assembly);
-
-                SentryPatcher.PatchGameControllerEarly(Harmony, clientAssembly);
-
                 SentryPatcher.PatchStealth(Harmony);
-
-                SentryPatcher.PatchModLoader(Harmony, () => OnEngineLoaded());
-
+                SentryPatcher.PatchModLoader(Harmony, OnEngineLoaded);
                 SentryPatcher.PatchJammer(Harmony, clientAssembly);
+                ModuleInjector.Attach(Harmony);
             }
 
             if (hasResourcePacks)
@@ -83,10 +67,10 @@ public class ModHost
                 ResourceSwapper.Initialize(dirs, clientAssembly, Harmony);
             }
 
-            _logger.Information("ModHost loaded {Count} active mods.", _activeMods.Count);
+            _logger.Information("ModHost queued {Payload} side-load DLLs and {Runtime} runtime adapters.", _payloadCount, _runtimeMods.Count);
 
             var context = new ModContext(_clientAssembly, SharedAssembly, Harmony, _logger);
-            foreach (var mod in _activeMods)
+            foreach (var mod in _runtimeMods)
             {
                 try
                 {
@@ -107,12 +91,12 @@ public class ModHost
 
     public void OnEngineLoaded()
     {
-        if (_activeMods.Count == 0) return;
+        if (_runtimeMods.Count == 0) return;
 
         SentryPatcher.PatchEngineStealth(Harmony, SharedAssembly);
 
         var context = new ModContext(_clientAssembly, SharedAssembly, Harmony, _logger);
-        foreach (var mod in _activeMods)
+        foreach (var mod in _runtimeMods)
         {
             try
             {
@@ -123,6 +107,65 @@ public class ModHost
             {
                 _logger.Error(ex, "Failed OnEngineLoaded for mod {Name}", mod.Name);
             }
+        }
+    }
+
+    private void CollectRuntimeMods(IReadOnlyList<string> payloadPaths)
+    {
+        var reader = new ModMetadataReader();
+        foreach (var path in payloadPaths)
+        {
+            try
+            {
+                foreach (var descriptor in reader.Read(path))
+                {
+                    if (descriptor.Format is ModFormat.Subverter or ModFormat.Marsey)
+                        continue;
+
+                    if (_runtimeMods.Any(mod => mod.Id == descriptor.Id))
+                        continue;
+
+                    _runtimeMods.Add(new CatalogMod(descriptor));
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warning(ex, "Could not classify payload {Path}", path);
+            }
+        }
+    }
+
+    private static IEnumerable<string> DiscoverLegacyIds(string json, IReadOnlyList<string> alreadyResolved)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        if (!document.RootElement.TryGetProperty("mods", out var modsElement))
+            yield break;
+
+        var unresolved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in modsElement.EnumerateArray())
+        {
+            var value = entry.GetString();
+            if (string.IsNullOrWhiteSpace(value) || File.Exists(value))
+                continue;
+            unresolved.Add(value);
+        }
+
+        if (unresolved.Count == 0)
+            yield break;
+
+        var searchDirs = new List<string>();
+        var configDir = Path.GetDirectoryName(Environment.GetEnvironmentVariable("ROBUSTER_CONFIG_PATH"));
+        if (!string.IsNullOrEmpty(configDir)) searchDirs.Add(Path.Combine(configDir, "mods"));
+        searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "mods"));
+        searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "..", "mods"));
+
+        var manager = new ModManager();
+        manager.DiscoverMods(searchDirs);
+        var known = new HashSet<string>(alreadyResolved, StringComparer.OrdinalIgnoreCase);
+        foreach (var mod in manager.GetSelectedMods(unresolved))
+        {
+            if (mod is CatalogMod catalog && known.Add(catalog.AssemblyPath))
+                yield return catalog.AssemblyPath;
         }
     }
 }

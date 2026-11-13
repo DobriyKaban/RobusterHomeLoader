@@ -454,20 +454,20 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\DobriyKaban\\.nuget\\packages\\": {}
+    "C:\\Users\\korot\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
+      "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
       "projectName": "Robuster.Core",
-      "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
-      "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\obj\\",
+      "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
+      "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\obj\\",
       "projectStyle": "PackageReference",
       "centralPackageVersionsManagementEnabled": true,
       "configFilePaths": [
-        "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -563,7 +563,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -851,7 +851,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий уровень)",
+      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий)",
       "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
       "targetGraphs": [
         "net10.0",

@@ -13,6 +13,7 @@ public sealed class CatalogMod(ModDescriptor descriptor) : IRobusterMod
     public string Description => Descriptor.Description;
     public bool IsEnabled { get; set; } = true;
     public string AssemblyPath => Descriptor.AssemblyPath;
+    public string? FilePath => Descriptor.AssemblyPath;
     public string? EntryPointType => Descriptor.EntryPointType;
     public ModFormat Format => Descriptor.Format;
     public IReadOnlyList<ModHookInfo> Hooks => Descriptor.Hooks;

@@ -60,6 +60,7 @@ public interface IRobusterMod
     string Version { get; }
     string Description { get; }
     bool IsEnabled { get; set; }
+    string? FilePath => null;
 
     void OnPreload(IModContext context);
     void OnEngineLoaded(IModContext context);

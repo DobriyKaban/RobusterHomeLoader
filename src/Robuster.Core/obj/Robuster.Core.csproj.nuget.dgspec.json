@@ -1,21 +1,21 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj": {}
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj": {}
   },
   "projects": {
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
         "projectName": "Robuster.Core",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -111,7 +111,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
