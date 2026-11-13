@@ -43,6 +43,8 @@ internal sealed class ModAssemblyFixture
 
     public void AddMissingDependencyType() => AddType("UnavailableClientSystem", _missingBase, TypeAttributes.Public);
 
+    public void AddAssemblyRef(string name) => AssemblyReference(name);
+
     public void AddHarmonyType(bool withAttribute)
     {
         var type = AddType("HarmonyChanges", _objectType, TypeAttributes.Public);

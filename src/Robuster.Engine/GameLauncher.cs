@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Robuster.Core;
 using Robuster.Core.Auth;
@@ -34,16 +33,8 @@ public class GameLauncher
     {
         LauncherPaths.EnsureDirectories();
 
-        string? configPath = null;
-        var enabledMods = activeMods.Where(m => m.IsEnabled).Select(m => m.Id).ToList();
-        var enabledPacks = activeResourcePacks.Where(p => p.IsEnabled).OrderBy(p => p.Priority).Select(p => p.DirectoryPath).ToList();
-
-        if (enabledMods.Count > 0 || enabledPacks.Count > 0)
-        {
-            configPath = Path.Combine(LauncherPaths.DirUserData, "robuster_launch.json");
-            File.WriteAllText(configPath, JsonSerializer.Serialize(
-                new RobusterLaunchConfig(enabledMods, enabledPacks), new JsonSerializerOptions { WriteIndented = true }));
-        }
+        var launchConfig = LaunchManifest.FromSelection(activeMods, activeResourcePacks);
+        var configPath = LaunchManifest.WriteIfNeeded(launchConfig);
 
         var loaderPath = FindLoaderExecutable();
         if (string.IsNullOrEmpty(loaderPath) || !File.Exists(loaderPath))
@@ -90,7 +81,7 @@ public class GameLauncher
         startInfo.EnvironmentVariables["SS14_LAUNCHER_PATH"] = Process.GetCurrentProcess().MainModule?.FileName ?? "";
         startInfo.EnvironmentVariables["DOTNET_MULTILEVEL_LOOKUP"] = "0";
         if (!string.IsNullOrEmpty(configPath))
-            startInfo.EnvironmentVariables["ROBUSTER_CONFIG_PATH"] = configPath;
+            startInfo.EnvironmentVariables[LaunchManifest.ConfigEnvironmentVariable] = configPath;
         if (!string.IsNullOrEmpty(overlayZipPath) && File.Exists(overlayZipPath))
             startInfo.EnvironmentVariables["SS14_LOADER_OVERLAY_ZIP"] = overlayZipPath;
 
@@ -152,8 +143,11 @@ public class GameLauncher
             yield return Path.Combine(dir, "publish", "win-x64", "loader", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0", "win-x64", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0", "win-x64", exeName);
             yield return Path.Combine(dir, "Robuster.Loader", "bin", "Debug", "net10.0", exeName);
             yield return Path.Combine(dir, "Robuster.Loader", "bin", "Release", "net10.0", exeName);
+            yield return Path.Combine(dir, "publish", "win-x64", "loader", exeName);
         }
     }
 }

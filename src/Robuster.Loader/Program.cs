@@ -128,8 +128,10 @@ internal class Program
         var configPath = Environment.GetEnvironmentVariable("ROBUSTER_CONFIG_PATH");
         if (!string.IsNullOrEmpty(configPath) && File.Exists(configPath))
         {
-            Console.WriteLine("[LOADER] Step 4: ModHost Preload");
-            ModHost.Instance.Preload(clientAssembly);
+            Console.WriteLine("[LOADER] Step 4a: GameController lock (before Harmony)");
+            EarlyEngineLock.SealController(clientAssembly);
+            Console.WriteLine("[LOADER] Step 4b: ModHost attach");
+            EarlyEngineLock.ThenAttach(clientAssembly);
         }
 
         Console.WriteLine("[LOADER] Step 5: Mount ContentApi");
@@ -162,15 +164,6 @@ internal class Program
             extraMounts = [new ApiMount(overlayApi ?? (IFileApi)contentApi!, "/")];
 
         var args = new MainArgs(_engineArgs, _fileApi, redialApi, extraMounts);
-
-        if (!string.IsNullOrEmpty(configPath) && ModHost.Instance.HasActiveMods)
-        {
-            new Thread(() =>
-            {
-                Thread.Sleep(500);
-                ModHost.Instance.OnEngineLoaded();
-            }).Start();
-        }
 
         try
         {

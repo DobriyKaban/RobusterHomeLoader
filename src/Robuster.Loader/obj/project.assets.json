@@ -1092,20 +1092,20 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\DobriyKaban\\.nuget\\packages\\": {}
+    "C:\\Users\\korot\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Loader\\Robuster.Loader.csproj",
+      "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Loader\\Robuster.Loader.csproj",
       "projectName": "Robuster.Loader",
-      "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Loader\\Robuster.Loader.csproj",
-      "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Loader\\obj\\",
+      "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Loader\\Robuster.Loader.csproj",
+      "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Loader\\obj\\",
       "projectStyle": "PackageReference",
       "centralPackageVersionsManagementEnabled": true,
       "configFilePaths": [
-        "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -1118,11 +1118,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
-              "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj"
+            "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
+              "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj"
             },
-            "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\submodules\\Robust.LoaderApi\\Robust.LoaderApi\\Robust.LoaderApi.csproj": {
-              "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\submodules\\Robust.LoaderApi\\Robust.LoaderApi\\Robust.LoaderApi.csproj"
+            "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\submodules\\Robust.LoaderApi\\Robust.LoaderApi\\Robust.LoaderApi.csproj": {
+              "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\submodules\\Robust.LoaderApi\\Robust.LoaderApi\\Robust.LoaderApi.csproj"
             }
           }
         }
@@ -1229,7 +1229,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1517,7 +1517,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий уровень)",
+      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий)",
       "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
       "targetGraphs": [
         "net10.0",

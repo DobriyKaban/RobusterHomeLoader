@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "7engzlGyA58=",
+  "dgSpecHash": "yd2NN9YwnV0=",
   "success": true,
-  "projectFilePath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj",
+  "projectFilePath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\DobriyKaban\\.nuget\\packages\\lib.harmony\\2.4.2\\lib.harmony.2.4.2.nupkg.sha512"
+    "C:\\Users\\korot\\.nuget\\packages\\lib.harmony\\2.4.2\\lib.harmony.2.4.2.nupkg.sha512"
   ],
   "logs": []
 }
