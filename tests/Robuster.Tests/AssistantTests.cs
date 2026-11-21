@@ -19,6 +19,11 @@ public sealed class AssistantTests
     [InlineData("Ошибка при скачивании", "download_error")]
     [InlineData("Что такое хук?", "hooks_what")]
     [InlineData("Как включить прокси?", "proxy")]
+    [InlineData("Как добавить картинки в вкладке тема?", "particles")]
+    [InlineData("Как добавить картинки на фон?", "particles")]
+    [InlineData("Как обрезать картинку вручную?", "particles")]
+    [InlineData("Как убрать одну картинку?", "particles")]
+    [InlineData("Что такое фоновые частицы?", "particles")]
     public void KnownQuestions_AreAnsweredByExpectedTopic(string question, string topicId)
     {
         var response = _engine.Answer(question);
@@ -70,5 +75,15 @@ public sealed class AssistantTests
 
         Assert.False(response.IsOffTopic);
         Assert.Contains("Напиши вопрос", response.Text);
+    }
+
+    [Fact]
+    public void ParticlesAnswer_ExplainsAddCropAndRemove()
+    {
+        var response = _engine.Answer("Как добавить картинки на фон?");
+
+        Assert.Contains("Фоновые частицы", response.Text);
+        Assert.Contains("Вырезать вручную", response.Text);
+        Assert.Contains("крестик", response.Text);
     }
 }

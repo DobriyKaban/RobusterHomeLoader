@@ -6,6 +6,7 @@ using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Robuster.App.Services;
 
 namespace Robuster.App.Controls;
 
@@ -52,9 +53,25 @@ public sealed class AmbientBackdrop : Control
         public double PulsePhase { get; set; }
     }
 
+    private sealed class ImageParticle
+    {
+        public double NormX { get; set; }
+        public double Y { get; set; }
+        public double Size { get; set; }
+        public double SpeedY { get; set; }
+        public double Rotation { get; set; }
+        public double RotSpeed { get; set; }
+        public int ImageIndex { get; set; }
+        public double WobblePhase { get; set; }
+        public double WobbleSpeed { get; set; }
+    }
+
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly DispatcherTimer _timer;
     private readonly List<Soul> _souls = [];
+    private readonly List<Bitmap> _particleImages = [];
+    private readonly List<ImageParticle> _imageParticles = [];
+    private double _lastImageTime;
     private readonly Bitmap? _glow;
 
     public AmbientBackdrop()
@@ -62,6 +79,7 @@ public sealed class AmbientBackdrop : Control
         _glow = TryLoadGlow();
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, OnTimerTick);
         InitializeSouls();
+        ReloadImageParticles();
     }
 
     private static Bitmap? TryLoadGlow()
@@ -113,6 +131,9 @@ public sealed class AmbientBackdrop : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        ParticleAssets.Changed += OnParticlesChanged;
+        ParticleSettings.Changed += OnParticlesChanged;
+        ReloadImageParticles();
         _clock.Restart();
         _timer.Start();
     }
@@ -120,7 +141,57 @@ public sealed class AmbientBackdrop : Control
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        ParticleAssets.Changed -= OnParticlesChanged;
+        ParticleSettings.Changed -= OnParticlesChanged;
         _timer.Stop();
+    }
+
+    private void OnParticlesChanged()
+    {
+        ReloadImageParticles();
+        InvalidateVisual();
+    }
+
+    private void ReloadImageParticles()
+    {
+        foreach (var bitmap in _particleImages) bitmap.Dispose();
+        _particleImages.Clear();
+        _imageParticles.Clear();
+
+        foreach (var path in ParticleAssets.GetImages())
+        {
+            try
+            {
+                using var stream = File.OpenRead(path);
+                _particleImages.Add(new Bitmap(stream));
+            }
+            catch
+            {
+                // Skip unreadable images.
+            }
+        }
+
+        if (_particleImages.Count > 0)
+        {
+            var random = Random.Shared;
+            for (var i = 0; i < 18; i++)
+            {
+                _imageParticles.Add(new ImageParticle
+                {
+                    NormX = random.NextDouble(),
+                    Y = random.NextDouble() * 1.2 - 0.1,
+                    Size = 26 + random.NextDouble() * 30,
+                    SpeedY = 0.03 + random.NextDouble() * 0.06,
+                    Rotation = random.NextDouble() * Math.PI * 2,
+                    RotSpeed = (random.NextDouble() - 0.5) * 1.6,
+                    ImageIndex = random.Next(_particleImages.Count),
+                    WobblePhase = random.NextDouble() * Math.PI * 2,
+                    WobbleSpeed = 0.4 + random.NextDouble() * 0.8
+                });
+            }
+        }
+
+        _lastImageTime = _clock.Elapsed.TotalSeconds;
     }
 
     private void OnTimerTick(object? sender, EventArgs e)
@@ -139,6 +210,12 @@ public sealed class AmbientBackdrop : Control
         if (width <= 0 || height <= 0) return;
 
         var time = _clock.Elapsed.TotalSeconds;
+
+        if (ParticleSettings.Mode == ParticleSettings.Images && _particleImages.Count > 0)
+        {
+            RenderImageParticles(context, width, height, time);
+            return;
+        }
 
         using (context.PushClip(new Rect(Bounds.Size)))
         {
@@ -208,6 +285,42 @@ public sealed class AmbientBackdrop : Control
                 DrawGlow(context, center, soul.Size * 1.9 * breathe, 0.38 * alpha);
                 DrawGlow(context, center, soul.Size * breathe, 0.95 * alpha);
                 DrawGlow(context, center, soul.Size * 0.55, alpha);
+            }
+        }
+    }
+
+    private void RenderImageParticles(DrawingContext context, double width, double height, double time)
+    {
+        var delta = Math.Clamp(time - _lastImageTime, 0, 0.1);
+        _lastImageTime = time;
+
+        using (context.PushClip(new Rect(Bounds.Size)))
+        {
+            foreach (var particle in _imageParticles)
+            {
+                particle.Y += particle.SpeedY * delta;
+                particle.Rotation += particle.RotSpeed * delta;
+
+                if (particle.Y > 1.15)
+                {
+                    particle.Y = -0.15;
+                    particle.NormX = Random.Shared.NextDouble();
+                    particle.ImageIndex = Random.Shared.Next(_particleImages.Count);
+                }
+
+                var x = particle.NormX * width + Math.Sin(time * particle.WobbleSpeed + particle.WobblePhase) * 18;
+                var y = particle.Y * height;
+                var image = _particleImages[particle.ImageIndex % _particleImages.Count];
+                var size = particle.Size;
+
+                using (context.PushOpacity(0.9))
+                using (context.PushTransform(Matrix.CreateRotation(particle.Rotation) * Matrix.CreateTranslation(x, y)))
+                {
+                    context.DrawImage(
+                        image,
+                        new Rect(0, 0, image.PixelSize.Width, image.PixelSize.Height),
+                        new Rect(-size / 2, -size / 2, size, size));
+                }
             }
         }
     }

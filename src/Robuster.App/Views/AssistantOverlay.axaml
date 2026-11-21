@@ -188,7 +188,13 @@
                                     <Border Classes="assistantBubble" Classes.user="{Binding IsUser}"
                                             HorizontalAlignment="{Binding Alignment}" Margin="0,0,0,7">
                                         <StackPanel Spacing="3">
-                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="17" FontSize="11.5" />
+                                            <ItemsControl ItemsSource="{Binding Lines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="sys:String">
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11.5" MinHeight="15" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
                                             <TextBlock Text="{Binding Time}" Classes="assistantTime" HorizontalAlignment="Right" />
                                         </StackPanel>
                                     </Border>

@@ -211,7 +211,7 @@
                         <DataTemplate x:DataType="vm:NavigationItemViewModel">
                             <Button Classes="navItem" Classes.selected="{Binding IsSelected}"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavigationItemCommand}"
-                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Title}">
+                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
                                 <Grid RowDefinitions="Auto,Auto">
                                     <Panel>
                                         <ui:VectorIcon Kind="{Binding IconName}" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" />
@@ -232,6 +232,7 @@
             </Border>
         </Grid>
         <views:AssistantOverlay DataContext="{Binding Assistant}" />
+        <views:ImageEditorOverlay x:Name="ImageEditor" />
         </Panel>
     </Border>
 </Window>

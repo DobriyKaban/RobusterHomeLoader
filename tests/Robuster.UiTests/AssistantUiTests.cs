@@ -178,7 +178,7 @@ public sealed class AssistantUiTests
                 var chips = overlay.GetVisualDescendants().OfType<Button>()
                     .Where(button => button.Classes.Contains("assistantChip"))
                     .ToList();
-                Assert.Equal(4, chips.Count);
+                Assert.Equal(5, chips.Count);
                 Assert.All(chips, chip => Assert.NotNull(chip.Command));
 
                 var top = panel.TranslatePoint(default, window)!.Value;

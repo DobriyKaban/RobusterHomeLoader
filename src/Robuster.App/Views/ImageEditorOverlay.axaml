@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.ImageEditorOverlay"
+             IsVisible="False">
+    <UserControl.Styles>
+        <Style Selector="Button.editorTool">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.editorTool:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InsetHover}" />
+        </Style>
+        <Style Selector="Button.editorTool.selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="Button.editorSwatch">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <Border Background="#CC05040A" />
+        <Border Classes="card" MaxWidth="720" MaxHeight="640" Margin="20"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="sectionTitle" Text="Редактор картинки" />
+                        <TextBlock Classes="subtitle" Text="Кисть — рисовать, ластик — стирать до прозрачности, обрезка — выбрать область круга." />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost" Content="✕" Click="Cancel_Click" FontSize="12" Padding="8,4" VerticalAlignment="Top" />
+                </Grid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+                    <Button x:Name="ToolCrop" Classes="editorTool" Content="Обрезка" Click="ToolCrop_Click" />
+                    <Button x:Name="ToolBrush" Classes="editorTool" Content="Кисть" Click="ToolBrush_Click" />
+                    <Button x:Name="ToolEraser" Classes="editorTool" Content="Ластик" Click="ToolEraser_Click" />
+                    <Border Width="1" Background="{DynamicResource BorderSubtle}" Margin="2,2" />
+                    <Button Classes="editorSwatch" Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#000000" Tag="#000000" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#E592AB" Tag="#E592AB" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#F2C14E" Tag="#F2C14E" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#97D8BA" Tag="#97D8BA" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#7FB2F0" Tag="#7FB2F0" Click="Swatch_Click" />
+                    <Button Classes="editorSwatch" Background="#BCA0EE" Tag="#BCA0EE" Click="Swatch_Click" />
+                    <Border Width="1" Background="{DynamicResource BorderSubtle}" Margin="2,2" />
+                    <Slider x:Name="SizeSlider" Minimum="4" Maximum="80" Value="18" Width="110" VerticalAlignment="Center"
+                            ToolTip.Tip="Размер кисти / ластика" />
+                    <Button x:Name="UndoButton" Classes="editorTool" Content="Отменить" Click="Undo_Click" />
+                </StackPanel>
+
+                <Border Grid.Row="2" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}"
+                        BorderThickness="1" CornerRadius="8" ClipToBounds="True" MinHeight="360">
+                    <ui:ImageEditorCanvas x:Name="EditorCanvas" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                </Border>
+
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <TextBlock Classes="subtitle" VerticalAlignment="Center"
+                               Text="Рамку можно двигать и тянуть за углы. Пунктирный круг — то, что останется." />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Classes="secondary" Content="Отмена" Click="Cancel_Click" FontSize="11" Padding="12,6" />
+                        <Button Classes="primary" Content="Сохранить" Click="Save_Click" FontSize="11" Padding="12,6" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

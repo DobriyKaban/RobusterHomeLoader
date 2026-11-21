@@ -114,6 +114,11 @@
               "target": "Package",
               "version": "[6.0.0, )",
               "versionCentrallyManaged": true
+            },
+            "SkiaSharp": {
+              "target": "Package",
+              "version": "[2.88.9, )",
+              "versionCentrallyManaged": true
             }
           },
           "centralPackageVersions": {
@@ -138,6 +143,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -523,6 +529,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -941,6 +948,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -1316,6 +1324,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -1686,6 +1695,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -2060,6 +2070,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -2452,6 +2463,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",

@@ -10,7 +10,7 @@ namespace Robuster.App.ViewModels;
 public partial class AssistantViewModel : ViewModelBase
 {
     private const string WelcomeText =
-        "Привет! Я Роби — ИИ-помощник Robuster Home. Спроси про аккаунт, серверы, патчи и читы, ресурс-паки или ошибки запуска. " +
+        "Привет! Я Роби — ИИ-помощник Robuster Home. Спроси про аккаунт, серверы, патчи и читы, ресурс-паки, картинки на фон или ошибки запуска. " +
         "Отвечаю только на темы лаунчера.";
 
     private readonly AssistantEngine _engine = new();
@@ -38,6 +38,7 @@ public partial class AssistantViewModel : ViewModelBase
         "Как войти в аккаунт?",
         "Как включить чит?",
         "Как подключиться к серверу?",
+        "Как добавить картинки на фон?",
         "Почему не запускается игра?"
     ];
 

@@ -46,6 +46,25 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,10" />
         </Style>
+        <Style Selector="Border.particleThumb">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.particleRemove">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource Danger}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.particleThumb:pointerover Button.particleRemove">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
@@ -309,6 +328,61 @@
                                 <TextBlock Text="{DynamicResource settings.theme.soulOpacity}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
                                 <Slider Minimum="0.1" Maximum="1" Value="{Binding SoulOpacity}" Width="240" HorizontalAlignment="Left" />
                             </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="Фоновые частицы" />
+                                <TextBlock Classes="subtitle" Text="Шарики — стандартный фон. Картинки — свои изображения, они падают и вращаются." />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsParticleOrbs}" Command="{Binding SetParticleOrbsCommand}">
+                                    <TextBlock Text="Шарики" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsParticleImages}" Command="{Binding SetParticleImagesCommand}">
+                                    <TextBlock Text="Картинки" />
+                                </ToggleButton>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Content="Добавить картинки" Click="PickParticleImages_Click" FontSize="11" Padding="12,6" />
+                                <Button Classes="secondary" Content="Очистить" Command="{Binding ClearParticleImagesCommand}"
+                                        IsVisible="{Binding ParticleImageCount}" FontSize="11" Padding="12,6" />
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12" VerticalAlignment="Center"
+                                              IsChecked="{Binding IsManualCrop}">
+                                    <TextBlock Text="Вырезать вручную" />
+                                </ToggleButton>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ParticleImageCount, StringFormat='Своих картинок: {0}'}" FontSize="11"
+                                       Foreground="{DynamicResource TextSecondary}" IsVisible="{Binding ParticleImageCount}" />
+                            <ItemsControl ItemsSource="{Binding ParticleImageItems}" IsVisible="{Binding ParticleImageCount}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ParticleImageItem">
+                                        <Border Classes="particleThumb" Width="44" Height="44" Margin="0,0,10,8"
+                                                PointerPressed="ParticleThumb_PointerPressed">
+                                            <Panel>
+                                                <Ellipse Width="40" Height="40" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                                    <Ellipse.Fill>
+                                                        <ImageBrush Source="{Binding Image}" Stretch="UniformToFill" />
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                                <Button Classes="particleRemove" Content="✕"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveParticleImageCommand}"
+                                                        CommandParameter="{Binding Path}" />
+                                            </Panel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding ParticleStatusMessage}" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AccentInk}"
+                                       IsVisible="{Binding ParticleStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Classes="subtitle" Text="Обычно картинка автоматически обрезается в круг. Включи «Вырезать вручную» или нажми на кружок, чтобы выбрать область самому." />
                         </StackPanel>
                     </Border>
 

@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
+using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
@@ -54,6 +56,12 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _accentHexInput = ThemeManager.DefaultAccentHex;
     [ObservableProperty] private string _backgroundHexInput = ThemeManager.DefaultBackgroundHex;
     [ObservableProperty] private string _soulHexInput = ThemeManager.DefaultSoulTintHex;
+    [ObservableProperty] private bool _isParticleOrbs = true;
+    [ObservableProperty] private bool _isParticleImages;
+    [ObservableProperty] private bool _isManualCrop;
+    [ObservableProperty] private int _particleImageCount;
+    [ObservableProperty] private string? _particleStatusMessage;
+    [ObservableProperty] private ObservableCollection<ParticleImageItem> _particleImageItems = [];
 
     public IReadOnlyList<ThemePreset> Presets => ThemeManager.Presets;
 
@@ -80,6 +88,7 @@ public partial class SettingsViewModel : ViewModelBase
         IsRussian = saved != Loc.English;
         IsEnglish = saved == Loc.English;
         _ = LoadThemeAsync();
+        RefreshParticles();
     }
 
     partial void OnIsAssistantEnabledChanged(bool value)
@@ -341,6 +350,131 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    [RelayCommand]
+    public void SetParticleOrbs()
+    {
+        ParticleSettings.SetMode(ParticleSettings.Orbs);
+        RefreshParticles();
+    }
+
+    [RelayCommand]
+    public void SetParticleImages()
+    {
+        ParticleSettings.SetMode(ParticleSettings.Images);
+        RefreshParticles();
+    }
+
+    [RelayCommand]
+    public void ClearParticleImages()
+    {
+        ParticleAssets.Clear();
+        ParticleAssets.NotifyChanged();
+        RefreshParticles();
+        ParticleStatusMessage = "Картинки удалены — снова шарики.";
+    }
+
+    [RelayCommand]
+    public void RemoveParticleImage(string? path)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+        ParticleAssets.RemoveImage(path);
+        ParticleAssets.NotifyChanged();
+        RefreshParticles();
+        ParticleStatusMessage = "Картинка удалена.";
+    }
+
+    public void AddCroppedParticleImage(string sourcePath, Rect pixelRect)
+    {
+        try
+        {
+            ParticleAssets.AddImageWithCrop(sourcePath, pixelRect);
+            ParticleAssets.NotifyChanged();
+            RefreshParticles();
+            ParticleStatusMessage = "Картинка добавлена с ручной обрезкой.";
+        }
+        catch (Exception ex)
+        {
+            ParticleStatusMessage = $"Не удалось добавить картинку: {ex.Message}";
+        }
+    }
+
+    public void ApplyManualCrop(string processedPath, string sourcePath, Rect pixelRect)
+    {
+        try
+        {
+            ParticleAssets.SaveCrop(processedPath, sourcePath, pixelRect);
+            ParticleAssets.NotifyChanged();
+            RefreshParticles();
+            ParticleStatusMessage = "Картинка обрезана вручную.";
+        }
+        catch (Exception ex)
+        {
+            ParticleStatusMessage = $"Не удалось обрезать картинку: {ex.Message}";
+        }
+    }
+
+    public Task AddParticleImagesAsync(IReadOnlyList<string> paths)
+    {
+        var added = 0;
+        var cropped = 0;
+        string? firstError = null;
+
+        // RenderTargetBitmap (circle crop) must run on the UI thread.
+        foreach (var path in paths)
+        {
+            try
+            {
+                var result = ParticleAssets.AddImage(path);
+                added++;
+                if (result.Cropped)
+                    cropped++;
+            }
+            catch (Exception ex)
+            {
+                firstError ??= ex.Message;
+            }
+        }
+
+        ParticleAssets.NotifyChanged();
+        RefreshParticles();
+        ParticleStatusMessage = added switch
+        {
+            0 => $"Не удалось добавить картинки{(string.IsNullOrWhiteSpace(firstError) ? "." : $": {firstError}")}",
+            _ when cropped == added => $"Добавлено картинок: {added}. Они автоматически обрезаны в круг.",
+            _ when cropped == 0 => $"Добавлено картинок: {added} без обрезки в круг из-за ошибки обработки.",
+            _ => $"Добавлено картинок: {added}, из них обрезано в круг: {cropped}.",
+        };
+        return Task.CompletedTask;
+    }
+
+    private void RefreshParticles()
+    {
+        ParticleImageCount = ParticleAssets.GetImages().Count;
+        IsParticleOrbs = ParticleSettings.Mode == ParticleSettings.Orbs;
+        IsParticleImages = ParticleSettings.Mode == ParticleSettings.Images;
+        RebuildParticleItems();
+    }
+
+    private void RebuildParticleItems()
+    {
+        foreach (var item in ParticleImageItems)
+            item.Image?.Dispose();
+
+        var items = new ObservableCollection<ParticleImageItem>();
+        foreach (var path in ParticleAssets.GetImages())
+        {
+            try
+            {
+                items.Add(new ParticleImageItem { Path = path, Image = new Bitmap(path) });
+            }
+            catch
+            {
+                // Skip unreadable previews.
+            }
+        }
+        ParticleImageItems = items;
+    }
+
     private void ApplyTheme()
     {
         if (_suppressThemeSave) return;
@@ -431,4 +565,10 @@ public partial class EngineItemViewModel : ObservableObject
     public string Version => Profile.Version;
     public string SizeDisplay => TimeFormat.SizeLabel(Profile.ZipBytes + Profile.SigBytes);
     public string LastUsedDisplay => TimeFormat.TimeAgo(Profile.LastUsed);
+}
+
+public sealed class ParticleImageItem
+{
+    public required string Path { get; init; }
+    public Bitmap? Image { get; init; }
 }
