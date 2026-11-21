@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Robuster.Core.Auth;
 using Robuster.Core.Hub;
 using Robuster.Core.Paths;
+using Robuster.Core.Proxy;
 using Robuster.Core.Storage;
 
 namespace Robuster.Core.DependencyInjection;
@@ -25,7 +26,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<FavoriteRepository>();
         services.AddSingleton<HistoryRepository>();
         services.AddSingleton<CustomServerRepository>();
-        services.AddSingleton(_ => LauncherHttp.CreateClient(TimeSpan.FromSeconds(30)));
+        services.AddSingleton<ProxySettingsService>();
+        services.AddSingleton(sp => LauncherHttp.CreateClient(
+            TimeSpan.FromSeconds(30),
+            new DynamicWebProxy(sp.GetRequiredService<ProxySettingsService>())));
         services.AddSingleton<AuthApiClient>();
         services.AddSingleton<HubApiClient>();
 

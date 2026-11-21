@@ -2297,7 +2297,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\korot\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac78740e1a0732100d8678a45a8c59dd\\nuget": {}
+    "C:\\Users\\korot\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
@@ -2305,7 +2305,7 @@
       "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\Robuster.Tests.csproj",
       "projectName": "Robuster.Tests",
       "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\Robuster.Tests.csproj",
-      "packagesPath": "C:\\Users\\korot\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac78740e1a0732100d8678a45a8c59dd\\nuget",
+      "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\obj\\",
       "projectStyle": "PackageReference",
       "centralPackageVersionsManagementEnabled": true,

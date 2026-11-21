@@ -38,6 +38,9 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 [C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/AccountsView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/AssistantOverlay.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
 [C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/DirectConnectView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 

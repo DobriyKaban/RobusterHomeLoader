@@ -32,3 +32,4 @@ C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Plugin.SampleStor
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\refint\Avalonia\Robuster.Plugin.SampleStore.dll
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.1A2F70C4.Up2Date
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\ref\Robuster.Plugin.SampleStore.dll
+C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Plugin.SampleStore\obj\Debug\net10.0\Robuster.Plugin.SampleStore.sourcelink.json

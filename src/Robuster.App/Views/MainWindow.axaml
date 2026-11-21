@@ -231,6 +231,7 @@
                 </ItemsControl>
             </Border>
         </Grid>
+        <views:AssistantOverlay DataContext="{Binding Assistant}" />
         </Panel>
     </Border>
 </Window>

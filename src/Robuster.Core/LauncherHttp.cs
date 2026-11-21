@@ -16,14 +16,17 @@ public static class LauncherHttp
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public static HttpClient CreateClient(TimeSpan timeout) => new(CreateHandler())
+    public static HttpClient CreateClient(TimeSpan timeout, IWebProxy? proxy = null) => new(CreateHandler(proxy))
     {
         Timeout = timeout
     };
 
-    public static HttpMessageHandler CreateHandler() => new SocketsHttpHandler
+    public static HttpMessageHandler CreateHandler(IWebProxy? proxy = null) => new SocketsHttpHandler
     {
-        ConnectCallback = PreferIPv4ConnectAsync
+        ConnectCallback = PreferIPv4ConnectAsync,
+        Proxy = proxy,
+        UseProxy = proxy != null,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2)
     };
 
     private static async ValueTask<Stream> PreferIPv4ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)

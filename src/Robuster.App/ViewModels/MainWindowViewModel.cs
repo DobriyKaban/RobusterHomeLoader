@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Robuster.Core.Auth;
 using Robuster.Core.Hub;
 using Robuster.Core.Paths;
+using Robuster.Core.Proxy;
 using Robuster.Core.Storage;
 using Robuster.Engine;
 using Robuster.Extensibility;
@@ -22,6 +23,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly FavoriteRepository _favoriteRepo;
     private readonly HistoryRepository _historyRepo;
     private readonly CustomServerRepository _customServerRepo;
+    private readonly ConfigRepository _configRepo;
+    private readonly ProxySettingsService _proxySettings;
     private readonly EngineManager _engineManager;
     private readonly ContentManager _contentManager;
     private readonly GameLauncher _gameLauncher;
@@ -29,6 +32,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly ResourcePackManager _packManager;
     private readonly PluginManager _pluginManager;
     private readonly ILogger _logger = Log.ForContext<MainWindowViewModel>();
+    private Task _initialStateTask = Task.CompletedTask;
 
     [ObservableProperty] private ObservableCollection<NavigationItemViewModel> _navigationItems = [];
     [ObservableProperty] private NavigationItemViewModel? _selectedNavigationItem;
@@ -49,6 +53,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool IsProgressIndeterminate => IsBusy && DownloadProgress <= 0;
     public string StatusIcon => HasLaunchError ? "alert" : IsGameRunning ? "play" : IsBusy ? "refresh" : "check";
     public Avalonia.Media.IBrush StatusBrush => Services.ThemeBrushes.Resolve(HasLaunchError ? "Danger" : "AccentInk", HasLaunchError ? "#E592AB" : "#BCA0EE");
+    public AssistantViewModel Assistant { get; }
 
     public MainWindowViewModel(
         HubApiClient hubApi,
@@ -57,6 +62,8 @@ public partial class MainWindowViewModel : ViewModelBase
         FavoriteRepository favoriteRepo,
         HistoryRepository historyRepo,
         CustomServerRepository customServerRepo,
+        ConfigRepository configRepo,
+        ProxySettingsService proxySettings,
         EngineManager engineManager,
         ContentManager contentManager,
         GameLauncher gameLauncher,
@@ -71,16 +78,19 @@ public partial class MainWindowViewModel : ViewModelBase
         _favoriteRepo = favoriteRepo;
         _historyRepo = historyRepo;
         _customServerRepo = customServerRepo;
+        _configRepo = configRepo;
+        _proxySettings = proxySettings;
         _engineManager = engineManager;
         _contentManager = contentManager;
         _gameLauncher = gameLauncher;
         _modManager = modManager;
         _packManager = packManager;
         _pluginManager = pluginManager;
+        Assistant = new AssistantViewModel(configRepo);
         InitializeNavigation();
         Loc.Changed += ApplyNavigationLocalization;
         ApplyNavigationLocalization();
-        if (initializeState) _ = LoadInitialStateAsync();
+        if (initializeState) _initialStateTask = LoadInitialStateAsync();
     }
 
     private void ApplyNavigationLocalization()
@@ -134,7 +144,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new()
             {
                 Id = "mods", Title = Loc.T("nav.mods"), ShortTitle = Loc.T("nav.mods.short"), IconKey = "IconPuzzle", IconName = "mods",
-                PageFactory = () => new ModsViewModel(_modManager)
+                PageFactory = () => new ModsViewModel(_modManager, config: _configRepo)
             },
             new()
             {
@@ -149,12 +159,16 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 Id = "tools", Title = Loc.T("nav.tools"), ShortTitle = Loc.T("nav.tools.short"), IconKey = "IconTerminal", IconName = "terminal",
                 Section = Loc.T("section.launcher"),
-                PageFactory = () => new ToolsViewModel(_modManager)
+                PageFactory = () => new ToolsViewModel(_modManager, _proxySettings)
             },
             new()
             {
                 Id = "settings", Title = Loc.T("nav.settings"), IconKey = "IconSettings", IconName = "settings",
-                PageFactory = () => new SettingsViewModel(canClearCache: () => CanLaunch)
+                PageFactory = () => new SettingsViewModel(
+                    config: _configRepo,
+                    canClearCache: () => CanLaunch,
+                    assistant: Assistant,
+                    openAccounts: () => SelectNavigationItem(NavigationItems.FirstOrDefault(item => item.Id == "accounts")))
             }
         ];
         SelectNavigationItem(NavigationItems[0]);
@@ -188,6 +202,7 @@ public partial class MainWindowViewModel : ViewModelBase
             await Task.Run(() =>
             {
                 _modManager.DiscoverMods(LauncherPaths.DirMods);
+                ModEnabledState.Apply(_modManager, _configRepo);
                 _packManager.DiscoverResourcePacks(LauncherPaths.DirResourcePacks);
             });
             await _pluginManager.DiscoverAndLoadPluginsAsync(LauncherPaths.DirPlugins);
@@ -229,6 +244,8 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (!CanLaunch || string.IsNullOrWhiteSpace(serverAddress)) return;
         serverAddress = serverAddress.Trim();
+        await _initialStateTask;
+        ModEnabledState.Apply(_modManager, _configRepo);
         IsBusy = true;
         HasLaunchError = false;
         LastServerAddress = serverAddress;

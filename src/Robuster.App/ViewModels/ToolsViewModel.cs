@@ -4,6 +4,8 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
+using Robuster.Core.Proxy;
+using Robuster.Core.Storage;
 using Robuster.Engine.Content;
 using Serilog;
 
@@ -100,13 +102,34 @@ public partial class ToolsViewModel : ViewModelBase
 
     public ContentDecompileViewModel ContentDecompile { get; }
 
-    public ToolsViewModel(Robuster.Modding.ModManager? modManager = null)
+    public ProxySettingsViewModel Proxy { get; }
+
+    public bool IsToolListVisible => SelectedToolId == null;
+    public bool IsToolSelected => SelectedToolId != null;
+    public bool IsContentToolSelected => SelectedToolId == "content";
+    public bool IsProxyToolSelected => SelectedToolId == "proxy";
+    public string SelectedToolTitle => SelectedToolId == "proxy" ? Loc.T("tools.proxy.name") : Loc.T("tools.content.name");
+    public string SelectedToolDescription => SelectedToolId == "proxy" ? Loc.T("tools.proxy.desc") : Loc.T("tools.content.desc");
+
+    public ToolsViewModel(Robuster.Modding.ModManager? modManager = null, ProxySettingsService? proxySettings = null)
     {
         Tools =
         [
-            new ToolInfo("content", Loc.T("tools.content.name"), Loc.T("tools.content.desc"), "terminal")
+            new ToolInfo("content", Loc.T("tools.content.name"), Loc.T("tools.content.desc"), "terminal"),
+            new ToolInfo("proxy", Loc.T("tools.proxy.name"), Loc.T("tools.proxy.desc"), "globe")
         ];
         ContentDecompile = new ContentDecompileViewModel(modManager);
+        Proxy = new ProxySettingsViewModel(proxySettings ?? new ProxySettingsService(new ConfigRepository(new DatabaseService())));
+    }
+
+    partial void OnSelectedToolIdChanged(string? value)
+    {
+        OnPropertyChanged(nameof(IsToolListVisible));
+        OnPropertyChanged(nameof(IsToolSelected));
+        OnPropertyChanged(nameof(IsContentToolSelected));
+        OnPropertyChanged(nameof(IsProxyToolSelected));
+        OnPropertyChanged(nameof(SelectedToolTitle));
+        OnPropertyChanged(nameof(SelectedToolDescription));
     }
 
     [RelayCommand]

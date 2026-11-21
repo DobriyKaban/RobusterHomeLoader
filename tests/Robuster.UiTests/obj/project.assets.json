@@ -3792,20 +3792,20 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\DobriyKaban\\.nuget\\packages\\": {}
+    "C:\\Users\\korot\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
+      "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
       "projectName": "Robuster.UiTests",
-      "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
-      "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\obj\\",
+      "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
+      "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\obj\\",
       "projectStyle": "PackageReference",
       "centralPackageVersionsManagementEnabled": true,
       "configFilePaths": [
-        "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -3818,11 +3818,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj": {
-              "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj"
+            "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj": {
+              "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj"
             },
-            "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
-              "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj"
+            "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
+              "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj"
             }
           }
         }
@@ -3908,7 +3908,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -4191,7 +4191,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий уровень)",
+      "message": "У пакета \"SQLitePCLRaw.lib.e_sqlite3\" 2.1.10 есть известная уязвимость https://github.com/advisories/GHSA-2m69-gcr7-jv3q (уровень серьезности: высокий)",
       "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
       "targetGraphs": [
         "net10.0"
@@ -4201,7 +4201,7 @@
       "code": "NU1903",
       "level": "Warning",
       "warningLevel": 1,
-      "message": "У пакета \"Tmds.DBus.Protocol\" 0.20.0 есть известная уязвимость https://github.com/advisories/GHSA-xrw6-gwf8-vvr9 (уровень серьезности: высокий уровень)",
+      "message": "У пакета \"Tmds.DBus.Protocol\" 0.20.0 есть известная уязвимость https://github.com/advisories/GHSA-xrw6-gwf8-vvr9 (уровень серьезности: высокий)",
       "libraryId": "Tmds.DBus.Protocol",
       "targetGraphs": [
         "net10.0"

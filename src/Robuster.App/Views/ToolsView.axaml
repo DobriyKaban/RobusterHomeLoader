@@ -47,23 +47,22 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
-                        IsVisible="{Binding !SelectedToolId}">
+                        IsVisible="{Binding IsToolListVisible}">
                 <TextBlock Classes="pageTitle" Text="{DynamicResource tools.title}" VerticalAlignment="Center" />
                 <TextBlock Classes="subtitle" Text="{DynamicResource tools.subtitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
-                        IsVisible="{Binding SelectedToolId, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        IsVisible="{Binding IsToolSelected}">
                 <Button Classes="ghost" Padding="6,4" Command="{Binding BackToToolsCommand}" ToolTip.Tip="{DynamicResource tools.back}">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
                         <TextBlock Text="{DynamicResource tools.back}" FontSize="11" />
                     </StackPanel>
                 </Button>
-                <TextBlock Classes="pageTitle" Text="{DynamicResource tools.content.name}" VerticalAlignment="Center" />
-                <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1"
-                        CornerRadius="5" Padding="7,2" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource tools.content.desc}" FontSize="10" Foreground="{DynamicResource AccentInk}" />
-                </Border>
+                <StackPanel Spacing="1" VerticalAlignment="Center" MaxWidth="760">
+                    <TextBlock Classes="pageTitle" Text="{Binding SelectedToolTitle}" VerticalAlignment="Center" />
+                    <TextBlock Classes="subtitle" Text="{Binding SelectedToolDescription}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
             </StackPanel>
         </Grid>
 
@@ -99,7 +98,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <Grid ColumnDefinitions="270,6,*" IsVisible="{Binding SelectedToolId, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="270,6,*" IsVisible="{Binding IsContentToolSelected}">
                 <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
                     <Grid RowDefinitions="Auto,Auto,Auto,*">
                         <StackPanel Margin="10,7,10,5" Spacing="4">
@@ -535,6 +534,78 @@
                 </Grid>
             </Border>
           </Grid>
+
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsProxyToolSelected}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left" Margin="0,4,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="3" Margin="0,0,12,0">
+                                    <TextBlock Classes="sectionTitle" Text="Прокси для загрузки" />
+                                    <TextBlock Classes="subtitle" Text="Используется для скачивания движка и контента сервера, если прямой доступ заблокирован." />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding Proxy.IsEnabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center" AutomationProperties.Name="Включить прокси" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                <TextBlock Classes="label" Text="Тип" VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding Proxy.ProxyKinds}" SelectedItem="{Binding Proxy.SelectedKind}"
+                                          HorizontalAlignment="Left" MinWidth="160" FontSize="11" />
+
+                                <TextBlock Grid.Row="1" Classes="label" Text="Хост / IP" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Proxy.Host}" Watermark="127.0.0.1 или proxy.example.com"
+                                         FontSize="11" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="2" Classes="label" Text="Порт" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Proxy.Port}" Watermark="8080" Width="120"
+                                         HorizontalAlignment="Left" FontSize="11" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="3" Classes="label" Text="Логин" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Proxy.Username}" Watermark="Необязательно"
+                                         FontSize="11" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="4" Classes="label" Text="Пароль" VerticalAlignment="Center" Margin="0,8,0,0" />
+                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Proxy.Password}" PasswordChar="●" Watermark="Необязательно"
+                                         FontSize="11" Margin="0,8,0,0" />
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Padding="14,7" Command="{Binding Proxy.ApplyCommand}"
+                                        IsEnabled="{Binding !Proxy.IsBusy}">
+                                    <TextBlock Text="Применить" FontSize="11" />
+                                </Button>
+                                <Button Classes="secondary" Padding="14,7" Command="{Binding Proxy.TestCommand}"
+                                        IsEnabled="{Binding !Proxy.IsBusy}">
+                                    <TextBlock Text="Проверить" FontSize="11" />
+                                </Button>
+                                <Button Classes="ghost" Padding="14,7" Command="{Binding Proxy.ClearCommand}"
+                                        IsEnabled="{Binding !Proxy.IsBusy}">
+                                    <TextBlock Text="Сбросить" FontSize="11" />
+                                </Button>
+                            </StackPanel>
+
+                            <Border Classes="notice" Classes.error="{Binding Proxy.HasError}" Classes.success="{Binding !Proxy.HasError}"
+                                    IsVisible="{Binding Proxy.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding Proxy.StatusMessage}" FontSize="11" TextWrapping="Wrap" />
+                            </Border>
+
+                            <TextBlock Classes="subtitle"
+                                       Text="Если контент не качается с российского IP: включи прокси, нажми «Применить» и заново подключись к серверу. Прокси применяется к загрузкам лаунчера, сама игра идёт напрямую." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="sectionTitle" Text="Как это работает" />
+                            <TextBlock Classes="subtitle"
+                                       Text="HTTP-прокси подходит для большинства прокси-сервисов. SOCKS5 — если провайдер выдаёт именно его. Логин и пароль нужны только для прокси с авторизацией." />
+                            <TextBlock Classes="subtitle"
+                                       Text="Публичные прокси часто умирают и могут логировать трафик. Для стабильной загрузки лучше использовать свой VPS или доверенный сервис." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </Panel>
     </Grid>
 </UserControl>
