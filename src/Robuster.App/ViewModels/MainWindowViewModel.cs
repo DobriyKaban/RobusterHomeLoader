@@ -33,6 +33,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly PluginManager _pluginManager;
     private readonly ILogger _logger = Log.ForContext<MainWindowViewModel>();
     private Task _initialStateTask = Task.CompletedTask;
+    private CancellationTokenSource? _launchCts;
 
     [ObservableProperty] private ObservableCollection<NavigationItemViewModel> _navigationItems = [];
     [ObservableProperty] private NavigationItemViewModel? _selectedNavigationItem;
@@ -246,6 +247,9 @@ public partial class MainWindowViewModel : ViewModelBase
         serverAddress = serverAddress.Trim();
         await _initialStateTask;
         ModEnabledState.Apply(_modManager, _configRepo);
+        _launchCts?.Dispose();
+        _launchCts = new CancellationTokenSource();
+        var token = _launchCts.Token;
         IsBusy = true;
         HasLaunchError = false;
         LastServerAddress = serverAddress;
@@ -254,7 +258,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             StatusText = $"Получаем сведения о сервере {serverAddress}…";
             _logger.Information("Connecting to server {Address}", serverAddress);
-            var (serverInfo, _) = await _hubApi.QueryServerInfoAsync(serverAddress);
+            var (serverInfo, _) = await _hubApi.QueryServerInfoAsync(serverAddress, token);
             if (serverInfo?.Build == null)
             {
                 StatusText = "Сервер не ответил. Проверьте адрес и подключение к сети.";
@@ -270,7 +274,8 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     DownloadProgress = progress;
                     StatusText = $"Загружаем Robust {engineVersion}: {progress:P0}";
-                }));
+                }),
+                token);
             DownloadProgress = 0;
             StatusText = "Загружаем файлы сервера…";
             if (string.IsNullOrEmpty(build.DownloadUrl) && string.IsNullOrEmpty(build.ManifestUrl))
@@ -284,13 +289,14 @@ public partial class MainWindowViewModel : ViewModelBase
                 {
                     DownloadProgress = progress;
                     StatusText = $"Загружаем файлы сервера: {progress:P0}";
-                }));
+                }),
+                token);
             DownloadProgress = 0;
             StatusText = "Запускаем Space Station 14…";
             _pluginManager.EventBus.Publish(new GameStartingEvent(serverAddress, engineVersion, build.ForkId));
             var process = await _gameLauncher.LaunchGameAsync(
                 engineZip, engineSignature, contentVersion, overlayZip, serverAddress, ActiveAccount,
-                serverInfo, _modManager.Mods, _packManager.Packs);
+                serverInfo, _modManager.Mods, _packManager.Packs, token);
             IsGameRunning = true;
             StatusText = "Space Station 14 запущена.";
             _ = _historyRepo.RecordAsync(serverAddress, serverAddress);
@@ -306,6 +312,12 @@ public partial class MainWindowViewModel : ViewModelBase
                 });
             });
         }
+        catch (OperationCanceledException)
+        {
+            _logger.Information("Launch cancelled by user");
+            HasLaunchError = false;
+            StatusText = "Подключение отменено.";
+        }
         catch (Exception ex)
         {
             _logger.Error(ex, "Failed to launch game");
@@ -317,5 +329,13 @@ public partial class MainWindowViewModel : ViewModelBase
             IsBusy = false;
             DownloadProgress = 0;
         }
+    }
+
+    [RelayCommand]
+    public void CancelLaunch()
+    {
+        if (!IsBusy) return;
+        StatusText = "Отменяем подключение…";
+        _launchCts?.Cancel();
     }
 }

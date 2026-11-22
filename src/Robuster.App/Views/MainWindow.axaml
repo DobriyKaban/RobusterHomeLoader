@@ -184,11 +184,18 @@
                 </TransitioningContentControl.DataTemplates>
             </TransitioningContentControl>
             <Border Grid.Row="2" Padding="18,1">
-                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto">
                     <ui:VectorIcon Kind="{Binding StatusIcon}" Width="13" Height="13" Foreground="{Binding StatusBrush}" Margin="0,0,8,0" />
                     <TextBlock Grid.Column="1" Text="{Binding StatusText}" Foreground="{StaticResource TextDim}" FontSize="11"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding StatusText}" />
-                    <Button Grid.Column="2" Classes="ghost" Padding="8,2" Margin="12,0,0,0" Command="{Binding LaunchServerCommand}"
+                    <Button Grid.Column="2" Classes="ghost" Padding="8,2" Margin="12,0,0,0" Command="{Binding CancelLaunchCommand}"
+                            IsVisible="{Binding IsBusy}" AutomationProperties.Name="Отменить подключение" ToolTip.Tip="Отменить подключение">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ui:VectorIcon Kind="close" Width="12" Height="12" Foreground="{DynamicResource Danger}" />
+                            <TextBlock Text="Отменить" FontSize="11" Foreground="{DynamicResource Danger}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="ghost" Padding="8,2" Margin="12,0,0,0" Command="{Binding LaunchServerCommand}"
                             CommandParameter="{Binding LastServerAddress}" IsEnabled="{Binding CanLaunch}"
                             IsVisible="{Binding LastServerAddress, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -196,7 +203,7 @@
                             <TextBlock Text="Подключиться снова" FontSize="11" />
                         </StackPanel>
                     </Button>
-                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" IsVisible="{Binding IsBusy}" Margin="0,4,0,0" Height="2"
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="4" IsVisible="{Binding IsBusy}" Margin="0,4,0,0" Height="2"
                                  Minimum="0" Maximum="1" Value="{Binding DownloadProgress}" IsIndeterminate="{Binding IsProgressIndeterminate}" />
                 </Grid>
             </Border>

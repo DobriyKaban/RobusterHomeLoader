@@ -386,6 +386,33 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="Шрифт интерфейса" />
+                                <TextBlock Classes="subtitle" Text="Выбери шрифт оформления. Применяется сразу и сохраняется." />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontPlex}">
+                                    <TextBlock Text="IBM Plex Sans" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontNType}">
+                                    <TextBlock Text="NType 82" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontNdot}">
+                                    <TextBlock Text="Ndot 55" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontSpace}">
+                                    <TextBlock Text="Space Grotesk" />
+                                </ToggleButton>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                     <Button Classes="secondary" Command="{Binding ResetThemeCommand}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <ui:VectorIcon Kind="refresh" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />

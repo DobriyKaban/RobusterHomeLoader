@@ -59,6 +59,11 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _isParticleOrbs = true;
     [ObservableProperty] private bool _isParticleImages;
     [ObservableProperty] private bool _isManualCrop;
+    [ObservableProperty] private bool _isFontPlex = true;
+    [ObservableProperty] private bool _isFontNType;
+    [ObservableProperty] private bool _isFontNdot;
+    [ObservableProperty] private bool _isFontSpace;
+    private bool _suppressFont;
     [ObservableProperty] private int _particleImageCount;
     [ObservableProperty] private string? _particleStatusMessage;
     [ObservableProperty] private ObservableCollection<ParticleImageItem> _particleImageItems = [];
@@ -89,6 +94,29 @@ public partial class SettingsViewModel : ViewModelBase
         IsEnglish = saved == Loc.English;
         _ = LoadThemeAsync();
         RefreshParticles();
+        RefreshFontFlags();
+    }
+
+    partial void OnIsFontPlexChanged(bool value) { if (!_suppressFont && value) SelectFont(ThemeManager.DefaultFontKey); }
+    partial void OnIsFontNTypeChanged(bool value) { if (!_suppressFont && value) SelectFont("ntype82"); }
+    partial void OnIsFontNdotChanged(bool value) { if (!_suppressFont && value) SelectFont("ndot55"); }
+    partial void OnIsFontSpaceChanged(bool value) { if (!_suppressFont && value) SelectFont("spacegrotesk"); }
+
+    private void SelectFont(string key)
+    {
+        ThemeManager.ApplyFont(key);
+        ThemeManager.SaveFont(key);
+        RefreshFontFlags();
+    }
+
+    private void RefreshFontFlags()
+    {
+        _suppressFont = true;
+        IsFontPlex = ThemeManager.CurrentFontKey == "plex";
+        IsFontNType = ThemeManager.CurrentFontKey == "ntype82";
+        IsFontNdot = ThemeManager.CurrentFontKey == "ndot55";
+        IsFontSpace = ThemeManager.CurrentFontKey == "spacegrotesk";
+        _suppressFont = false;
     }
 
     partial void OnIsAssistantEnabledChanged(bool value)

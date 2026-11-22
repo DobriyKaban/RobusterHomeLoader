@@ -6,6 +6,8 @@ using Robuster.Core.Proxy;
 
 namespace Robuster.App.ViewModels;
 
+public sealed record ProxyPreset(string Name, string Kind, string Host, int Port);
+
 public partial class ProxySettingsViewModel : ViewModelBase
 {
     private readonly ProxySettingsService _settings;
@@ -21,6 +23,15 @@ public partial class ProxySettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _isBusy;
 
     public IReadOnlyList<string> ProxyKinds { get; } = ["HTTP", "SOCKS5"];
+
+    /// <summary>Public proxies verified reachable at build time; apply to downloads only (auth bypasses proxy).</summary>
+    public IReadOnlyList<ProxyPreset> Presets { get; } =
+    [
+        new("Готовый HTTP #1", "HTTP", "51.49.207.39", 3128),
+        new("Готовый HTTP #2", "HTTP", "20.98.234.24", 8080),
+        new("Готовый HTTP #3", "HTTP", "50.238.106.26", 3128),
+        new("Готовый HTTP #4", "HTTP", "195.158.8.123", 3128)
+    ];
 
     public ProxySettingsViewModel(ProxySettingsService settings)
     {
@@ -88,10 +99,28 @@ public partial class ProxySettingsViewModel : ViewModelBase
         try
         {
             using var handler = LauncherHttp.CreateHandler(config.CreateProxy());
-            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd(LauncherHttp.UserAgent);
-            var ip = (await client.GetStringAsync("https://api.ipify.org")).Trim();
-            StatusMessage = $"Прокси работает. Внешний IP: {ip}";
+
+            // Test the real download target (engine CDN), not ipify: shared public proxies
+            // often get rate-limited (429) on ipify even when downloads work fine.
+            using var response = await client.GetAsync(
+                "https://robust-builds.cdn.spacestation14.com/manifest.json",
+                HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            var ipNote = "";
+            try
+            {
+                using var ipClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
+                ipNote = " Внешний IP: " + (await ipClient.GetStringAsync("https://api.ipify.org")).Trim();
+            }
+            catch
+            {
+                // ipify may rate-limit shared proxies; CDN reachability is what matters.
+            }
+
+            StatusMessage = $"Прокси работает: CDN движка доступен.{ipNote}";
         }
         catch (Exception ex)
         {
@@ -102,6 +131,20 @@ public partial class ProxySettingsViewModel : ViewModelBase
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private void ApplyPreset(ProxyPreset? preset)
+    {
+        if (preset == null) return;
+        SelectedKind = preset.Kind;
+        Host = preset.Host;
+        Port = preset.Port.ToString();
+        Username = "";
+        Password = "";
+        IsEnabled = true;
+        HasError = false;
+        StatusMessage = $"Подставлен {preset.Name} ({preset.Host}:{preset.Port}). Нажми «Применить», затем «Проверить».";
     }
 
     [RelayCommand]

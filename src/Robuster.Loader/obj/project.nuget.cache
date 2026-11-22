@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "K1F1Qz18xV8=",
+  "dgSpecHash": "NsI+BmXUh0Q=",
   "success": true,
   "projectFilePath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Loader\\Robuster.Loader.csproj",
   "expectedPackageFiles": [
@@ -33,8 +33,8 @@
       "filePath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Loader\\Robuster.Loader.csproj",
       "libraryId": "SQLitePCLRaw.lib.e_sqlite3",
       "targetGraphs": [
-        "net10.0",
-        "net10.0/win-x64"
+        "net10.0-windows",
+        "net10.0-windows/win-x64"
       ]
     }
   ]

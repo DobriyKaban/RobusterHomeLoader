@@ -6,6 +6,8 @@ namespace Robuster.App.Services;
 
 public sealed record ThemePreset(string Name, string AccentHex, string BackgroundHex, string SoulHex);
 
+public sealed record FontOption(string Key, string DisplayName, string FamilyUri);
+
 public static class ThemeManager
 {
     public const string DefaultAccentHex = "#7752B8";
@@ -25,6 +27,31 @@ public static class ThemeManager
         new("Void", "#5B5F8C", "#05060A", "#A9B2E8")
     ];
 
+    public const string DefaultFontKey = "plex";
+
+    public static readonly FontOption[] Fonts =
+    [
+        new("plex", "IBM Plex Sans", "avares://Robuster.App/Assets/Fonts#IBM Plex Sans"),
+        new("ntype82", "NType 82 · Nothing", "avares://Robuster.App/Assets/Fonts#NType 82"),
+        new("ndot55", "Ndot 55 · Nothing Dot", "avares://Robuster.App/Assets/Fonts#Ndot 55"),
+        new("spacegrotesk", "Space Grotesk", "avares://Robuster.App/Assets/Fonts#Space Grotesk")
+    ];
+
+    public static string CurrentFontKey { get; private set; } = DefaultFontKey;
+
+    public static void ApplyFont(string key)
+    {
+        var option = Fonts.FirstOrDefault(f => f.Key == key) ?? Fonts[0];
+        CurrentFontKey = option.Key;
+        if (Application.Current == null) return;
+        Application.Current.Resources["AppFont"] = new FontFamily(option.FamilyUri);
+    }
+
+    public static void SaveFont(string key)
+    {
+        _config?.SetValueAsync("theme.font", key);
+    }
+
     public static void Init(ConfigRepository config)
     {
         _config = config;
@@ -33,6 +60,7 @@ public static class ThemeManager
             LoadHex("theme.background", DefaultBackgroundHex),
             LoadHex("theme.soulTint", DefaultSoulTintHex),
             LoadDouble("theme.soulOpacity", DefaultSoulOpacity));
+        ApplyFont(LoadString("theme.font", DefaultFontKey));
     }
 
     public static void ApplyAll(string accentHex, string backgroundHex, string soulTintHex, double soulOpacity)
@@ -93,6 +121,18 @@ public static class ThemeManager
             var value = _config?.GetValueAsync(key, fallback).GetAwaiter().GetResult();
             Color.Parse(value ?? fallback);
             return value ?? fallback;
+        }
+        catch
+        {
+            return fallback;
+        }
+    }
+
+    private static string LoadString(string key, string fallback)
+    {
+        try
+        {
+            return _config?.GetValueAsync(key, fallback).GetAwaiter().GetResult() ?? fallback;
         }
         catch
         {

@@ -13,6 +13,7 @@
             <av:ElasticEaseOut x:Key="SpringEase" />
             <Color x:Key="SoulTint">#BCA0EE</Color>
             <x:Double x:Key="SoulOpacity">1.0</x:Double>
+            <FontFamily x:Key="AppFont">avares://Robuster.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <SolidColorBrush x:Key="BgBase" Color="#09080E" />
             <SolidColorBrush x:Key="Card" Color="#131019" />
             <SolidColorBrush x:Key="CardHover" Color="#191421" />
@@ -64,7 +65,7 @@
             <Setter Property="Opacity" Value="{DynamicResource SoulOpacity}" />
         </Style>
         <Style Selector="Window">
-            <Setter Property="FontFamily" Value="avares://Robuster.App/Assets/Fonts#IBM Plex Sans" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
             <Setter Property="Background" Value="{DynamicResource BgBase}" />
@@ -93,6 +94,30 @@
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        </Style>
+        <Style Selector="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinWidth" Value="170" />
+        </Style>
+        <Style Selector="MenuItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource InsetHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="MenuItem:pressed">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource Card}" />

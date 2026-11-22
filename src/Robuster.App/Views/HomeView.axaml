@@ -37,7 +37,7 @@
                                     <ItemsControl ItemsSource="{Binding FavoriteServers}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:ServerItemViewModel">
-                                                <Border Classes="rowCard" Padding="8,5">
+                                                <Border Classes="rowCard" Padding="8,5" PointerPressed="ServerRow_PointerPressed">
                                                     <Grid ColumnDefinitions="24,*,58,26,26">
                                                         <Button Classes="starButton" Padding="2" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                 Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RemoveFavoriteCommand}"
@@ -272,7 +272,7 @@
                                 <ItemsControl ItemsSource="{Binding CustomServers}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:CustomServerItemViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" PointerPressed="ServerRow_PointerPressed">
                                                 <Button Classes="rowSelect" Margin="6,2"
                                                         Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayCustomServerCommand}"
                                                         CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">

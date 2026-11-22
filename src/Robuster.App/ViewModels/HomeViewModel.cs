@@ -228,6 +228,28 @@ public partial class HomeViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    public async Task AddFavoriteAsync(object? server)
+    {
+        var (address, name) = server switch
+        {
+            ServerItemViewModel s => (s.Address, s.Name),
+            CustomServerItemViewModel c => (c.Address, c.Name),
+            _ => (null, null)
+        };
+        if (string.IsNullOrWhiteSpace(address)) return;
+        try
+        {
+            await _favoriteRepo.AddFavoriteAsync(address, string.IsNullOrWhiteSpace(name) ? address : name);
+            await LoadFavoritesAsync();
+            await LoadCustomServersAsync();
+        }
+        catch (Exception ex)
+        {
+            LoadError = $"Не удалось добавить в избранное: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
     public async Task AddCustomServerAsync()
     {
         CustomServerError = null;
