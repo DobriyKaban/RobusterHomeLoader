@@ -7,6 +7,12 @@ using Serilog;
 
 namespace Robuster.App.ViewModels;
 
+public sealed class AccountItemViewModel
+{
+    public required int Number { get; init; }
+    public required Account Account { get; init; }
+}
+
 public partial class AccountsViewModel : ViewModelBase
 {
     private readonly AuthApiClient _authApi;
@@ -22,9 +28,10 @@ public partial class AccountsViewModel : ViewModelBase
     [ObservableProperty] private string? _errorMessage;
     [ObservableProperty] private string? _successMessage;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(LoginButtonText))] private bool _isLoggingIn;
-    [ObservableProperty] private ObservableCollection<Account> _savedAccounts = [];
+    [ObservableProperty] private ObservableCollection<AccountItemViewModel> _savedAccounts = [];
     [ObservableProperty] private Account? _activeAccount;
     [ObservableProperty] private Account? _pendingDeleteAccount;
+    [ObservableProperty] private bool _isPasswordVisible;
     public string LoginButtonText => IsLoggingIn ? "Входим…" : "Войти";
 
     public AccountsViewModel(AuthApiClient authApi, AccountRepository accountRepo, Action<Account?> onAccountChanged)
@@ -39,9 +46,17 @@ public partial class AccountsViewModel : ViewModelBase
     public async Task ReloadAccountsAsync()
     {
         var accounts = await _accountRepo.GetAllAccountsAsync();
-        SavedAccounts = new ObservableCollection<Account>(accounts);
+        var numbers = accounts
+            .OrderBy(a => a.CreatedAt)
+            .Select((a, i) => (a.UserId, Number: i + 1))
+            .ToDictionary(entry => entry.UserId, entry => entry.Number);
+        SavedAccounts = new ObservableCollection<AccountItemViewModel>(
+            accounts.Select(a => new AccountItemViewModel { Number = numbers[a.UserId], Account = a }));
         ActiveAccount = await _accountRepo.GetActiveAccountAsync();
     }
+
+    [RelayCommand]
+    public void TogglePasswordVisibility() => IsPasswordVisible = !IsPasswordVisible;
 
     [RelayCommand]
     public async Task LoginAsync()
@@ -82,14 +97,20 @@ public partial class AccountsViewModel : ViewModelBase
                 };
                 return;
             }
+
+            // Сохраняем пароль для авто-перелогина
+            var account = result.Account;
+            if (!string.IsNullOrWhiteSpace(PasswordInput))
+                account = account with { SavedPassword = PasswordInput, IsActive = true };
+
             IsTfaRequired = false;
             TfaCodeInput = "";
             PasswordInput = "";
-            await _accountRepo.SaveAccountAsync(result.Account);
+            await _accountRepo.SaveAccountAsync(account);
             await ReloadAccountsAsync();
             _onAccountChanged(ActiveAccount);
-            SuccessMessage = $"Вы вошли как {result.Account.Username}.";
-            _logger.Information("User logged in successfully: {Username}", result.Account.Username);
+            SuccessMessage = $"Вы вошли как {account.Username}.";
+            _logger.Information("User logged in successfully: {Username}", account.Username);
         }
         catch (Exception ex) { ErrorMessage = $"Не удалось войти: {ex.Message}"; }
         finally { IsLoggingIn = false; }

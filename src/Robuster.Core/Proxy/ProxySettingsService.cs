@@ -18,6 +18,10 @@ public sealed class ProxySettingsService
         {
             Current = new ProxyConfig();
         }
+
+        // Proxy never auto-enables on launch: start disabled every session,
+        // the user turns it on manually when needed.
+        Current = Current with { Enabled = false };
     }
 
     public ProxyConfig Current { get; private set; }

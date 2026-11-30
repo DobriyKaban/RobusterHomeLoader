@@ -122,7 +122,7 @@ public sealed class LauncherUiTests
                 servers.SearchQuery = "no-such-station";
                 Capture(window, $"servers-empty-{width}");
                 servers.ResetFilters();
-                accounts.DeleteAccount(accounts.SavedAccounts.First());
+                accounts.DeleteAccount(accounts.SavedAccounts.First().Account);
                 context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "accounts"));
                 Capture(window, $"accounts-confirmation-{width}");
                 accounts.CancelDeleteAccount();
@@ -239,7 +239,7 @@ public sealed class LauncherUiTests
         var accounts = context.CreateAccounts(account => changed = account);
         accounts.GuestUsernameInput = "TestGuest";
         await accounts.LoginAsGuestAsync();
-        var account = Assert.Single(accounts.SavedAccounts);
+        var account = Assert.Single(accounts.SavedAccounts).Account;
         accounts.DeleteAccount(account);
         Assert.Single(await context.Accounts.GetAllAccountsAsync());
         accounts.CancelDeleteAccount();

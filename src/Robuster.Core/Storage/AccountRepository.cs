@@ -5,7 +5,7 @@ namespace Robuster.Core.Storage;
 
 public class AccountRepository(DatabaseService db)
 {
-    private const string AccountColumns = "UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest";
+    private const string AccountColumns = "UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword";
 
     public async Task<List<Account>> GetAllAccountsAsync()
     {
@@ -31,6 +31,20 @@ public class AccountRepository(DatabaseService db)
         return await reader.ReadAsync() ? ReadAccount(reader) : null;
     }
 
+    /// <summary>
+    /// 1-based position of the account in connection order (earliest CreatedAt = 1).
+    /// Returns 0 when the account is not found.
+    /// </summary>
+    public async Task<int> GetAccountNumberAsync(Guid userId)
+    {
+        var accounts = await GetAllAccountsAsync();
+        var index = accounts
+            .OrderBy(a => a.CreatedAt)
+            .Select((a, i) => (a.UserId, Number: i + 1))
+            .FirstOrDefault(entry => entry.UserId == userId);
+        return accounts.Any(a => a.UserId == userId) ? index.Number : 0;
+    }
+
     public async Task SetActiveAccountAsync(Guid userId)
     {
         await using var conn = await db.CreateConnectionAsync();
@@ -45,14 +59,15 @@ public class AccountRepository(DatabaseService db)
         await using var conn = await db.CreateConnectionAsync();
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Accounts (UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest)
-            VALUES (@UserId, @Username, @Token, @TokenExpires, @CreatedAt, @IsActive, @IsGuest)
+            INSERT INTO Accounts (UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword)
+            VALUES (@UserId, @Username, @Token, @TokenExpires, @CreatedAt, @IsActive, @IsGuest, @SavedPassword)
             ON CONFLICT(UserId) DO UPDATE SET
                 Username = excluded.Username,
                 Token = excluded.Token,
                 TokenExpires = excluded.TokenExpires,
                 IsActive = excluded.IsActive,
-                IsGuest = excluded.IsGuest;
+                IsGuest = excluded.IsGuest,
+                SavedPassword = excluded.SavedPassword;
             """;
 
         cmd.Parameters.AddWithValue("@UserId", account.UserId.ToString());
@@ -62,6 +77,7 @@ public class AccountRepository(DatabaseService db)
         cmd.Parameters.AddWithValue("@CreatedAt", account.CreatedAt.ToString("O"));
         cmd.Parameters.AddWithValue("@IsActive", account.IsActive ? 1 : 0);
         cmd.Parameters.AddWithValue("@IsGuest", account.IsGuest ? 1 : 0);
+        cmd.Parameters.AddWithValue("@SavedPassword", (object?)account.SavedPassword ?? DBNull.Value);
 
         await cmd.ExecuteNonQueryAsync();
 
@@ -85,6 +101,7 @@ public class AccountRepository(DatabaseService db)
         DateTimeOffset.Parse(reader.GetString(3)),
         DateTimeOffset.Parse(reader.GetString(4)),
         reader.GetInt32(5) == 1,
-        reader.GetInt32(6) == 1
+        reader.GetInt32(6) == 1,
+        reader.IsDBNull(7) ? null : reader.GetString(7)
     );
 }

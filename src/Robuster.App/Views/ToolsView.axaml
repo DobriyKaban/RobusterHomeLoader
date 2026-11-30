@@ -622,6 +622,105 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
+
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsCredentialsToolSelected}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left" Margin="0,4,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="3" Margin="0,0,12,0">
+                                    <TextBlock Classes="sectionTitle" Text="Учётные данные аккаунтов" />
+                                    <TextBlock Classes="subtitle" Text="Сохранённые пароли и токены авторизации для аккаунтов SS14." />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="secondary" Padding="10,5" Command="{Binding Credentials.LoadAccountsCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="Обновить" FontSize="10" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding Credentials.Accounts}" IsVisible="{Binding Credentials.Accounts.Count}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AccountItemViewModel">
+                                        <Border Classes="rowCard" Padding="10,7" Margin="0,0,0,4">
+                                            <Grid ColumnDefinitions="30,*,Auto,Auto,Auto">
+                                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentTintBg}" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Number}" FontSize="11" FontWeight="Bold"
+                                                               Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
+                                                    <TextBlock Text="{Binding Account.Username}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Account.TokenStatusDisplay}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Classes="ghost" Padding="6,4"
+                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).Credentials.SelectAccountCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <ui:VectorIcon Kind="info" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel IsVisible="{Binding !Credentials.Accounts.Count}" HorizontalAlignment="Center" Spacing="8" Margin="12">
+                                <ui:VectorIcon Kind="user" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                                <TextBlock Classes="subtitle" Text="Нет сохранённых аккаунтов. Войдите в аккаунт на странице «Аккаунты»." TextAlignment="Center" TextWrapping="Wrap" MaxWidth="300" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card" IsVisible="{Binding Credentials.SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="sectionTitle" Text="{Binding Credentials.SelectedAccount.Account.Username, StringFormat='Аккаунт: {0}'}" />
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="label" Text="Статус токена" />
+                                <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenStatusDisplay}" FontSize="13" FontWeight="Medium" />
+                                <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenExpires, StringFormat='Истекает: {0:dd.MM.yyyy HH:mm}'}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Токен авторизации" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3"
+                                            Command="{Binding Credentials.ToggleTokenVisibilityCommand}">
+                                        <TextBlock Text="Показать / Скрыть" FontSize="10" />
+                                    </Button>
+                                </Grid>
+                                <Border Background="{DynamicResource TextBoxBg}" CornerRadius="6" Padding="10">
+                                    <Panel>
+                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.Token}" FontSize="10" FontFamily="Consolas"
+                                                   TextWrapping="Wrap" IsVisible="{Binding Credentials.ShowToken}" />
+                                        <TextBlock Text="••••••••••••••••" FontSize="13" FontFamily="Consolas"
+                                                   IsVisible="{Binding !Credentials.ShowToken}" />
+                                    </Panel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Сохранённый пароль" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3"
+                                            Command="{Binding Credentials.TogglePasswordVisibilityCommand}">
+                                        <TextBlock Text="Показать / Скрыть" FontSize="10" />
+                                    </Button>
+                                </Grid>
+                                <Border Background="{DynamicResource TextBoxBg}" CornerRadius="6" Padding="10">
+                                    <Panel>
+                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.SavedPassword}" FontSize="10" FontFamily="Consolas"
+                                                   TextWrapping="Wrap" IsVisible="{Binding Credentials.ShowPassword}" />
+                                        <TextBlock Text="••••••••••••••••" FontSize="13" FontFamily="Consolas"
+                                                   IsVisible="{Binding !Credentials.ShowPassword}" />
+                                    </Panel>
+                                </Border>
+                                <TextBlock Text="Пароль сохраняется только при ручном входе через форму «Аккаунты». Авто-импортированные аккаунты работают через токен." FontSize="9" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
         </Panel>
     </Grid>
 </UserControl>

@@ -40,7 +40,8 @@ public class DatabaseService : IDisposable
                 TokenExpires TEXT NOT NULL,
                 CreatedAt TEXT NOT NULL,
                 IsActive INTEGER NOT NULL DEFAULT 0,
-                IsGuest INTEGER NOT NULL DEFAULT 0
+                IsGuest INTEGER NOT NULL DEFAULT 0,
+                SavedPassword TEXT
             );
 
             CREATE TABLE IF NOT EXISTS Config (
@@ -68,6 +69,18 @@ public class DatabaseService : IDisposable
             );
             """;
         await cmd.ExecuteNonQueryAsync();
+
+        // Миграция: добавить колонку SavedPassword если её нет (для существующих БД)
+        try
+        {
+            await using var migrate = conn.CreateCommand();
+            migrate.CommandText = "ALTER TABLE Accounts ADD COLUMN SavedPassword TEXT";
+            await migrate.ExecuteNonQueryAsync();
+        }
+        catch
+        {
+            // Колонка уже существует — игнорируем
+        }
 
         _initialized = true;
         _logger.Information("Database initialized successfully at {ConnectionString}", _connectionString);

@@ -4,6 +4,7 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
+using Robuster.Core.Auth;
 using Robuster.Core.Proxy;
 using Robuster.Core.Storage;
 using Robuster.Engine.Content;
@@ -104,22 +105,38 @@ public partial class ToolsViewModel : ViewModelBase
 
     public ProxySettingsViewModel Proxy { get; }
 
+    public CredentialsViewModel Credentials { get; }
+
     public bool IsToolListVisible => SelectedToolId == null;
     public bool IsToolSelected => SelectedToolId != null;
     public bool IsContentToolSelected => SelectedToolId == "content";
     public bool IsProxyToolSelected => SelectedToolId == "proxy";
-    public string SelectedToolTitle => SelectedToolId == "proxy" ? Loc.T("tools.proxy.name") : Loc.T("tools.content.name");
-    public string SelectedToolDescription => SelectedToolId == "proxy" ? Loc.T("tools.proxy.desc") : Loc.T("tools.content.desc");
+    public bool IsCredentialsToolSelected => SelectedToolId == "credentials";
+    public string SelectedToolTitle => SelectedToolId switch
+    {
+        "proxy" => Loc.T("tools.proxy.name"),
+        "credentials" => "Учётные данные",
+        _ => Loc.T("tools.content.name")
+    };
+    public string SelectedToolDescription => SelectedToolId switch
+    {
+        "proxy" => Loc.T("tools.proxy.desc"),
+        "credentials" => "Сохранённые пароли, токены и статус авторизации аккаунтов.",
+        _ => Loc.T("tools.content.desc")
+    };
 
-    public ToolsViewModel(Robuster.Modding.ModManager? modManager = null, ProxySettingsService? proxySettings = null)
+    public ToolsViewModel(Robuster.Modding.ModManager? modManager = null, ProxySettingsService? proxySettings = null,
+                          AccountRepository? accountRepo = null, AuthApiClient? authApi = null)
     {
         Tools =
         [
             new ToolInfo("content", Loc.T("tools.content.name"), Loc.T("tools.content.desc"), "terminal"),
-            new ToolInfo("proxy", Loc.T("tools.proxy.name"), Loc.T("tools.proxy.desc"), "globe")
+            new ToolInfo("proxy", Loc.T("tools.proxy.name"), Loc.T("tools.proxy.desc"), "globe"),
+            new ToolInfo("credentials", "Учётные данные", "Пароли, токены и статус аккаунтов SS14.", "key")
         ];
         ContentDecompile = new ContentDecompileViewModel(modManager);
         Proxy = new ProxySettingsViewModel(proxySettings ?? new ProxySettingsService(new ConfigRepository(new DatabaseService())));
+        Credentials = new CredentialsViewModel(accountRepo ?? new AccountRepository(new DatabaseService()), authApi);
     }
 
     partial void OnSelectedToolIdChanged(string? value)
@@ -128,6 +145,7 @@ public partial class ToolsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsToolSelected));
         OnPropertyChanged(nameof(IsContentToolSelected));
         OnPropertyChanged(nameof(IsProxyToolSelected));
+        OnPropertyChanged(nameof(IsCredentialsToolSelected));
         OnPropertyChanged(nameof(SelectedToolTitle));
         OnPropertyChanged(nameof(SelectedToolDescription));
     }
@@ -271,7 +289,7 @@ public partial class ContentDecompileViewModel : ViewModelBase
     {
         Versions = [];
         SelectedVersion = null;
-        if (value != null) _ = LoadVersionsAsync();
+        if (value != null) _ = LoadVersionsWithTimeoutAsync();
     }
 
     [RelayCommand]
@@ -303,6 +321,21 @@ public partial class ContentDecompileViewModel : ViewModelBase
         }
     }
 
+    private async Task LoadVersionsWithTimeoutAsync()
+    {
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try
+        {
+            await LoadVersionsAsync().WaitAsync(cts.Token);
+        }
+        catch (TimeoutException)
+        {
+            _logger.Warning("Loading content versions timed out after 30 seconds");
+            IsLoadingVersions = false;
+            Versions = [];
+        }
+    }
+
     [RelayCommand]
     public void SelectVersion(VersionItemViewModel? version)
     {
@@ -325,16 +358,29 @@ public partial class ContentDecompileViewModel : ViewModelBase
         ClearPreview();
         if (value != null)
         {
-            _ = BuildFolderIndexAsync(value.Info.Id);
-            _ = ReloadFilesAsync();
+            _ = BuildFolderIndexWithTimeoutAsync(value.Info.Id);
+            _ = ReloadFilesWithTimeoutAsync();
         }
     }
 
-    private async Task BuildFolderIndexAsync(long versionId)
+    private async Task BuildFolderIndexWithTimeoutAsync(long versionId)
+    {
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try
+        {
+            await BuildFolderIndexAsync(versionId).WaitAsync(cts.Token);
+        }
+        catch (TimeoutException)
+        {
+            _logger.Warning("Building folder index timed out for version {VersionId}", versionId);
+        }
+    }
+
+    private async Task BuildFolderIndexAsync(long versionId, CancellationToken cancellationToken = default)
     {
         try
         {
-            var paths = await Task.Run(() => Explorer.GetAllPathsAsync(versionId));
+            var paths = await Task.Run(() => Explorer.GetAllPathsAsync(versionId, cancellationToken), cancellationToken);
             _versionPaths.Clear();
             _versionPaths.AddRange(paths);
             var folders = new Dictionary<string, SortedSet<string>>();
@@ -447,6 +493,21 @@ public partial class ContentDecompileViewModel : ViewModelBase
             var extension = ExtensionsFilters.FirstOrDefault(f => f.Id == SelectedFilterId).Extension;
             if (extension == null) return null;
             return extension == ".yaml" ? [".yaml", ".yml"] : [extension];
+        }
+    }
+
+    private async Task ReloadFilesWithTimeoutAsync()
+    {
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        try
+        {
+            await ReloadFilesAsync().WaitAsync(cts.Token);
+        }
+        catch (TimeoutException)
+        {
+            _logger.Warning("Loading content files timed out after 30 seconds");
+            IsLoadingFiles = false;
+            _reloadingFiles = false;
         }
     }
 
@@ -1003,4 +1064,49 @@ public partial class ContentDecompileViewModel : ViewModelBase
         LoadSources();
         _ = LoadVersionsAsync();
     }
+}
+
+public partial class CredentialsViewModel : ViewModelBase
+{
+    private readonly AccountRepository _accountRepo;
+    private readonly AuthApiClient _authApi;
+
+    [ObservableProperty] private ObservableCollection<AccountItemViewModel> _accounts = [];
+    [ObservableProperty] private AccountItemViewModel? _selectedAccount;
+    [ObservableProperty] private bool _showToken;
+    [ObservableProperty] private bool _showPassword = true;
+
+    public CredentialsViewModel(AccountRepository accountRepo, AuthApiClient? authApi = null)
+    {
+        _accountRepo = accountRepo;
+        _authApi = authApi ?? new AuthApiClient();
+        _ = LoadAccountsAsync();
+    }
+
+    [RelayCommand]
+    public async Task LoadAccountsAsync()
+    {
+        var accounts = await _accountRepo.GetAllAccountsAsync();
+        var numbers = accounts
+            .OrderBy(a => a.CreatedAt)
+            .Select((a, i) => (a.UserId, Number: i + 1))
+            .ToDictionary(entry => entry.UserId, entry => entry.Number);
+        Accounts = new ObservableCollection<AccountItemViewModel>(
+            accounts.Select(a => new AccountItemViewModel { Number = numbers.GetValueOrDefault(a.UserId, 0), Account = a }));
+    }
+
+    [RelayCommand]
+    public void SelectAccount(AccountItemViewModel? account)
+    {
+        if (account == null) return;
+        SelectedAccount = account;
+        ShowToken = false;
+        ShowPassword = false;
+    }
+
+    [RelayCommand]
+    public void ToggleTokenVisibility() => ShowToken = !ShowToken;
+
+    [RelayCommand]
+    public void TogglePasswordVisibility() => ShowPassword = !ShowPassword;
 }

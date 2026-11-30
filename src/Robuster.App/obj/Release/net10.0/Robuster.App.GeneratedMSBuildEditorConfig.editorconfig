@@ -47,6 +47,9 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 [C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/HomeView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ImageEditorOverlay.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
 [C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/MainWindow.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 

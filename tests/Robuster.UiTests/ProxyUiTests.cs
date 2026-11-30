@@ -49,7 +49,8 @@ public sealed class ProxyUiTests
             Assert.Contains("включ", proxy.StatusMessage, StringComparison.OrdinalIgnoreCase);
 
             var saved = new ProxySettingsService(new ConfigRepository(context.Database));
-            Assert.True(saved.Current.Enabled);
+            // Proxy must never auto-enable on a fresh launch; connection details still persist.
+            Assert.False(saved.Current.Enabled);
             Assert.Equal("127.0.0.1", saved.Current.Host);
             Assert.Equal(8080, saved.Current.Port);
             Assert.Equal("user", saved.Current.Username);
