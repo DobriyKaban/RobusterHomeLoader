@@ -22,3 +22,4 @@ C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Modding\obj\Debug
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Modding\obj\Debug\net10.0\refint\Robuster.Modding.dll
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Modding\obj\Debug\net10.0\Robuster.Modding.pdb
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Modding\obj\Debug\net10.0\ref\Robuster.Modding.dll
+C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Modding\obj\Debug\net10.0\Robuster.Modding.sourcelink.json

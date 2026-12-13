@@ -122,7 +122,7 @@ public sealed class LauncherUiTests
                 servers.SearchQuery = "no-such-station";
                 Capture(window, $"servers-empty-{width}");
                 servers.ResetFilters();
-                accounts.DeleteAccount(accounts.SavedAccounts.First());
+                accounts.DeleteAccount(accounts.SavedAccounts.First().Account);
                 context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "accounts"));
                 Capture(window, $"accounts-confirmation-{width}");
                 accounts.CancelDeleteAccount();
@@ -239,7 +239,7 @@ public sealed class LauncherUiTests
         var accounts = context.CreateAccounts(account => changed = account);
         accounts.GuestUsernameInput = "TestGuest";
         await accounts.LoginAsGuestAsync();
-        var account = Assert.Single(accounts.SavedAccounts);
+        var account = Assert.Single(accounts.SavedAccounts).Account;
         accounts.DeleteAccount(account);
         Assert.Single(await context.Accounts.GetAllAccountsAsync());
         accounts.CancelDeleteAccount();
@@ -317,6 +317,33 @@ public sealed class LauncherUiTests
         Assert.True(servers.ShowEmptyState);
         Assert.False(servers.IsLoading);
         Assert.Empty(servers.FilteredServers);
+    }
+
+    [AvaloniaFact]
+    public async Task ModEnabledStatePersistsAcrossViewModels()
+    {
+        using var context = new LauncherTestContext();
+        File.Copy(typeof(RefreshableTestMod).Assembly.Location, Path.Combine(context.ModsDirectory, "TestMods.dll"));
+        var config = new ConfigRepository(context.Database);
+
+        var first = context.CreateMods(config);
+        Assert.NotEmpty(first.Mods);
+        Assert.All(first.Mods, mod => Assert.False(mod.IsEnabled));
+
+        var target = first.Mods[0];
+        target.IsEnabled = true;
+
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var saved = await config.GetValueAsync("mods.enabled", "");
+            if (saved.Contains(target.Id)) break;
+            await Task.Delay(20);
+        }
+
+        var second = context.CreateMods(config);
+        var restored = Assert.Single(second.Mods, mod => mod.Id == target.Id);
+        Assert.True(restored.IsEnabled);
+        Assert.All(second.Mods.Where(mod => mod.Id != target.Id), mod => Assert.False(mod.IsEnabled));
     }
 
     [AvaloniaFact]

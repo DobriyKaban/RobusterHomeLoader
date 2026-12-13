@@ -16,7 +16,9 @@ public record Account(
     DateTimeOffset TokenExpires,
     DateTimeOffset CreatedAt,
     bool IsActive = false,
-    bool IsGuest = false)
+    bool IsGuest = false,
+    string? SavedPassword = null,
+    string? DisplayToken = null)
 {
     public AccountStatus Status
     {
@@ -30,6 +32,15 @@ public record Account(
 
     public string TypeDisplay => IsGuest ? "Guest Account" : "Official Account";
     public string ActiveStatusDisplay => IsActive ? "Active" : "Activate";
+    public string TokenDisplay => DisplayToken ?? (string.IsNullOrEmpty(Token) ? "—" : Token.Length > 20 ? Token[..20] + "…" : Token);
+    public string TokenStatusDisplay => Status switch
+    {
+        AccountStatus.Available => "Токен действителен",
+        AccountStatus.NeedReauth => "Требуется повторный вход",
+        AccountStatus.Guest => "Локальный профиль",
+        _ => "Неизвестно"
+    };
+    public bool HasSavedPassword => !string.IsNullOrEmpty(SavedPassword);
 }
 
 public record AuthenticateRequest(

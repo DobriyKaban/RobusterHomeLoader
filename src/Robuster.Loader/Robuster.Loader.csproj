@@ -4,11 +4,21 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>Robuster.Loader</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Mods (e.g. Kaban.cc) use WPF/WinForms; host the WindowsDesktop runtime so
+         PresentationFramework / System.Windows.Forms resolve when the game loads them. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\submodules\Robust.LoaderApi\Robust.LoaderApi\Robust.LoaderApi.csproj" />
     <ProjectReference Include="..\Robuster.Modding\Robuster.Modding.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WindowsDesktop SDK drops System.IO from implicit usings; restore it. -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>

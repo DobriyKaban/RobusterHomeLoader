@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Robuster.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba3de1c7f3d4fa13f2c8533deb76a49ea168117c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Robuster.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Robuster.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

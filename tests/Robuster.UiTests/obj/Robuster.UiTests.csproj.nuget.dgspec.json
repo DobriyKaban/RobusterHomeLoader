@@ -1,21 +1,21 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj": {}
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj": {}
   },
   "projects": {
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj",
         "projectName": "Robuster.App",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -28,17 +28,17 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj"
               },
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\Robuster.Engine.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\Robuster.Engine.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\Robuster.Engine.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\Robuster.Engine.csproj"
               },
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj"
               },
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj"
               }
             }
           }
@@ -114,6 +114,11 @@
               "target": "Package",
               "version": "[6.0.0, )",
               "versionCentrallyManaged": true
+            },
+            "SkiaSharp": {
+              "target": "Package",
+              "version": "[2.88.9, )",
+              "versionCentrallyManaged": true
             }
           },
           "centralPackageVersions": {
@@ -138,6 +143,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -159,7 +165,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -437,18 +443,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
         "projectName": "Robuster.Core",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -523,6 +529,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -544,7 +551,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -822,18 +829,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\Robuster.Engine.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\Robuster.Engine.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\Robuster.Engine.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\Robuster.Engine.csproj",
         "projectName": "Robuster.Engine",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\Robuster.Engine.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Engine\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\Robuster.Engine.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Engine\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -846,11 +853,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Core\\Robuster.Core.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Core\\Robuster.Core.csproj"
               },
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj"
               }
             }
           }
@@ -941,6 +948,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -962,7 +970,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1240,18 +1248,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj",
         "projectName": "Robuster.Extensibility",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -1316,6 +1324,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -1337,7 +1346,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1615,18 +1624,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj",
         "projectName": "Robuster.Modding",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\Robuster.Modding.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Modding\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\Robuster.Modding.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Modding\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -1686,6 +1695,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -1707,7 +1717,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -1985,18 +1995,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj",
         "projectName": "Robuster.Plugin.SampleStore",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -2009,8 +2019,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Extensibility\\Robuster.Extensibility.csproj"
               }
             }
           }
@@ -2060,6 +2070,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -2081,7 +2092,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -2359,18 +2370,18 @@
         }
       }
     },
-    "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj": {
+    "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
+        "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
         "projectName": "Robuster.UiTests",
-        "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
-        "packagesPath": "C:\\Users\\DobriyKaban\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\tests\\Robuster.UiTests\\obj\\",
+        "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\Robuster.UiTests.csproj",
+        "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.UiTests\\obj\\",
         "projectStyle": "PackageReference",
         "centralPackageVersionsManagementEnabled": true,
         "configFilePaths": [
-          "C:\\Users\\DobriyKaban\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\korot\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
@@ -2383,11 +2394,11 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.App\\Robuster.App.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.App\\Robuster.App.csproj"
               },
-              "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
-                "projectPath": "C:\\Users\\DobriyKaban\\RiderProjects\\Musya\\RobusterHomeLoader\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj"
+              "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj": {
+                "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\src\\Robuster.Plugin.SampleStore\\Robuster.Plugin.SampleStore.csproj"
               }
             }
           }
@@ -2452,6 +2463,7 @@
             "Serilog.Sinks.Console": "6.0.0",
             "Serilog.Sinks.File": "6.0.0",
             "SharpZstd.Interop": "1.5.2-beta2",
+            "SkiaSharp": "2.88.9",
             "SpaceWizards.Sodium": "0.2.1",
             "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
             "xunit": "2.9.3",
@@ -2473,7 +2485,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.402/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

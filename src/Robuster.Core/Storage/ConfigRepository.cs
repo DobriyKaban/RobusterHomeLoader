@@ -37,5 +37,5 @@ public class ConfigRepository(DatabaseService db)
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public Task SetValueAsync<T>(string key, T value) => SetValueAsync(key, value?.ToString());
+    public async Task SetValueAsync<T>(string key, T value) => await SetValueAsync(key, value?.ToString());
 }

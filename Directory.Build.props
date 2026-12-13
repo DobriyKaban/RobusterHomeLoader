@@ -6,5 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CETCompat>false</CETCompat>
+    <AccelerateBuildsInNix>true</AccelerateBuildsInNix>
+    <UseSharedCompilation>true</UseSharedCompilation>
   </PropertyGroup>
 </Project>

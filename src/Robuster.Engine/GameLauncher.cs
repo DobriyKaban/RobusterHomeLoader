@@ -80,6 +80,8 @@ public class GameLauncher
         startInfo.EnvironmentVariables["SS14_LOADER_CONTENT_VERSION"] = contentVersion.ToString();
         startInfo.EnvironmentVariables["SS14_LAUNCHER_PATH"] = Process.GetCurrentProcess().MainModule?.FileName ?? "";
         startInfo.EnvironmentVariables["DOTNET_MULTILEVEL_LOOKUP"] = "0";
+        startInfo.EnvironmentVariables["DOTNET_TieredPGO"] = "1";
+        startInfo.EnvironmentVariables["DOTNET_ReadyToRun"] = "0";
         if (!string.IsNullOrEmpty(configPath))
             startInfo.EnvironmentVariables[LaunchManifest.ConfigEnvironmentVariable] = configPath;
         if (!string.IsNullOrEmpty(overlayZipPath) && File.Exists(overlayZipPath))
@@ -87,18 +89,14 @@ public class GameLauncher
 
         if (account is { IsGuest: false, Token: not null and not "" })
         {
-            foreach (var (key, value) in new (string Key, string? Value)[]
-            {
-                ("ROBUST_AUTH_TOKEN", account.Token),
-                ("ROBUST_AUTH_USERID", account.UserId.ToString()),
-                ("ROBUST_AUTH_SERVER", Constants.AuthUrls[0]),
-                ("ROBUST_AUTH_PUBKEY", serverInfo?.Auth?.PublicKey)
-            })
-            {
-                if (string.IsNullOrEmpty(value)) continue;
-                startInfo.EnvironmentVariables[key] = value;
-                AddCVar(key, value);
-            }
+            var authUrl = Constants.AuthUrls[0].TrimEnd('/');
+
+            // Environment variables read by Robust.Client for server authentication.
+            // The engine expects the ROBUST_ prefix (matching official SS14.Launcher behavior).
+            SetEnv("ROBUST_AUTH_TOKEN", account.Token);
+            SetEnv("ROBUST_AUTH_USERID", account.UserId.ToString());
+            SetEnv("ROBUST_AUTH_SERVER", authUrl);
+            SetEnv("ROBUST_AUTH_PUBKEY", serverInfo?.Auth?.PublicKey);
         }
 
         _logger.Information("Starting game via loader: {LoaderPath}", loaderPath);
@@ -112,6 +110,12 @@ public class GameLauncher
             if (string.IsNullOrEmpty(value)) return;
             startInfo.ArgumentList.Add("--cvar");
             startInfo.ArgumentList.Add($"{key}={value}");
+        }
+
+        void SetEnv(string key, string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return;
+            startInfo.EnvironmentVariables[key] = value;
         }
     }
 

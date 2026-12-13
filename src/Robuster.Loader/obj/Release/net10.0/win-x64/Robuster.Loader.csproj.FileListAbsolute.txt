@@ -76,3 +76,4 @@ C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Loader\obj\Releas
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Loader\obj\Release\net10.0\win-x64\Robuster.Loader.pdb
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Loader\obj\Release\net10.0\win-x64\Robuster.Loader.genruntimeconfig.cache
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Loader\obj\Release\net10.0\win-x64\ref\Robuster.Loader.dll
+C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Loader\obj\Release\net10.0\win-x64\Robuster.Loader.sourcelink.json

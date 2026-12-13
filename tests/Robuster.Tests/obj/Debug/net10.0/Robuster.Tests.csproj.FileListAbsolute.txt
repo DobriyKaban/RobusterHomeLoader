@@ -416,3 +416,4 @@ C:\Users\korot\Desktop\zilibobaV51\лаунчер\tests\Robuster.Tests\obj\Debug
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\tests\Robuster.Tests\obj\Debug\net10.0\Robuster.Tests.pdb
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\tests\Robuster.Tests\obj\Debug\net10.0\Robuster.Tests.genruntimeconfig.cache
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\tests\Robuster.Tests\obj\Debug\net10.0\ref\Robuster.Tests.dll
+C:\Users\korot\Desktop\zilibobaV51\лаунчер\tests\Robuster.Tests\obj\Debug\net10.0\Robuster.Tests.sourcelink.json

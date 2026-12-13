@@ -126,7 +126,8 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ServerItemViewModel">
-                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="8,5">
+                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="8,5"
+                                                    PointerPressed="ServerRow_PointerPressed">
                                                 <Grid ColumnDefinitions="24,*,58,26" HorizontalAlignment="Stretch">
                                                     <Button Classes="starButton" Padding="2" HorizontalAlignment="Center" Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ToggleFavoriteCommand}"
                                                             CommandParameter="{Binding}" VerticalAlignment="Center" ToolTip.Tip="В избранное / убрать из избранного" AutomationProperties.Name="Избранное">

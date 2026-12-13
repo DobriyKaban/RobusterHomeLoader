@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Robuster.App.ViewModels;
 using Robuster.Core.Auth;
 using Robuster.Core.Hub;
+using Robuster.Core.Proxy;
 using Robuster.Core.Storage;
 using Robuster.Engine;
 using Robuster.Extensibility;
@@ -40,13 +41,14 @@ internal sealed class LauncherTestContext : IDisposable
         Hub = new HubApiClient(Http);
         Auth = new AuthApiClient(Http);
         Main = new MainWindowViewModel(Hub, Auth, Accounts, Favorites,
-            new HistoryRepository(Database), new CustomServerRepository(Database),
+            new HistoryRepository(Database), new CustomServerRepository(Database), new ConfigRepository(Database),
+            new ProxySettingsService(new ConfigRepository(Database)),
             new EngineManager(Http), new ContentManager(Http), new GameLauncher(),
             new ModManager(), new ResourcePackManager(), new PluginManager(_services), initializeState: false);
     }
 
     public AccountsViewModel CreateAccounts(Action<Account?>? onChanged = null) => new(Auth, Accounts, onChanged ?? (_ => { }));
-    public ModsViewModel CreateMods() => new(new ModManager(), ModsDirectory);
+    public ModsViewModel CreateMods(ConfigRepository? config = null) => new(new ModManager(), ModsDirectory, config);
     public ResourcePacksViewModel CreatePacks() => new(new ResourcePackManager(), PacksDirectory);
 
     public void AddPack(string id, string name)

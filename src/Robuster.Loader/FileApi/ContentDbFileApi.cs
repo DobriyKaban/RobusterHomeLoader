@@ -127,7 +127,10 @@ internal sealed class ContentDbFileApi : IFileApi, IDisposable
             var compression = (ContentCompressionScheme)sqlite3_column_int(stmt, 2);
             var path = sqlite3_column_text(stmt, 3).utf8_to_string();
 
-            _files.Add(path, (rowId, size, compression));
+            // Some server manifests list the same path more than once (e.g. merged
+            // locale files). Use the indexer so a duplicate overwrites instead of
+            // throwing "An item with the same key has already been added".
+            _files[path] = (rowId, size, compression);
             initBlob = rowId;
         }
 

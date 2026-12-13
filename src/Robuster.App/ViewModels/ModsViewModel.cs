@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
 using Robuster.Core.Paths;
+using Robuster.Core.Storage;
 using Robuster.Modding;
 
 namespace Robuster.App.ViewModels;
@@ -12,6 +13,7 @@ namespace Robuster.App.ViewModels;
 public partial class ModsViewModel : ViewModelBase
 {
     private readonly ModManager _modManager;
+    private readonly ConfigRepository? _config;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))] private ObservableCollection<ModItemViewModel> _mods = [];
     [ObservableProperty] private ModItemViewModel? _selectedMod;
     [ObservableProperty] private string _modsDirectory = LauncherPaths.DirMods;
@@ -84,9 +86,10 @@ public partial class ModsViewModel : ViewModelBase
     private IEnumerable<HookDisplayItem> FilterHooks(IEnumerable<HookDisplayItem> hooks) =>
         ShowOnlyConflictingHooks ? hooks.Where(h => h.IsConflicting) : hooks;
 
-    public ModsViewModel(ModManager modManager, string? modsDirectory = null)
+    public ModsViewModel(ModManager modManager, string? modsDirectory = null, ConfigRepository? config = null)
     {
         _modManager = modManager;
+        _config = config;
         ModsDirectory = modsDirectory ?? LauncherPaths.DirMods;
         RefreshMods();
     }
@@ -100,7 +103,11 @@ public partial class ModsViewModel : ViewModelBase
     [RelayCommand]
     public void RefreshMods()
     {
-        var previousStates = Mods.GroupBy(mod => mod.Id).ToDictionary(group => group.Key, group => group.First().IsEnabled);
+        var hasCurrentState = Mods.Count > 0;
+        var previousStates = hasCurrentState
+            ? Mods.GroupBy(mod => mod.Id).ToDictionary(group => group.Key, group => group.First().IsEnabled)
+            : null;
+        var savedStates = !hasCurrentState && _config != null ? ModEnabledState.Load(_config) : null;
         var previousSelectedId = SelectedMod?.Id;
         Directory.CreateDirectory(ModsDirectory);
         _modManager.DiscoverMods(ModsDirectory);
@@ -112,7 +119,9 @@ public partial class ModsViewModel : ViewModelBase
         var items = _modManager.Mods.Select(mod =>
         {
             var catalog = mod as CatalogMod;
-            mod.IsEnabled = previousStates.GetValueOrDefault(mod.Id, mod.IsEnabled);
+            mod.IsEnabled = hasCurrentState
+                ? previousStates!.GetValueOrDefault(mod.Id, false)
+                : savedStates?.Contains(mod.Id) ?? (_config == null);
             var item = new ModItemViewModel
             {
                 SourceMod = mod,
@@ -130,6 +139,7 @@ public partial class ModsViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(Summary));
                 RecomputeConflicts();
+                PersistEnabledStates();
             };
             return item;
         }).ToList();
@@ -204,6 +214,12 @@ public partial class ModsViewModel : ViewModelBase
         OnPropertyChanged(nameof(FilteredSelectedHooks));
     }
 
+    private void PersistEnabledStates()
+    {
+        if (_config != null)
+            ModEnabledState.Save(Mods.Select(mod => mod.SourceMod), _config);
+    }
+
     private static bool IsVagueHook(ModHookInfo hook) =>
         string.IsNullOrEmpty(hook.TargetType) || hook.TargetType is "Engine" or "UnknownTarget" || hook.TargetMethod == "*";
 
@@ -221,6 +237,7 @@ public partial class ModsViewModel : ViewModelBase
         foreach (var mod in Mods) mod.IsEnabled = true;
         OnPropertyChanged(nameof(Summary));
         RecomputeConflicts();
+        PersistEnabledStates();
     }
 
     [RelayCommand]
@@ -229,6 +246,7 @@ public partial class ModsViewModel : ViewModelBase
         foreach (var mod in Mods) mod.IsEnabled = false;
         OnPropertyChanged(nameof(Summary));
         RecomputeConflicts();
+        PersistEnabledStates();
     }
 
     [RelayCommand]
@@ -245,6 +263,7 @@ public partial class ModsViewModel : ViewModelBase
         }
         OnPropertyChanged(nameof(Summary));
         RecomputeConflicts();
+        PersistEnabledStates();
     }
 
     [RelayCommand]

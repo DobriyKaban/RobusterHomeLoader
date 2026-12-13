@@ -2297,7 +2297,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\korot\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac78740e1a0732100d8678a45a8c59dd\\nuget": {}
+    "C:\\Users\\korot\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
@@ -2305,7 +2305,7 @@
       "projectUniqueName": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\Robuster.Tests.csproj",
       "projectName": "Robuster.Tests",
       "projectPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\Robuster.Tests.csproj",
-      "packagesPath": "C:\\Users\\korot\\AppData\\Local\\Temp\\cursor-sandbox-cache\\ac78740e1a0732100d8678a45a8c59dd\\nuget",
+      "packagesPath": "C:\\Users\\korot\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\korot\\Desktop\\zilibobaV51\\лаунчер\\tests\\Robuster.Tests\\obj\\",
       "projectStyle": "PackageReference",
       "centralPackageVersionsManagementEnabled": true,
@@ -2401,6 +2401,7 @@
           "Serilog.Sinks.Console": "6.0.0",
           "Serilog.Sinks.File": "6.0.0",
           "SharpZstd.Interop": "1.5.2-beta2",
+          "SkiaSharp": "2.88.9",
           "SpaceWizards.Sodium": "0.2.1",
           "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
           "xunit": "2.9.3",

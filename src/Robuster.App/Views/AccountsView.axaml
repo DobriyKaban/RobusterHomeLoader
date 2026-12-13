@@ -30,7 +30,19 @@
                             </StackPanel>
                             <StackPanel Spacing="7">
                                 <TextBlock Classes="label" Text="Пароль" />
-                                <TextBox x:Name="PasswordInput" Text="{Binding PasswordInput}" PasswordChar="●" Watermark="Пароль" AutomationProperties.Name="Пароль" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Text="{Binding PasswordInput}"
+                                             PasswordChar="●" Watermark="Пароль" AutomationProperties.Name="Пароль"
+                                             IsVisible="{Binding !IsPasswordVisible}" />
+                                    <TextBox Text="{Binding PasswordInput}"
+                                             Watermark="Пароль" AutomationProperties.Name="Пароль (видимый)"
+                                             IsVisible="{Binding IsPasswordVisible}" />
+                                    <Button Grid.Column="1" Classes="ghost" Width="30" Height="30" Margin="4,0,0,0"
+                                            Command="{Binding TogglePasswordVisibilityCommand}"
+                                            ToolTip.Tip="Показать / скрыть пароль">
+                                        <ui:VectorIcon Kind="eye" Width="14" Height="14" Foreground="{DynamicResource TextDim}" />
+                                    </Button>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Spacing="7" IsVisible="{Binding IsTfaRequired}">
                                 <TextBlock Classes="label" Text="Код двухфакторной авторизации" />
@@ -76,24 +88,28 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl ItemsSource="{Binding SavedAccounts}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="auth:Account">
-                                        <Border Classes="rowCard" Classes.selected="{Binding IsActive}">
+                                    <DataTemplate x:DataType="vm:AccountItemViewModel">
+                                        <Border Classes="rowCard" Classes.selected="{Binding Account.IsActive}">
                                             <Grid ColumnDefinitions="34,*,Auto">
                                                 <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource AccentTintBg}" VerticalAlignment="Center">
-                                                    <ui:VectorIcon Kind="user" Width="17" Height="17" Foreground="{DynamicResource AccentInk}" />
+                                                    <TextBlock Text="{Binding Number}" FontSize="14" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" Margin="12,0,8,0" Spacing="5">
-                                                    <TextBlock Text="{Binding Username}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Username}" />
-                                                    <TextBlock Text="Локальный профиль" IsVisible="{Binding IsGuest}" FontSize="11" Foreground="{StaticResource TextDim}" />
-                                                    <TextBlock Text="Аккаунт SS14" IsVisible="{Binding !IsGuest}" FontSize="11" Foreground="{StaticResource TextDim}" />
-                                                    <TextBlock Text="Используется" IsVisible="{Binding IsActive}" FontSize="11" Foreground="{StaticResource Good}" />
-                                                    <Button Classes="ghost" Padding="0,3" HorizontalAlignment="Left" IsVisible="{Binding !IsActive}"
-                                                            Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).SelectAccountCommand}" CommandParameter="{Binding}">
+                                                    <TextBlock Text="{Binding Account.Username}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Account.Username}" />
+                                                    <TextBlock Text="Локальный профиль" IsVisible="{Binding Account.IsGuest}" FontSize="11" Foreground="{StaticResource TextDim}" />
+                                                    <TextBlock Text="Аккаунт SS14" IsVisible="{Binding !Account.IsGuest}" FontSize="11" Foreground="{StaticResource TextDim}" />
+                                                    <TextBlock Text="{Binding Account.TokenStatusDisplay}"
+                                                               IsVisible="{Binding !Account.IsGuest}" FontSize="10"
+                                                               Foreground="{StaticResource TextSecondary}" />
+                                                    <TextBlock Text="Используется" IsVisible="{Binding Account.IsActive}" FontSize="11" Foreground="{StaticResource Good}" />
+                                                    <Button Classes="ghost" Padding="0,3" HorizontalAlignment="Left" IsVisible="{Binding !Account.IsActive}"
+                                                            Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).SelectAccountCommand}" CommandParameter="{Binding Account}">
                                                         <TextBlock Text="Использовать" FontSize="11" Foreground="{DynamicResource AccentInk}" />
                                                     </Button>
                                                 </StackPanel>
                                                 <Button Grid.Column="2" Classes="dangerGhost" Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).DeleteAccountCommand}"
-                                                        CommandParameter="{Binding}" VerticalAlignment="Center" ToolTip.Tip="Удалить сохранённый профиль" AutomationProperties.Name="Удалить сохранённый профиль">
+                                                        CommandParameter="{Binding Account}" VerticalAlignment="Center" ToolTip.Tip="Удалить сохранённый профиль" AutomationProperties.Name="Удалить сохранённый профиль">
                                                     <ui:VectorIcon Kind="trash" Width="16" Height="16" Foreground="{StaticResource Danger}" />
                                                 </Button>
                                             </Grid>

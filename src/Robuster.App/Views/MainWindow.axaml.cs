@@ -48,6 +48,17 @@ public partial class MainWindow : Window
 
     private void Minimize_Click(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
+    /// <summary>
+    /// Opens the in-window image editor overlay. Avoids a modal child window, which can
+    /// freeze/crash on Windows when the owner is a transparent borderless window.
+    /// </summary>
+    public Task<ImageEditResult?> OpenImageEditorAsync(string imagePath)
+    {
+        var completion = new TaskCompletionSource<ImageEditResult?>();
+        ImageEditor.Open(imagePath, result => completion.TrySetResult(result));
+        return completion.Task;
+    }
+
     private void Maximize_Click(object? sender, RoutedEventArgs e)
         => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 

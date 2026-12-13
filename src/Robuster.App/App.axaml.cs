@@ -32,6 +32,7 @@ public partial class App : Application
         var config = Services.GetRequiredService<ConfigRepository>();
         Loc.SetLanguage(config.GetValueAsync("ui.language", Loc.Russian).GetAwaiter().GetResult());
         ThemeManager.Init(config);
+        ParticleSettings.Init(config);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

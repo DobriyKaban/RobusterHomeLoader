@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Robuster.Loader")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+70e33f6765468a8d314fbfe85a76d2fb8d89192d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Robuster.Loader")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Robuster.Loader")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

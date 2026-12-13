@@ -46,35 +46,162 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,10" />
         </Style>
+        <Style Selector="Border.particleThumb">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.particleRemove">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource Danger}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.particleThumb:pointerover Button.particleRemove">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*">
-        <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,0,0,10">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,10">
             <TextBlock Classes="pageTitle" Text="{DynamicResource settings.title}" VerticalAlignment="Center" />
-            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsGeneralTab}" Command="{Binding SelectGeneralTabCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="7">
-                        <ui:VectorIcon Kind="settings" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                        <TextBlock Text="{DynamicResource settings.tabGeneral}" />
-                    </StackPanel>
-                </ToggleButton>
-                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsThemeTab}" Command="{Binding SelectThemeTabCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="7">
-                        <ui:VectorIcon Kind="sparkles" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                        <TextBlock Text="{DynamicResource settings.tabTheme}" />
-                    </StackPanel>
-                </ToggleButton>
-                <ToggleButton Classes="settingsTab" IsChecked="{Binding IsContentTab}" Command="{Binding SelectContentTabCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="7">
-                        <ui:VectorIcon Kind="storage" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                        <TextBlock Text="{DynamicResource settings.tabContent}" />
-                    </StackPanel>
-                </ToggleButton>
-            </StackPanel>
-        </StackPanel>
+            <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="14,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsGameTab}" Command="{Binding SelectGameTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabGame}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsSecurityTab}" Command="{Binding SelectSecurityTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="shield" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabSecurity}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsThemeTab}" Command="{Binding SelectThemeTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="brush" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabTheme}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsUpdatesTab}" Command="{Binding SelectUpdatesTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="storage" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabUpdates}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsLoggingTab}" Command="{Binding SelectLoggingTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="terminal" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabLogging}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsGuestTab}" Command="{Binding SelectGuestTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="user" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabGuest}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsMiscTab}" Command="{Binding SelectMiscTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="settings" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabMisc}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Classes="settingsTab" IsChecked="{Binding IsDevTab}" Command="{Binding SelectDevTabCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ui:VectorIcon Kind="bug" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource settings.tabDev}" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
 
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
             <Panel>
-                <Grid ColumnDefinitions="*,250" VerticalAlignment="Top" IsVisible="{Binding IsGeneralTab}" Margin="0,0,0,20">
+                <StackPanel Spacing="12" IsVisible="{Binding IsGameTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.language}" />
+                                <TextBlock Classes="subtitle" Text="Language / Язык" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsRussian}" Command="{Binding SelectRussianCommand}">
+                                    <TextBlock Text="Русский" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsEnglish}" Command="{Binding SelectEnglishCommand}">
+                                    <TextBlock Text="English" />
+                                </ToggleButton>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="sectionTitle" Text="Запуск игры" />
+                            <TextBlock Classes="subtitle" Text="Подключение к серверам и запуск Space Station 14 выполняются на вкладке «Серверы». Лаунчер сам скачивает нужный движок и контент." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsSecurityTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="sectionTitle" Text="Аккаунт и безопасность" />
+                            <TextBlock Classes="subtitle" Text="Вход в аккаунт SS14, двухфакторная авторизация и профили находятся на вкладке «Аккаунты». Пароль не сохраняется — хранится только токен сессии." />
+                            <Button Classes="secondary" Command="{Binding OpenAccountsCommand}" HorizontalAlignment="Left"
+                                    Content="Открыть аккаунты" FontSize="11" Padding="10,5" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsGuestTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="sectionTitle" Text="Гостевой профиль" />
+                            <TextBlock Classes="subtitle" Text="Локальный профиль нужен для серверов без авторизации. Это не аккаунт SS14 — он хранится только в лаунчере. Создать или выбрать профиль можно на вкладке «Аккаунты»." />
+                            <Button Classes="secondary" Command="{Binding OpenAccountsCommand}" HorizontalAlignment="Left"
+                                    Content="Открыть профили" FontSize="11" Padding="10,5" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsLoggingTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.logs}" />
+                            <TextBlock Classes="subtitle" Text="Здесь сохраняются журналы запуска, загрузки контента и обнаружения патчей." />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <SelectableTextBlock Text="{Binding LogsDir}" FontSize="10" Foreground="{DynamicResource TextDim}"
+                                                     TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}"
+                                        Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" FontSize="11" Padding="8,4" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="12" IsVisible="{Binding IsDevTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="sectionTitle" Text="Robuster Home" />
+                            <TextBlock Text="{Binding LauncherVersion, StringFormat='Версия {0}'}" FontSize="11" Foreground="{DynamicResource TextDim}" />
+                            <TextBlock Classes="subtitle" Text="Служебная информация для отладки." />
+                            <TextBlock Text="{Binding RuntimeInfo}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Grid VerticalAlignment="Top" IsVisible="{Binding IsMiscTab}" Margin="0,0,0,20">
                     <StackPanel Spacing="12" Margin="0,0,16,0">
                         <Border Classes="notice" Classes.error="{Binding HasError}" Classes.success="{Binding !HasError}"
                                 IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -82,22 +209,17 @@
                         </Border>
 
                         <Border Classes="card">
-                            <StackPanel Spacing="12">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.language}" />
-                                    <TextBlock Classes="subtitle" Text="Language / Язык" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="4" Margin="0,0,12,0">
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.assistant}" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.assistant.note}" />
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
-                                                  IsChecked="{Binding IsRussian}" Command="{Binding SelectRussianCommand}">
-                                        <TextBlock Text="Русский" />
-                                    </ToggleButton>
-                                    <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
-                                                  IsChecked="{Binding IsEnglish}" Command="{Binding SelectEnglishCommand}">
-                                        <TextBlock Text="English" />
-                                    </ToggleButton>
-                                </StackPanel>
-                            </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch"
+                                              IsChecked="{Binding IsAssistantEnabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center"
+                                              AutomationProperties.Name="{DynamicResource settings.assistant.toggle}"
+                                              ToolTip.Tip="{DynamicResource settings.assistant.toggle}" />
+                            </Grid>
                         </Border>
 
                         <Border Classes="card">
@@ -121,38 +243,19 @@
                                     </StackPanel>
                                     <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding EnginesDir}" VerticalAlignment="Center" FontSize="11" Padding="8,4" />
                                 </Grid>
-                                <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Spacing="3" Margin="0,0,12,0">
-                                        <TextBlock Text="{DynamicResource settings.logs}" FontWeight="SemiBold" FontSize="12" />
-                                        <SelectableTextBlock Text="{Binding LogsDir}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" VerticalAlignment="Center" FontSize="11" Padding="8,4" />
-                                </Grid>
                             </StackPanel>
                         </Border>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Spacing="20" Margin="0,6,0,0">
-                        <ui:VectorIcon Kind="brand" Width="48" Height="48" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Left" />
-                        <StackPanel Spacing="7">
-                            <TextBlock Text="Robuster Home" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding LauncherVersion, StringFormat='Версия {0}'}" FontSize="12" Foreground="{DynamicResource TextDim}" />
-                        </StackPanel>
-                        <Border Background="{DynamicResource BorderDefault}" Height="1" />
-                        <Button Classes="secondary" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <ui:VectorIcon Kind="terminal" Width="16" Height="16" Foreground="{DynamicResource AccentInk}" />
-                                <TextBlock Text="{DynamicResource settings.logs}" />
-                            </StackPanel>
-                        </Button>
                     </StackPanel>
                 </Grid>
 
                 <StackPanel Spacing="12" IsVisible="{Binding IsThemeTab}" MaxWidth="620" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="notice" Classes.error="{Binding HasError}" Classes.success="{Binding !HasError}"
+                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding StatusMessage}" FontSize="11" TextWrapping="Wrap" />
+                    </Border>
                     <Border Classes="notice">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ui:VectorIcon Kind="sparkles" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            <ui:VectorIcon Kind="brush" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
                             <TextBlock Text="{DynamicResource settings.theme.hint}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
@@ -183,8 +286,13 @@
                         <StackPanel Spacing="14">
                             <StackPanel Spacing="3">
                                 <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.accent}" />
-                                <TextBlock Classes="subtitle" Text="{Binding AccentColor, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                                <TextBlock Classes="subtitle" Text="Свой цвет: введи HEX-код или выбери в палитре." />
                             </StackPanel>
+                            <Grid ColumnDefinitions="170,Auto">
+                                <TextBox Text="{Binding AccentHexInput}" FontFamily="Consolas,monospace" FontSize="11" Watermark="#7752B8" />
+                                <Button Grid.Column="1" Classes="secondary" Content="Применить" Command="{Binding ApplyAccentHexCommand}"
+                                        Margin="6,0,0,0" FontSize="11" Padding="10,5" />
+                            </Grid>
                             <ColorPicker Color="{Binding AccentColor, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
                         </StackPanel>
                     </Border>
@@ -193,8 +301,13 @@
                         <StackPanel Spacing="14">
                             <StackPanel Spacing="3">
                                 <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.background}" />
-                                <TextBlock Classes="subtitle" Text="{Binding BackgroundColor, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                                <TextBlock Classes="subtitle" Text="Свой цвет фона по HEX-коду." />
                             </StackPanel>
+                            <Grid ColumnDefinitions="170,Auto">
+                                <TextBox Text="{Binding BackgroundHexInput}" FontFamily="Consolas,monospace" FontSize="11" Watermark="#09080E" />
+                                <Button Grid.Column="1" Classes="secondary" Content="Применить" Command="{Binding ApplyBackgroundHexCommand}"
+                                        Margin="6,0,0,0" FontSize="11" Padding="10,5" />
+                            </Grid>
                             <ColorPicker Color="{Binding BackgroundColor, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
                         </StackPanel>
                     </Border>
@@ -203,12 +316,99 @@
                         <StackPanel Spacing="14">
                             <StackPanel Spacing="3">
                                 <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.theme.soul}" />
-                                <TextBlock Classes="subtitle" Text="{Binding SoulTint, StringFormat='{}{0}'}" FontFamily="Consolas,monospace" />
+                                <TextBlock Classes="subtitle" Text="Свой цвет свечения по HEX-коду." />
                             </StackPanel>
+                            <Grid ColumnDefinitions="170,Auto">
+                                <TextBox Text="{Binding SoulHexInput}" FontFamily="Consolas,monospace" FontSize="11" Watermark="#BCA0EE" />
+                                <Button Grid.Column="1" Classes="secondary" Content="Применить" Command="{Binding ApplySoulHexCommand}"
+                                        Margin="6,0,0,0" FontSize="11" Padding="10,5" />
+                            </Grid>
                             <ColorPicker Color="{Binding SoulTint, Mode=TwoWay}" Width="240" HorizontalAlignment="Left" />
                             <StackPanel Spacing="6" Margin="0,4,0,0">
                                 <TextBlock Text="{DynamicResource settings.theme.soulOpacity}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
                                 <Slider Minimum="0.1" Maximum="1" Value="{Binding SoulOpacity}" Width="240" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="Фоновые частицы" />
+                                <TextBlock Classes="subtitle" Text="Шарики — стандартный фон. Картинки — свои изображения, они падают и вращаются." />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsParticleOrbs}" Command="{Binding SetParticleOrbsCommand}">
+                                    <TextBlock Text="Шарики" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsParticleImages}" Command="{Binding SetParticleImagesCommand}">
+                                    <TextBlock Text="Картинки" />
+                                </ToggleButton>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="primary" Content="Добавить картинки" Click="PickParticleImages_Click" FontSize="11" Padding="12,6" />
+                                <Button Classes="secondary" Content="Очистить" Command="{Binding ClearParticleImagesCommand}"
+                                        IsVisible="{Binding ParticleImageCount}" FontSize="11" Padding="12,6" />
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12" VerticalAlignment="Center"
+                                              IsChecked="{Binding IsManualCrop}">
+                                    <TextBlock Text="Вырезать вручную" />
+                                </ToggleButton>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ParticleImageCount, StringFormat='Своих картинок: {0}'}" FontSize="11"
+                                       Foreground="{DynamicResource TextSecondary}" IsVisible="{Binding ParticleImageCount}" />
+                            <ItemsControl ItemsSource="{Binding ParticleImageItems}" IsVisible="{Binding ParticleImageCount}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ParticleImageItem">
+                                        <Border Classes="particleThumb" Width="44" Height="44" Margin="0,0,10,8"
+                                                PointerPressed="ParticleThumb_PointerPressed">
+                                            <Panel>
+                                                <Ellipse Width="40" Height="40" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                                    <Ellipse.Fill>
+                                                        <ImageBrush Source="{Binding Image}" Stretch="UniformToFill" />
+                                                    </Ellipse.Fill>
+                                                </Ellipse>
+                                                <Button Classes="particleRemove" Content="✕"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                        Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveParticleImageCommand}"
+                                                        CommandParameter="{Binding Path}" />
+                                            </Panel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding ParticleStatusMessage}" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AccentInk}"
+                                       IsVisible="{Binding ParticleStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Classes="subtitle" Text="Обычно картинка автоматически обрезается в круг. Включи «Вырезать вручную» или нажми на кружок, чтобы выбрать область самому." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="Шрифт интерфейса" />
+                                <TextBlock Classes="subtitle" Text="Выбери шрифт оформления. Применяется сразу и сохраняется." />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontPlex}">
+                                    <TextBlock Text="IBM Plex Sans" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontNType}">
+                                    <TextBlock Text="NType 82" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontNdot}">
+                                    <TextBlock Text="Ndot 55" />
+                                </ToggleButton>
+                                <ToggleButton Classes="chip" Padding="12,5" FontSize="12"
+                                              IsChecked="{Binding IsFontSpace}">
+                                    <TextBlock Text="Space Grotesk" />
+                                </ToggleButton>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -221,7 +421,7 @@
                     </Button>
                 </StackPanel>
 
-                <StackPanel Spacing="12" IsVisible="{Binding IsContentTab}" MaxWidth="680" HorizontalAlignment="Left" Margin="0,0,0,20">
+                <StackPanel Spacing="12" IsVisible="{Binding IsUpdatesTab}" MaxWidth="680" HorizontalAlignment="Left" Margin="0,0,0,20">
                     <Border Classes="card">
                         <StackPanel Spacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="6">

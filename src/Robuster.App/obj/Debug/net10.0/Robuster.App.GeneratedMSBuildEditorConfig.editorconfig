@@ -23,41 +23,47 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property.EntryPointFilePath = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = Robuster.App
-build_property.ProjectDir = C:\Users\DobriyKaban\RiderProjects\Musya\RobusterHomeLoader\src\Robuster.App\
+build_property.ProjectDir = C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.App\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/App.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/App.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Styles/Icons.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Styles/Icons.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/AccountsView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/AccountsView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/DirectConnectView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/AssistantOverlay.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/HomeView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/DirectConnectView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/MainWindow.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/HomeView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/ModsView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ImageEditorOverlay.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/ResourcePacksView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/MainWindow.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/ServersView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ModsView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/SettingsView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ResourcePacksView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
-[C:/Users/DobriyKaban/RiderProjects/Musya/RobusterHomeLoader/src/Robuster.App/Views/ToolsView.axaml]
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ServersView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/SettingsView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[C:/Users/korot/Desktop/zilibobaV51/лаунчер/src/Robuster.App/Views/ToolsView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml

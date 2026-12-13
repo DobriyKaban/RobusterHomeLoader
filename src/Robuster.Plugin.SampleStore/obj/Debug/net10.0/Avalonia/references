@@ -1,18 +1,18 @@
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Base.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Controls.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.DesignerSupport.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Dialogs.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Markup.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Markup.Xaml.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Metal.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.MicroCom.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.OpenGL.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia.remote.protocol\11.2.4\lib\net8.0\Avalonia.Remote.Protocol.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\avalonia\11.2.4\ref\net8.0\Avalonia.Vulkan.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\microcom.runtime\0.11.0\lib\net5.0\MicroCom.Runtime.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Base.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Controls.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.DesignerSupport.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Dialogs.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Markup.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Markup.Xaml.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Metal.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.MicroCom.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.OpenGL.dll
+C:\Users\korot\.nuget\packages\avalonia.remote.protocol\11.2.4\lib\net8.0\Avalonia.Remote.Protocol.dll
+C:\Users\korot\.nuget\packages\avalonia\11.2.4\ref\net8.0\Avalonia.Vulkan.dll
+C:\Users\korot\.nuget\packages\microcom.runtime\0.11.0\lib\net5.0\MicroCom.Runtime.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\Microsoft.CSharp.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\microsoft.extensions.dependencyinjection.abstractions\9.0.2\lib\net9.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\korot\.nuget\packages\microsoft.extensions.dependencyinjection.abstractions\9.0.2\lib\net9.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\Microsoft.VisualBasic.Core.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\Microsoft.VisualBasic.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\Microsoft.Win32.Primitives.dll
@@ -20,7 +20,7 @@ C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\Micr
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\mscorlib.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\netstandard.dll
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj\Debug\net10.0\ref\Robuster.Extensibility.dll
-C:\Users\korot\AppData\Local\Temp\cursor-sandbox-cache\ac78740e1a0732100d8678a45a8c59dd\nuget\serilog\4.2.0\lib\net9.0\Serilog.dll
+C:\Users\korot\.nuget\packages\serilog\4.2.0\lib\net9.0\Serilog.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\System.AppContext.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\System.Buffers.dll
 C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\ref\net10.0\System.Collections.Concurrent.dll

@@ -13,6 +13,7 @@
             <av:ElasticEaseOut x:Key="SpringEase" />
             <Color x:Key="SoulTint">#BCA0EE</Color>
             <x:Double x:Key="SoulOpacity">1.0</x:Double>
+            <FontFamily x:Key="AppFont">avares://Robuster.App/Assets/Fonts#IBM Plex Sans</FontFamily>
             <SolidColorBrush x:Key="BgBase" Color="#09080E" />
             <SolidColorBrush x:Key="Card" Color="#131019" />
             <SolidColorBrush x:Key="CardHover" Color="#191421" />
@@ -58,12 +59,13 @@
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
         <Style Selector="ai|AmbientBackdrop">
             <Setter Property="SoulTint" Value="{DynamicResource SoulTint}" />
             <Setter Property="Opacity" Value="{DynamicResource SoulOpacity}" />
         </Style>
         <Style Selector="Window">
-            <Setter Property="FontFamily" Value="avares://Robuster.App/Assets/Fonts#IBM Plex Sans" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
             <Setter Property="Background" Value="{DynamicResource BgBase}" />
@@ -92,6 +94,30 @@
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        </Style>
+        <Style Selector="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinWidth" Value="170" />
+        </Style>
+        <Style Selector="MenuItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource InsetHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="MenuItem:pressed">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
         </Style>
         <Style Selector="Border.card">
             <Setter Property="Background" Value="{DynamicResource Card}" />
@@ -383,13 +409,21 @@
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="20" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#3A3740" />
+            <Setter Property="Foreground" Value="#8B8794" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.19" />
+                    <BrushTransition Property="Foreground" Duration="0:0:0.19" />
+                </Transitions>
+            </Setter>
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border x:Name="track" Width="36" Height="20" CornerRadius="10"
-                            Background="{DynamicResource BorderDefault}" BorderBrush="Transparent" BorderThickness="2">
+                            Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2">
                         <Panel IsHitTestVisible="False">
                             <Border x:Name="flash" CornerRadius="8" Margin="-2" Background="{DynamicResource Accent}" Opacity="0" />
-                            <Ellipse x:Name="knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="1,0,0,0" />
+                            <Ellipse x:Name="knob" Width="14" Height="14" Fill="{TemplateBinding Foreground}" HorizontalAlignment="Left" Margin="1,0,0,0" />
                             <Ellipse x:Name="sp1" Width="2.5" Height="2.5" Fill="{DynamicResource AccentInk}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Ellipse x:Name="sp2" Width="2" Height="2" Fill="{DynamicResource AccentInk}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Ellipse x:Name="sp3" Width="2" Height="2" Fill="{DynamicResource Brass}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -401,7 +435,6 @@
         <Style Selector="ToggleButton.switch /template/ Border#track">
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.19" />
                     <BrushTransition Property="BorderBrush" Duration="0:0:0.19" />
                 </Transitions>
             </Setter>
@@ -414,11 +447,15 @@
                 </Transitions>
             </Setter>
         </Style>
+        <Style Selector="ToggleButton.switch:checked">
+            <Setter Property="Background" Value="{DynamicResource AccentInk}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
         <Style Selector="ToggleButton.switch:checked /template/ Ellipse#knob">
             <Setter Property="RenderTransform" Value="translate(16px, 0px)" />
         </Style>
         <Style Selector="ToggleButton.switch:checked /template/ Border#track">
-            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="BoxShadow" Value="0 0 12 2 #99BCA0EE" />
         </Style>
         <Style Selector="ToggleButton.switch:checked /template/ Border#flash">
             <Style.Animations>
@@ -801,6 +838,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
         </Style>
         <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="Background" Value="{DynamicResource Field}" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />

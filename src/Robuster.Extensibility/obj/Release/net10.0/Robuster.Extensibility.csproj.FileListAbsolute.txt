@@ -22,3 +22,4 @@ C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj\Release\net10.0\refint\Robuster.Extensibility.dll
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj\Release\net10.0\Robuster.Extensibility.pdb
 C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj\Release\net10.0\ref\Robuster.Extensibility.dll
+C:\Users\korot\Desktop\zilibobaV51\лаунчер\src\Robuster.Extensibility\obj\Release\net10.0\Robuster.Extensibility.sourcelink.json

@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:models="clr-namespace:Robuster.App.Models"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.AssistantOverlay"
+             x:DataType="vm:AssistantViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.assistantFab">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,26,76" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Center"
+                                      VerticalContentAlignment="Center" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.assistantFab /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.assistantFab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.assistantFab:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.assistantFab:focus-visible /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.assistantFab:focus-visible Border.assistantFabShell">
+            <Setter Property="BorderBrush" Value="{DynamicResource FocusBorder}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.assistantFabShell">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentInk}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Button.assistantFab:pointerover Border.assistantFabShell">
+            <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+        </Style>
+        <Style Selector="Button.assistantFab:pressed Border.assistantFabShell">
+            <Setter Property="Background" Value="{DynamicResource AccentActive}" />
+        </Style>
+
+        <Style Selector="Border.assistantPanel">
+            <Setter Property="Width" Value="392" />
+            <Setter Property="Height" Value="460" />
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BoxShadow" Value="0 18 50 4 #99000000" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="0,0,26,76" />
+        </Style>
+
+        <Style Selector="Button.assistantClose">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource TextDim}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.assistantClose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InsetHover}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+        </Style>
+
+        <Style Selector="Border.assistantBubble">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12,12,12,4" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="MaxWidth" Value="300" />
+        </Style>
+        <Style Selector="Border.assistantBubble.user">
+            <Setter Property="Background" Value="{DynamicResource SelBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="CornerRadius" Value="12,12,4,12" />
+        </Style>
+        <Style Selector="TextBlock.assistantTime">
+            <Setter Property="FontSize" Value="8.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+        <Style Selector="Border.assistantTyping">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12,12,12,4" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <Style Selector="Button.assistantChip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.assistantChip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+
+        <Style Selector="Border.assistantPanel.compact">
+            <Setter Property="Width" Value="356" />
+            <Setter Property="Height" Value="420" />
+            <Setter Property="Margin" Value="0,0,14,64" />
+        </Style>
+        <Style Selector="Button.assistantFab.compact">
+            <Setter Property="Margin" Value="0,0,18,68" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Border x:Name="AssistantPanel" Classes="assistantPanel" IsVisible="{Binding ShowPanel}">
+            <Grid RowDefinitions="Auto,*,Auto,Auto">
+                <Border Grid.Row="0" Background="{DynamicResource Inset}"
+                        BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="14,11">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="34" Height="34" CornerRadius="9"
+                                Background="{DynamicResource AccentTintBg}"
+                                BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1">
+                            <ui:VectorIcon Kind="bot" Width="18" Height="18" Foreground="{DynamicResource AccentInk}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Text="Роби" FontSize="13" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="5" Height="5" CornerRadius="2.5" Background="{StaticResource Good}"
+                                        VerticalAlignment="Center" />
+                                <TextBlock Text="ИИ-помощник · офлайн · только лаунчер" FontSize="9.5"
+                                           Foreground="{StaticResource TextDim}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="assistantClose" Command="{Binding CloseCommand}"
+                                ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть помощника">
+                            <ui:VectorIcon Kind="close" Width="12" Height="12"
+                                           Foreground="{Binding $parent[Button].Foreground}" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer x:Name="MessagesScroll" Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14,12" Spacing="0">
+                        <ItemsControl x:Name="MessagesList" ItemsSource="{Binding Messages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:AssistantMessage">
+                                    <Border Classes="assistantBubble" Classes.user="{Binding IsUser}"
+                                            HorizontalAlignment="{Binding Alignment}" Margin="0,0,0,7">
+                                        <StackPanel Spacing="3">
+                                            <ItemsControl ItemsSource="{Binding Lines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="sys:String">
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11.5" MinHeight="15" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Text="{Binding Time}" Classes="assistantTime" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Classes="assistantTyping" IsVisible="{Binding IsTyping}" Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <ui:VectorIcon Kind="bot" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Печатает…" FontSize="10.5" Foreground="{StaticResource TextSecondary}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Disabled" Margin="12,3,12,0">
+                    <ItemsControl ItemsSource="{Binding Suggestions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="sys:String">
+                                <Button Classes="assistantChip"
+                                        Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AskSuggestionCommand}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="{Binding}" FontSize="10" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Border Grid.Row="3" Padding="12,8,12,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox x:Name="InputBox" Text="{Binding InputText}"
+                                 Watermark="Спроси про лаунчер или SS14…" MaxLength="600"
+                                 FontSize="11.5" Height="36" Padding="10,7" />
+                        <Button Grid.Column="1" Classes="primary assistantSend" Command="{Binding AskCommand}"
+                                IsEnabled="{Binding !IsTyping}"
+                                Margin="7,0,0,0" Width="36" Height="36" Padding="0" ToolTip.Tip="Отправить"
+                                AutomationProperties.Name="Отправить вопрос">
+                            <ui:VectorIcon Kind="send" Width="14" Height="14" Foreground="{StaticResource OnAccent}" />
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Button x:Name="AssistantFab" Classes="assistantFab" Command="{Binding ToggleCommand}" IsVisible="{Binding ShowFab}"
+                ToolTip.Tip="Роби — ИИ-помощник" AutomationProperties.Name="Открыть ИИ-помощника Роби">
+            <Border Classes="assistantFabShell">
+                <Panel>
+                    <ui:VectorIcon Kind="bot" Width="22" Height="22" Foreground="{StaticResource OnAccent}" />
+                    <Border Width="5" Height="5" CornerRadius="2.5" Background="{StaticResource Good}"
+                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,7,7,0"
+                            BoxShadow="0 0 6 1 #8097D8BA" />
+                </Panel>
+            </Border>
+        </Button>
+    </Panel>
+</UserControl>
