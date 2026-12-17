@@ -41,6 +41,24 @@ public record Account(
         _ => "Неизвестно"
     };
     public bool HasSavedPassword => !string.IsNullOrEmpty(SavedPassword);
+
+    /// <summary>
+    /// True when this token is close enough to its expiry that it is worth rotating.
+    /// </summary>
+    /// <remarks>
+    /// Rotating is not a free read: the auth server invalidates the token it replaces, so every
+    /// refresh kills the previous copy wherever it was handed. Launching used to refresh
+    /// unconditionally — four rotations inside fifty seconds, one of them 143 ms after the token was
+    /// already handed to a client — and the client only makes its own auth call once the content has
+    /// finished preloading, some forty seconds later. It therefore presented a token its own launcher
+    /// had already superseded, which is the 401 the server reports mid-handshake. A token minted
+    /// thirty days out needs no refresh at all, so the threshold is what keeps a handed-out token
+    /// alive long enough to be used.
+    /// </remarks>
+    public bool NeedsTokenRefresh()
+        => !IsGuest
+           && !string.IsNullOrEmpty(Token)
+           && TokenExpires - DateTimeOffset.UtcNow < Constants.TokenRefreshThreshold;
 }
 
 public record AuthenticateRequest(
@@ -91,5 +109,9 @@ public record AuthenticateResult(
     bool Success,
     Account? Account = null,
     string? ErrorMessage = null,
-    AuthenticateDenyResponseCode? ErrorCode = null
+    AuthenticateDenyResponseCode? ErrorCode = null,
+    // The auth server answered 401/403 to this token specifically. Unlike a network failure this is
+    // a verdict, so the caller can stop instead of spending a download on a connection that the
+    // handshake will refuse.
+    bool TokenRejected = false
 );

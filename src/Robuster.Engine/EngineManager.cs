@@ -11,6 +11,15 @@ public class EngineManager(HttpClient? httpClient = null)
     private readonly ILogger _logger = Log.ForContext<EngineManager>();
     private RobustBuildsManifest? _cachedManifest;
 
+    /// <summary>
+    /// Per-attempt budget for the manifest request. Without it the shared client's 30-second
+    /// timeout governs, and because the CDN is tried twice (primary, then fallback) a stalled route
+    /// can hold the launcher for a minute on "Загружаем Robust…" before it reports anything.
+    /// </summary>
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(12);
+
+    private string ManifestCachePath => EngineManifestCache.DefaultPath;
+
     public async Task<RobustBuildsManifest?> GetManifestAsync(CancellationToken cancellationToken = default)
     {
         if (_cachedManifest != null) return _cachedManifest;
@@ -22,12 +31,20 @@ public class EngineManager(HttpClient? httpClient = null)
                 var url = $"{cdnUrl.TrimEnd('/')}/manifest.json";
                 _logger.Information("Fetching engine manifest from {Url}", url);
 
-                var manifest = await _httpClient.GetFromJsonAsync<RobustBuildsManifest>(url, LauncherHttp.JsonOptions, cancellationToken);
+                using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                attempt.CancelAfter(AttemptTimeout);
+
+                var manifest = await _httpClient.GetFromJsonAsync<RobustBuildsManifest>(url, LauncherHttp.JsonOptions, attempt.Token);
                 if (manifest is { Count: > 0 })
                 {
                     _cachedManifest = manifest;
+                    await EngineManifestCache.WriteAsync(ManifestCachePath, manifest, cancellationToken);
                     return manifest;
                 }
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.Warning("Engine manifest from {CdnUrl} did not answer within {Timeout}s, trying fallback...", cdnUrl, AttemptTimeout.TotalSeconds);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -35,7 +52,10 @@ public class EngineManager(HttpClient? httpClient = null)
             }
         }
 
-        return null;
+        // The CDN is unreachable. A cached copy is still a correct answer for a version we already
+        // have on disk, and it is a better answer than failing the launch outright.
+        _cachedManifest = await EngineManifestCache.ReadAsync(ManifestCachePath, cancellationToken);
+        return _cachedManifest;
     }
 
     public async Task<(string EngineZipPath, string Signature)> EnsureEngineInstalledAsync(
@@ -44,6 +64,22 @@ public class EngineManager(HttpClient? httpClient = null)
         CancellationToken cancellationToken = default)
     {
         LauncherPaths.EnsureDirectories();
+
+        // The common case: the server asks for an engine version that redirects to one this machine
+        // already has. That answer lives in a 1.6 MB CDN document which, on a route where the CDN is
+        // reset by SNI, costs 8-30 seconds to fetch — time the player spends watching a spinner that
+        // cannot move, before anything is downloaded. The cached manifest answers it in a millisecond
+        // and identically, so the request is skipped rather than deferred.
+        var cachePath = ManifestCachePath;
+        var cached = await EngineManifestCache.ReadAsync(cachePath, cancellationToken);
+        if (EngineManifestCache.ResolvesLocally(cached, engineVersion, LauncherPaths.DirEngines, out var localVersion, out var localZip, out var localSig))
+        {
+            var savedSignature = await File.ReadAllTextAsync(localSig, cancellationToken);
+            _logger.Information(
+                "Engine {Requested} resolves to {Resolved} from the cached manifest and is present locally — no CDN request",
+                engineVersion, localVersion);
+            return (localZip, savedSignature.Trim());
+        }
 
         var manifest = await GetManifestAsync(cancellationToken);
         if (manifest == null || !manifest.TryGetValue(engineVersion, out var versionData))

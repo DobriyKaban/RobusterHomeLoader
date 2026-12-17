@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Robuster.Core;
 using Robuster.Core.Auth;
 using Robuster.Core.Hub;
 using Robuster.Core.Paths;
@@ -23,6 +25,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly FavoriteRepository _favoriteRepo;
     private readonly HistoryRepository _historyRepo;
     private readonly CustomServerRepository _customServerRepo;
+    private readonly ServerHealthRepository _serverHealthRepo;
     private readonly ConfigRepository _configRepo;
     private readonly ProxySettingsService _proxySettings;
     private readonly EngineManager _engineManager;
@@ -50,6 +53,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusIcon), nameof(StatusBrush))] private bool _hasLaunchError;
     [ObservableProperty] private string? _lastServerAddress;
     private bool _isSwitchingPage;
+    private int _launchInProgress;
 
     public bool CanLaunch => !IsBusy;
     public bool IsGameRunning => RunningGameCount > 0;
@@ -65,6 +69,7 @@ public partial class MainWindowViewModel : ViewModelBase
         FavoriteRepository favoriteRepo,
         HistoryRepository historyRepo,
         CustomServerRepository customServerRepo,
+        ServerHealthRepository serverHealthRepo,
         ConfigRepository configRepo,
         ProxySettingsService proxySettings,
         EngineManager engineManager,
@@ -81,6 +86,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _favoriteRepo = favoriteRepo;
         _historyRepo = historyRepo;
         _customServerRepo = customServerRepo;
+        _serverHealthRepo = serverHealthRepo;
         _configRepo = configRepo;
         _proxySettings = proxySettings;
         _engineManager = engineManager;
@@ -132,7 +138,7 @@ public partial class MainWindowViewModel : ViewModelBase
             new()
             {
                 Id = "servers", Title = Loc.T("nav.servers"), IconKey = "IconServer", IconName = "server", Section = Loc.T("section.game"),
-                PageFactory = () => new ServersViewModel(_hubApi, _favoriteRepo, address => _ = LaunchServerAsync(address))
+                PageFactory = () => new ServersViewModel(_hubApi, _favoriteRepo, address => _ = LaunchServerAsync(address), _proxySettings)
             },
             new()
             {
@@ -207,13 +213,18 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             ActiveAccount = await _accountRepo.GetActiveAccountAsync();
 
-            // Step 1: Auto-import accounts from official SS14 launcher
+            // Step 1: import accounts from official SS14 launchers and re-adopt tokens they rotated.
+            // The official auth server invalidates a token once it has been used to refresh, so a
+            // copy imported on a previous launch can already be dead by now.
+            LauncherMigrationService.OfficialLauncherSync? sync = null;
             try
             {
-                var imported = await LauncherMigrationService.ImportAccountsAsync(_accountRepo);
-                if (imported > 0)
+                sync = await LauncherMigrationService.SyncWithOfficialLaunchersAsync(_accountRepo);
+                if (sync.Changed)
                 {
-                    _logger.Information("Auto-imported {Count} account(s) from official SS14 launcher.", imported);
+                    _logger.Information(
+                        "Official launcher sync: {Imported} account(s) imported, {Adopted} rotated token(s) adopted.",
+                        sync.Imported, sync.Adopted);
                     ActiveAccount = await _accountRepo.GetActiveAccountAsync();
                 }
             }
@@ -235,8 +246,16 @@ public partial class MainWindowViewModel : ViewModelBase
                 }
             }
 
-            // Step 3: Auto-refresh token on startup (no password needed)
-            if (ActiveAccount is { IsGuest: false, Token: not null and not "" })
+            // Step 3: Auto-refresh the token on startup, but only when it is actually running low.
+            // A token adopted from the official launcher in step 1 is live as-is; a token with weeks
+            // left is live too, and rotating it would invalidate the copy sitting in the account DB
+            // for no benefit. See Account.NeedsTokenRefresh.
+            // Adoption only earns a pass while the adopted token is actually alive. If the official
+            // launcher's copy has already expired, suppressing the refresh here would also suppress
+            // the re-auth fallback inside that block — a guaranteed 401 with the recovery path deleted.
+            var adoptedOnStartup = ActiveAccount != null && sync?.WasAdopted(ActiveAccount.UserId) == true
+                                   && ActiveAccount.TokenExpires > DateTimeOffset.UtcNow;
+            if (ActiveAccount is { IsGuest: false, Token: not null and not "" } && !adoptedOnStartup && ActiveAccount.NeedsTokenRefresh())
             {
                 var refreshResult = await _authApi.RefreshTokenAsync(ActiveAccount);
                 if (refreshResult.Success && refreshResult.Account != null)
@@ -309,15 +328,122 @@ public partial class MainWindowViewModel : ViewModelBase
     public void GoToAccount() => SelectNavigationItem(NavigationItems.FirstOrDefault(item => item.Id == "accounts"));
 
     [RelayCommand]
-    public async Task LaunchServerAsync(string? serverAddress)
+    public Task LaunchServerAsync(string? serverAddress) => LaunchServerRequestedAsync(serverAddress, isFailover: false);
+
+    private async Task LaunchServerRequestedAsync(string? serverAddress, bool isFailover)
     {
-        if (!CanLaunch || string.IsNullOrWhiteSpace(serverAddress)) return;
-        serverAddress = serverAddress.Trim();
+        if (!CanLaunch || string.IsNullOrWhiteSpace(serverAddress))
+        {
+            _logger.Information("Launch request for {Address} ignored: the launcher is busy", serverAddress ?? "<no address>");
+            return;
+        }
+
+        // Atomic, and raised before the first await. CanLaunch only reads IsBusy, which used to be set
+        // after the sync and the refresh had completed, so a second activation landing inside that
+        // window slipped through and spawned a second client one second later. That second launch
+        // refreshed the token again and thereby killed the copy the first client was already holding.
+        if (Interlocked.Exchange(ref _launchInProgress, 1) == 1)
+        {
+            _logger.Information("Launch request for {Address} ignored: another launch is already in progress", serverAddress);
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            await LaunchServerCoreAsync(serverAddress.Trim(), isFailover);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _launchInProgress, 0);
+            IsBusy = false;
+            DownloadProgress = 0;
+        }
+    }
+
+    private async Task LaunchServerCoreAsync(string serverAddress, bool isFailover)
+    {
         await _initialStateTask;
         ModEnabledState.Apply(_modManager, _configRepo);
 
-        // Refresh auth token before launching (pre-emptive)
-        if (ActiveAccount is { IsGuest: false, Token: not null and not "" })
+        // A station this machine already watched go silent on the handshake is not worth another
+        // forty seconds of downloads and client boot. The record of it is local, so the decision
+        // costs one database read: switch to the same-build instance that did answer, before the
+        // player sees a spinner at all. Only silence qualifies — a refusal or a rejected token says
+        // something about the player or the account, and another server would answer the same way.
+        if (!isFailover && await FailoverEnabledAsync())
+        {
+            var reroute = await RerouteAwayFromKnownDeadStationAsync(serverAddress);
+            if (reroute != null)
+            {
+                _logger.Warning(
+                    "Station {Dead} is recorded silent and a same-build station {Target} has answered before; connecting to the latter without launching the former",
+                    serverAddress, reroute);
+                await LaunchServerCoreAsync(reroute, isFailover: true);
+                return;
+            }
+        }
+
+        // Re-read the official launcher's store before every launch. If it was used while this
+        // launcher was open it rotated the token, and our snapshot would get the game rejected with
+        // 401 halfway through the handshake — the exact failure where UDP connects and the lobby
+        // still says "Не удалось подключиться к серверу: 401 (Unauthorized)".
+        LauncherMigrationService.OfficialLauncherSync? preLaunchSync = null;
+        try
+        {
+            preLaunchSync = await LauncherMigrationService.SyncWithOfficialLaunchersAsync(_accountRepo);
+            if (preLaunchSync.Changed)
+            {
+                ActiveAccount = await _accountRepo.GetActiveAccountAsync() ?? ActiveAccount;
+                _logger.Information(
+                    "Official launcher sync before launch: {Imported} imported, {Adopted} token(s) adopted.",
+                    preLaunchSync.Imported, preLaunchSync.Adopted);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Pre-launch official launcher sync failed; continuing with the stored token");
+        }
+
+        // Refresh only when the token genuinely needs it, and never while a client we launched is
+        // still holding the current one: that client presents the token tens of seconds from now, once
+        // its content has finished preloading, and rotating it here invalidates that copy. The old
+        // unconditional refresh produced four rotations in fifty seconds and a 401 in the handshake.
+        var adoptedBeforeLaunch = ActiveAccount != null && preLaunchSync?.WasAdopted(ActiveAccount.UserId) == true
+                                  && ActiveAccount.TokenExpires > DateTimeOffset.UtcNow;
+        if (adoptedBeforeLaunch)
+            _logger.Information(
+                "Using the official launcher's token for {Username} as-is; refreshing it now would rotate it away from that launcher",
+                ActiveAccount!.Username);
+
+        var clientHoldsTheToken = RunningGameCount > 0;
+        if (clientHoldsTheToken)
+            _logger.Information(
+                "Not refreshing the token: {Count} running client(s) were handed it and will present it during their handshake",
+                RunningGameCount);
+
+        // Refusing to rotate is right, but launching on an already expired token anyway would just
+        // reproduce the 401 in a quieter costume. Say which of the two it is.
+        if (clientHoldsTheToken && ActiveAccount is { Status: AccountStatus.NeedReauth })
+        {
+            StatusText = "Запущенная игра держит токен, который уже истёк, а обновить его нельзя, пока он у неё. " +
+                         "Закрой запущенную игру и подключись заново.";
+            HasLaunchError = true;
+            _logger.Error(
+                "Not launching: {Count} running client(s) hold the token for {Username} and it has already expired",
+                RunningGameCount, ActiveAccount.Username);
+            return;
+        }
+
+        var tokenIsHealthy = ActiveAccount is { IsGuest: false, Token: not null and not "" }
+                             && !ActiveAccount.NeedsTokenRefresh();
+        if (tokenIsHealthy && !adoptedBeforeLaunch && !clientHoldsTheToken)
+            _logger.Information(
+                "Not refreshing the token for {Username}: it stays valid until {Expires:u}",
+                ActiveAccount!.Username, ActiveAccount.TokenExpires);
+
+        if (ActiveAccount is { IsGuest: false, Token: not null and not "" }
+            && !adoptedBeforeLaunch && !clientHoldsTheToken && ActiveAccount.NeedsTokenRefresh())
         {
             StatusText = "Обновляем токен авторизации…";
 
@@ -330,16 +456,20 @@ public partial class MainWindowViewModel : ViewModelBase
                 await UpdateActiveAccountDisplayAsync();
                 _logger.Information("Auth token refreshed successfully.");
             }
-            else if (ActiveAccount.Status == AccountStatus.NeedReauth)
+            else
             {
-                // Token expired — try re-auth with saved password
-                if (!string.IsNullOrEmpty(ActiveAccount.SavedPassword))
+                // A failed refresh used to be ignored unless TokenExpires had already passed, so a
+                // stale imported token silently produced an unauthorized join.
+                _logger.Warning("Token refresh failed for {Username}: {Reason}", ActiveAccount.Username, refreshResult.ErrorMessage);
+
+                var savedPassword = ActiveAccount.SavedPassword;
+                if (!string.IsNullOrEmpty(savedPassword))
                 {
-                    StatusText = "Токен истёк, пробуем перелогиниться…";
-                    var reauthResult = await _authApi.AuthenticateAsync(ActiveAccount.Username, ActiveAccount.SavedPassword);
+                    StatusText = "Токен не обновился, пробуем перелогиниться по сохранённому паролю…";
+                    var reauthResult = await _authApi.AuthenticateAsync(ActiveAccount.Username, savedPassword);
                     if (reauthResult.Success && reauthResult.Account != null)
                     {
-                        var reauthed = reauthResult.Account with { SavedPassword = ActiveAccount.SavedPassword };
+                        var reauthed = reauthResult.Account with { SavedPassword = savedPassword };
                         await _accountRepo.SaveAccountAsync(reauthed);
                         ActiveAccount = reauthed;
                         await UpdateActiveAccountDisplayAsync();
@@ -347,18 +477,30 @@ public partial class MainWindowViewModel : ViewModelBase
                     }
                     else
                     {
-                        StatusText = "Не удалось автоматически перелогиниться. Войдите в аккаунт заново на странице «Аккаунты».";
+                        StatusText = $"Автовход не удался: {reauthResult.ErrorMessage ?? "неверные данные"}. Обновите пароль на странице «Аккаунты».";
                         HasLaunchError = true;
-                        IsBusy = false;
                         return;
                     }
                 }
                 else
                 {
-                    StatusText = "Срок действия токена истёк. Войдите в аккаунт заново на странице «Аккаунты».";
-                    HasLaunchError = true;
-                    IsBusy = false;
-                    return;
+                    StatusText = "Не удалось обновить токен, сохранённого пароля нет. Вход в аккаунт не выполнен — сервер может отклонить подключение.";
+                    _logger.Warning("No saved password for {Username}; continuing with a possibly stale token", ActiveAccount.Username);
+
+                    // An explicit rejection is not a maybe. Continuing would download the engine and
+                    // the server files and only then fail inside the handshake with 401, which looks
+                    // like a network problem. Stop here with the one action that actually fixes it.
+                    if (refreshResult.TokenRejected)
+                    {
+                        StatusText = "Сервер авторизации отверг токен этого аккаунта, а сохранённого пароля нет. " +
+                                     "Войди заново на странице «Аккаунты» или запусти официальный лаунчер SS14 — " +
+                                     "он обновит токен, а лаунчер подхватит его перед запуском.";
+                        HasLaunchError = true;
+                        _logger.Error(
+                            "Not launching: the auth server rejected the token for {Username}; a dead token only produces 401 in the handshake",
+                            ActiveAccount.Username);
+                        return;
+                    }
                 }
             }
         }
@@ -370,6 +512,11 @@ public partial class MainWindowViewModel : ViewModelBase
         HasLaunchError = false;
         LastServerAddress = serverAddress;
         DownloadProgress = 0;
+        // Declared outside the try so the finally can disarm it when the launch never reached the
+        // spawn: an armed watchdog with no client behind it would fire a stall verdict forty-five
+        // seconds after an unrelated failure and blame a station that was never contacted.
+        HandshakeWatchdog? handshake = null;
+        Process? launchedProcess = null;
         try
         {
             StatusText = $"Получаем сведения о сервере {serverAddress}…";
@@ -377,7 +524,10 @@ public partial class MainWindowViewModel : ViewModelBase
             var (serverInfo, _) = await _hubApi.QueryServerInfoAsync(serverAddress, token);
             if (serverInfo?.Build == null)
             {
-                StatusText = "Сервер не ответил. Проверьте адрес и подключение к сети.";
+                var hint = _proxySettings.IsEnabled
+                    ? " Прокси включён (Инструменты → Прокси) — возможно, он не отвечает."
+                    : " Если провайдер блокирует станцию, включи VPN или прокси в Инструменты → Прокси.";
+                StatusText = $"Сервер не ответил на запрос сведений{hint}";
                 HasLaunchError = true;
                 return;
             }
@@ -409,10 +559,30 @@ public partial class MainWindowViewModel : ViewModelBase
                 token);
             DownloadProgress = 0;
             StatusText = "Запускаем Space Station 14…";
+
+            // Read once and demanded non-null: the downloads above can take minutes, and a logout
+            // during them clears this property, which would send the client out with no auth token at
+            // all and produce the same 401 several seconds later with nothing to point at.
+            var launchAccount = ActiveAccount
+                                ?? throw new InvalidOperationException(
+                                    "The active account disappeared while the game files were being prepared.");
             _pluginManager.EventBus.Publish(new GameStartingEvent(serverAddress, engineVersion, build.ForkId));
+
+            // The client drives its own connect dialog, and Robust gives the login handshake no
+            // timeout: once the transport says "Connected" the client waits for the station's reply
+            // and the dialog sits on "Подключение к серверу…" until the transport gives up about a
+            // minute later. A station that hangs inside its own login approval is therefore
+            // indistinguishable from a launcher that is still working. The watchdog reads the
+            // client's log so the launcher can say which of the two it is, while it is happening.
+            var handshake2 = new HandshakeWatchdog(Constants.HandshakeStallGrace);
+            handshake = handshake2;
+            handshake2.StageChanged += stage => Dispatcher.UIThread.Post(() => ApplyHandshakeStage(stage, serverAddress));
+            handshake2.Verdict += verdict => _ = ReportHandshakeVerdictAsync(verdict, serverAddress, serverInfo, launchedProcess, isFailover);
+
             var process = await _gameLauncher.LaunchGameAsync(
-                engineZip, engineSignature, contentVersion, overlayZip, serverAddress, ActiveAccount,
-                serverInfo, _modManager.Mods, _packManager.Packs, token);
+                engineZip, engineSignature, contentVersion, overlayZip, serverAddress, launchAccount,
+                serverInfo, _modManager.Mods, _packManager.Packs, token, handshake2);
+            launchedProcess = process;
             RunningGameCount++;
             StatusText = RunningGameCount > 1
                 ? $"Space Station 14 запущена. Запущено игр: {RunningGameCount}."
@@ -421,6 +591,7 @@ public partial class MainWindowViewModel : ViewModelBase
             _ = Task.Run(async () =>
             {
                 await process.WaitForExitAsync();
+                handshake2.Dispose();
                 Dispatcher.UIThread.Post(() =>
                 {
                     RunningGameCount = Math.Max(0, RunningGameCount - 1);
@@ -445,6 +616,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
         finally
         {
+            if (launchedProcess is null) handshake?.Dispose();
             IsBusy = false;
             DownloadProgress = 0;
         }
@@ -456,5 +628,278 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!IsBusy) return;
         StatusText = "Отменяем подключение…";
         _launchCts?.Cancel();
+    }
+
+    /// <summary>
+    /// Mirror of the client's handshake progress in the launcher's own status line. Without it the
+    /// launcher goes quiet the moment the game starts, which is exactly when a hung station stops
+    /// answering.
+    /// </summary>
+    private void ApplyHandshakeStage(HandshakeStage stage, string serverAddress)
+    {
+        // Failed is deliberately not handled here: the verdict handler owns that case, because the
+        // player needs the reason and the working alternatives, not just "something went wrong".
+        switch (stage)
+        {
+            case HandshakeStage.Resolving:
+                StatusText = $"Игра стучится на {serverAddress}…";
+                break;
+            case HandshakeStage.TransportConnected:
+                StatusText = $"Соединение с {serverAddress} установлено, ждём ответ станции на рукопожатие…";
+                break;
+            case HandshakeStage.Completed:
+                StatusText = $"{serverAddress} ответила — игра в лобби.";
+                break;
+        }
+    }
+
+    private async Task ReportHandshakeVerdictAsync(
+        HandshakeVerdict verdict,
+        string serverAddress,
+        ServerInfo? serverInfo,
+        Process? process,
+        bool isFailover)
+    {
+        _logger.Warning(
+            "Handshake with {Address} ended as {Outcome} after {Elapsed:c} — {Reason}",
+            serverAddress, verdict.Outcome, verdict.Elapsed, verdict.Reason);
+
+        if (verdict.Outcome == HandshakeOutcome.Interrupted) return;
+
+        var recorded = default(ServerHealthEntry?);
+        var alternatives = new List<ServerHealthEntry>();
+        try
+        {
+            recorded = await _serverHealthRepo.RecordAsync(
+                serverAddress,
+                serverInfo?.Build?.ForkId,
+                serverInfo?.Build?.Version,
+                MapVerdict(verdict.Outcome),
+                verdict.Reason);
+
+            if (verdict.Outcome != HandshakeOutcome.Completed)
+                alternatives = await _serverHealthRepo.GetWorkingAlternativesAsync(
+                    serverInfo?.Build?.ForkId, serverInfo?.Build?.Version, serverAddress);
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Recording server health for {Address} failed", serverAddress);
+        }
+
+        if (verdict.Outcome == HandshakeOutcome.Completed)
+        {
+            Dispatcher.UIThread.Post(() => ApplyHandshakeStage(HandshakeStage.Completed, serverAddress));
+            return;
+        }
+
+        // The client is stuck behind a modal connect dialog that will not lead anywhere: the station
+        // has stopped answering, and the only thing the player can do with that window is close it.
+        // Leaving it open is what players call "вечное подключение", so the launcher closes it and
+        // says why instead of waiting for the transport to time out on its own.
+        if (process is { HasExited: false })
+        {
+            try
+            {
+                process.Kill(entireProcessTree: true);
+                _logger.Information("Closed the stuck client for {Address} (PID {Pid})", serverAddress, process.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.Debug(ex, "Killing the stuck client for {Address} failed", serverAddress);
+            }
+        }
+
+        var message = BuildVerdictText(verdict, serverAddress, recorded, alternatives);
+
+        // A hung instance is not a hung cluster. The shards of one project serve the identical
+        // client build, so moving the player one label over costs them a round and nothing else —
+        // which is why the fallback below is restricted to the same fork id and version hash. Only
+        // silence qualifies: a refused connection or a rejected token says something about the
+        // player or the account, and another server would say the same thing back.
+        string? replacement = null;
+        if (verdict.Outcome == HandshakeOutcome.ServerSilent && !isFailover && await FailoverEnabledAsync())
+        {
+            replacement = await FindSameBuildReplacementAsync(serverAddress, serverInfo, CancellationToken.None);
+            if (replacement != null)
+                _logger.Warning(
+                    "Station {Failed} went silent inside the login handshake; reconnecting to {Replacement}, which serves the same build {Fork}/{Version}",
+                    serverAddress, replacement, serverInfo?.Build?.ForkId, serverInfo?.Build?.Version);
+        }
+
+        var target = replacement;
+        Dispatcher.UIThread.Post(() =>
+        {
+            HasLaunchError = target == null;
+            StatusText = target == null
+                ? message
+                : $"Станция {serverAddress} приняла соединение и замолчала на рукопожатии — это зависание самой станции, не лаунчера. Переподключаю на {target}: тот же билд, другой инстанс.";
+        });
+
+        if (target != null)
+            Dispatcher.UIThread.Post(() => _ = LaunchServerRequestedAsync(target, isFailover: true));
+    }
+
+    private const string FailoverConfigKey = "launch.failover";
+    private const int MaxFailoverProbes = 6;
+
+    /// <summary>
+    /// The address to use instead of <paramref name="serverAddress"/>, when this machine has already
+    /// seen that station hang on the handshake and knows a station of the identical fork build that
+    /// answered. Null means "nothing to reroute around", and every step here is a local database
+    /// read: the point of the gate is to decide before spending network time and client boot.
+    /// </summary>
+    private async Task<string?> RerouteAwayFromKnownDeadStationAsync(string serverAddress)
+    {
+        ServerHealthEntry? entry;
+        List<ServerHealthEntry> alternatives;
+        try
+        {
+            entry = await _serverHealthRepo.GetAsync(serverAddress);
+            alternatives = await _serverHealthRepo.GetWorkingAlternativesAsync(
+                entry?.ForkId, entry?.BuildVersion, serverAddress);
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Health lookup for {Address} failed; launching it normally", serverAddress);
+            return null;
+        }
+
+        var target = FailoverPlanner.PickRerouteTarget(entry, alternatives);
+        if (target == null)
+        {
+            if (entry is { Verdict: ServerVerdict.Silent, Failures: >= 1 })
+                _logger.Information(
+                    "Station {Address} went silent {Failures} time(s) before but no same-build station is known to have answered; launching it anyway",
+                    serverAddress, entry.Failures);
+            return null;
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            StatusText = $"Станция {serverAddress} уже зависала на рукопожатии {entry!.Failures} раз — " +
+                         $"подключаю к {target}: тот же билд, живой инстанс.";
+        });
+        return target;
+    }
+
+    private async Task<bool> FailoverEnabledAsync()
+    {
+        try
+        {
+            return await _configRepo.GetValueAsync(FailoverConfigKey, true);
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Reading {Key} failed; failing over anyway", FailoverConfigKey);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Another station of the very same fork build that is worth trying, or null when there is
+    /// nothing to suggest. Probing is bounded and skips stations this machine already saw go silent,
+    /// so a dead cluster costs one round of requests rather than a minute per shard.
+    /// </summary>
+    private async Task<string?> FindSameBuildReplacementAsync(
+        string failedAddress,
+        ServerInfo? failedInfo,
+        CancellationToken cancellationToken)
+    {
+        var fork = failedInfo?.Build?.ForkId;
+        var version = failedInfo?.Build?.Version;
+        if (string.IsNullOrEmpty(fork) || string.IsNullOrEmpty(version)) return null;
+
+        var knownGood = await _serverHealthRepo.GetWorkingAlternativesAsync(fork, version, failedAddress);
+        if (knownGood.Count > 0) return knownGood[0].Address;
+
+        var hubServers = await _hubApi.GetHubServersAsync(cancellationToken);
+        if (hubServers.Count == 0) return null;
+
+        // Stations this machine already saw go silent are skipped, so a whole dead cluster costs one
+        // round of probes rather than a minute per shard.
+        var knownBad = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in hubServers)
+        {
+            try
+            {
+                if ((await _serverHealthRepo.GetAsync(entry.Address)) is { Failures: > 0 })
+                    knownBad.Add(entry.Address);
+            }
+            catch
+            {
+                // No readable record is not a reason to skip a station.
+            }
+        }
+
+        var usable = FailoverPlanner.Candidates(
+            failedAddress, hubServers, s => knownBad.Contains(s.Address), MaxFailoverProbes);
+        if (usable.Count == 0) return null;
+
+        _logger.Information(
+            "Probing {Count} shards of {Suffix} for build {Fork}/{Version}",
+            usable.Count, FailoverPlanner.ShardsSuffix(failedAddress), fork, version);
+
+        var results = await Task.WhenAll(usable.Select(c => ProbeSameBuildAsync(c.Address, fork, version, cancellationToken)));
+        for (var i = 0; i < usable.Count; i++)
+            if (results[i]) return usable[i].Address;
+
+        return null;
+    }
+
+    private async Task<bool> ProbeSameBuildAsync(string address, string fork, string version, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var (info, _) = await _hubApi.QueryServerInfoAsync(address, cancellationToken);
+            var matches = string.Equals(info?.Build?.ForkId, fork, StringComparison.Ordinal)
+                          && string.Equals(info?.Build?.Version, version, StringComparison.Ordinal);
+            if (matches)
+                _logger.Information("Failover candidate {Address} serves the same build {Fork}/{Version}", address, fork, version);
+            return matches;
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Failover probe for {Address} failed", address);
+            return false;
+        }
+    }
+
+    private static ServerVerdict MapVerdict(HandshakeOutcome outcome) => outcome switch
+    {
+        HandshakeOutcome.Completed => ServerVerdict.Ok,
+        HandshakeOutcome.ServerSilent => ServerVerdict.Silent,
+        HandshakeOutcome.AuthRejected => ServerVerdict.AuthRejected,
+        HandshakeOutcome.Refused => ServerVerdict.Refused,
+        _ => ServerVerdict.Interrupted
+    };
+
+    private static string BuildVerdictText(
+        HandshakeVerdict verdict,
+        string serverAddress,
+        ServerHealthEntry? entry,
+        IReadOnlyList<ServerHealthEntry> alternatives)
+    {
+        var repeats = entry is { Failures: > 1 }
+            ? $" Это уже {entry.Failures}-я попытка подряд на этой станции."
+            : "";
+        var alternativesText = alternatives.Count > 0
+            ? $" Станции того же билда, которые отвечали: {string.Join(", ", alternatives.Select(a => a.Address))}."
+            : "";
+
+        return verdict.Outcome switch
+        {
+            HandshakeOutcome.ServerSilent =>
+                $"Станция {serverAddress} приняла соединение, но за {verdict.Elapsed.TotalSeconds:F0} с не ответила " +
+                "на рукопожатие — зависание на стороне самой станции, а не лаунчера: тот же движок, тот же " +
+                "аккаунт и те же файлы сервера подключаются к другим её серверам без изменений. " +
+                $"Клиент закрыт.{repeats}{alternativesText}",
+            HandshakeOutcome.AuthRejected =>
+                $"Сервер авторизации отверг токен аккаунта при рукопожатии на {serverAddress} (401/403). " +
+                "Войди заново на странице «Аккаунты» или запусти официальный лаунчер SS14 — он обновит токен, " +
+                "а этот лаунчер подхватит его перед запуском." + repeats,
+            HandshakeOutcome.Refused =>
+                $"Станция {serverAddress} отклонила подключение: {verdict.Reason}." + repeats + alternativesText,
+            _ => $"Подключение к {serverAddress} прервано: {verdict.Reason}."
+        };
     }
 }

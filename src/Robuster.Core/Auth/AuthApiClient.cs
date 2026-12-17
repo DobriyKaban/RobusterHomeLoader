@@ -68,6 +68,7 @@ public class AuthApiClient(HttpClient? httpClient = null)
     public async Task<AuthenticateResult> RefreshTokenAsync(Account existingAccount, CancellationToken cancellationToken = default)
     {
         var request = new RefreshRequest(existingAccount.Token);
+        HttpStatusCode? rejected = null;
 
         foreach (var baseUrl in Constants.AuthUrls)
         {
@@ -75,7 +76,22 @@ public class AuthApiClient(HttpClient? httpClient = null)
             {
                 var url = $"{baseUrl.TrimEnd('/')}/api/auth/refresh";
                 using var response = await _httpClient.PostAsJsonAsync(url, request, LauncherHttp.JsonOptions, cancellationToken);
-                if (!response.IsSuccessStatusCode) continue;
+                if (!response.IsSuccessStatusCode)
+                {
+                    // This must never be swallowed. A rejection here is exactly what produces
+                    // "401 (Unauthorized)" inside the game handshake a minute later, and the
+                    // official launcher reports the same condition openly:
+                    // "Got unauthorized while trying to refresh token. Guess it expired."
+                    // A rejection outranks any later status: with several auth URLs the 401 from
+                    // the primary host must not be overwritten by a 500 from a fallback, because
+                    // the 401 is the verdict that decides whether the launch is aborted.
+                    if (rejected is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden))
+                        rejected = response.StatusCode;
+                    _logger.Warning(
+                        "Token refresh at {BaseUrl} answered {Status} {Reason}: {Detail}",
+                        baseUrl, (int)response.StatusCode, response.StatusCode, await ReadErrorAsync(response, cancellationToken));
+                    continue;
+                }
 
                 var data = await response.Content.ReadFromJsonAsync<RefreshResponse>(LauncherHttp.JsonOptions, cancellationToken);
                 if (data == null) continue;
@@ -90,7 +106,25 @@ public class AuthApiClient(HttpClient? httpClient = null)
             }
         }
 
-        return new AuthenticateResult(false, ErrorMessage: "Failed to refresh authentication token.");
+        return rejected is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
+            ? new AuthenticateResult(false,
+                ErrorMessage: "Сервер авторизации отверг токен (401). Он уже использован другим лаунчером — нужен повторный вход.",
+                TokenRejected: true)
+            : new AuthenticateResult(false, ErrorMessage: "Failed to refresh authentication token.");
+    }
+
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (string.IsNullOrWhiteSpace(body)) return "<пусто>";
+            return body.Length <= 400 ? body : body[..400] + "…";
+        }
+        catch (Exception ex)
+        {
+            return $"<не удалось прочитать ответ: {ex.Message}>";
+        }
     }
 
     public async Task<bool> CheckTokenAsync(string token, CancellationToken cancellationToken = default)

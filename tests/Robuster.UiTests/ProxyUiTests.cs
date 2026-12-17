@@ -49,8 +49,9 @@ public sealed class ProxyUiTests
             Assert.Contains("включ", proxy.StatusMessage, StringComparison.OrdinalIgnoreCase);
 
             var saved = new ProxySettingsService(new ConfigRepository(context.Database));
-            // Proxy must never auto-enable on a fresh launch; connection details still persist.
-            Assert.False(saved.Current.Enabled);
+            // A profile the player switched on has to survive a restart; forcing it off here is what
+            // used to kill the connection to servers until it was re-applied by hand.
+            Assert.True(saved.Current.Enabled);
             Assert.Equal("127.0.0.1", saved.Current.Host);
             Assert.Equal(8080, saved.Current.Port);
             Assert.Equal("user", saved.Current.Username);

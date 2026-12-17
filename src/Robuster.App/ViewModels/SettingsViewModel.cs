@@ -49,6 +49,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _isRussian = true;
     [ObservableProperty] private bool _isEnglish;
     [ObservableProperty] private bool _isAssistantEnabled = true;
+    private bool _suppressFailoverSave;
+
+    /// <summary>
+    /// Whether a station that goes silent during the handshake may be swapped for another instance
+    /// of the same build. Off means the launcher only reports the hang and leaves the choice of
+    /// where to connect to the player.
+    /// </summary>
+    [ObservableProperty] private bool _isFailoverEnabled = true;
     [ObservableProperty] private Color _accentColor = Color.Parse(ThemeManager.DefaultAccentHex);
     [ObservableProperty] private Color _backgroundColor = Color.Parse(ThemeManager.DefaultBackgroundHex);
     [ObservableProperty] private Color _soulTint = Color.Parse(ThemeManager.DefaultSoulTintHex);
@@ -92,6 +100,16 @@ public partial class SettingsViewModel : ViewModelBase
         var saved = LoadLanguage();
         IsRussian = saved != Loc.English;
         IsEnglish = saved == Loc.English;
+
+        _suppressFailoverSave = true;
+        try
+        {
+            IsFailoverEnabled = LoadFailoverEnabled();
+        }
+        finally
+        {
+            _suppressFailoverSave = false;
+        }
         _ = LoadThemeAsync();
         RefreshParticles();
         RefreshFontFlags();
@@ -134,6 +152,24 @@ public partial class SettingsViewModel : ViewModelBase
         try
         {
             return _config.GetValueAsync("assistant.enabled", true).GetAwaiter().GetResult();
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    partial void OnIsFailoverEnabledChanged(bool value)
+    {
+        if (_suppressFailoverSave) return;
+        _ = _config.SetValueAsync("launch.failover", value);
+    }
+
+    private bool LoadFailoverEnabled()
+    {
+        try
+        {
+            return _config.GetValueAsync("launch.failover", true).GetAwaiter().GetResult();
         }
         catch
         {

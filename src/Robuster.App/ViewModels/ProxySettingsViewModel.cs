@@ -98,7 +98,7 @@ public partial class ProxySettingsViewModel : ViewModelBase
         StatusMessage = "Проверяем прокси…";
         try
         {
-            using var handler = LauncherHttp.CreateHandler(config.CreateProxy());
+            using var handler = LauncherHttp.CreateHandler(config.AsHttpProxy(), () => config.AsSocks5());
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd(LauncherHttp.UserAgent);
 
@@ -109,10 +109,30 @@ public partial class ProxySettingsViewModel : ViewModelBase
                 HttpCompletionOption.ResponseHeadersRead);
             response.EnsureSuccessStatusCode();
 
+            // The auth host is the one providers tend to poison in DNS, and it is the one the game
+            // client needs in order to let you in. Reachability of the CDN alone is not enough.
+            var authNote = "";
+            try
+            {
+                using var authProbe = await client.GetAsync(
+                    "https://auth.spacestation14.com/api/auth/ping",
+                    HttpCompletionOption.ResponseHeadersRead);
+                authNote = $" Авторизация: HTTP {(int)authProbe.StatusCode} (хост разрешается)";
+            }
+            catch (Exception ex)
+            {
+                HasError = true;
+                var inner = ex.InnerException?.Message ?? ex.Message;
+                authNote = $" Авторизация НЕДОСТУПНА через этот прокси: {inner}";
+            }
+
             var ipNote = "";
             try
             {
-                using var ipClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
+                // A separate handler: disposing an HttpClient disposes the handler it was given,
+                // and the probe must not tear down the one the CDN checks share.
+                using var ipClient = new HttpClient(LauncherHttp.CreateHandler(config.AsHttpProxy(), () => config.AsSocks5()))
+                { Timeout = TimeSpan.FromSeconds(8) };
                 ipNote = " Внешний IP: " + (await ipClient.GetStringAsync("https://api.ipify.org")).Trim();
             }
             catch
@@ -120,7 +140,9 @@ public partial class ProxySettingsViewModel : ViewModelBase
                 // ipify may rate-limit shared proxies; CDN reachability is what matters.
             }
 
-            StatusMessage = $"Прокси работает: CDN движка доступен.{ipNote}";
+            StatusMessage = HasError
+                ? $"CDN движка доступен, но {authNote}".Trim()
+                : $"Прокси работает: CDN движка доступен.{authNote}{ipNote}";
         }
         catch (Exception ex)
         {

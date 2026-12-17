@@ -67,6 +67,16 @@ public class DatabaseService : IDisposable
                 Address TEXT NOT NULL UNIQUE,
                 AddedAt TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS ServerHealth (
+                Address TEXT PRIMARY KEY,
+                ForkId TEXT,
+                BuildVersion TEXT,
+                Verdict TEXT NOT NULL,
+                Detail TEXT,
+                Failures INTEGER NOT NULL DEFAULT 0,
+                LastChecked TEXT NOT NULL
+            );
             """;
         await cmd.ExecuteNonQueryAsync();
 

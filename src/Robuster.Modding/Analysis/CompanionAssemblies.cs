@@ -79,6 +79,13 @@ public static class CompanionAssemblies
                 return loaded;
         }
 
+        // A probe for an assembly the game itself ships must never be answered from the mods folder.
+        // The DLL next to a patch is the modder's build-time copy of some engine or content release,
+        // which is always older than the station's, and handing it over silently swaps the types the
+        // patch was compiled against. Filtering here covers the runtime probes; SidecarPaths covers
+        // the eager warm-up that happens before the engine has loaded anything.
+        if (IsEngineOrFramework(name.Name)) return null;
+
         foreach (var directory in searchDirectories)
         {
             var candidate = Path.Combine(directory, name.Name + ".dll");
@@ -100,6 +107,12 @@ public static class CompanionAssemblies
     {
         if (string.IsNullOrWhiteSpace(fileName)) return null;
         var name = Path.GetFileName(fileName);
+
+        // Same rule as Resolve, applied to the stream hook the content verifier uses: the server's
+        // own assemblies are never allowed to come out of the mods folder, so a dropped-in copy
+        // cannot replace the build the station is running.
+        if (IsEngineOrFramework(Path.GetFileNameWithoutExtension(name))) return null;
+
         foreach (var directory in searchDirectories)
         {
             var candidate = Path.Combine(directory, name);
@@ -110,9 +123,37 @@ public static class CompanionAssemblies
         return null;
     }
 
+    /// <summary>
+    /// The assemblies that the game supplies itself, by exact identity. A mod folder commonly
+    /// contains the modder's copies of these (they sit next to <c>Robust.Shared.dll</c> in the
+    /// reference set), and loading one of those copies into the default context puts a second,
+    /// stale version of the same simple name next to the real one. Reflection walks that
+    /// duplicate and resolves types against the wrong metadata: measured on 2026-12-17, a
+    /// <c>mods\Content.Shared.dll</c> from December 2025 made <c>Assembly.GetType</c> throw
+    /// <c>MissingMethodException: IComponentDelta.Instantiate()</c> against the station's engine
+    /// 297.0.2, and because the probe ran inside an entity system's <c>Initialize()</c> the whole
+    /// client startup died with it — the station answered the handshake, the client received three
+    /// full game states, applied none of them (<c>Tick: 0/0/0</c>, <c>Applicable states: 0</c>) and
+    /// sat on "Подключен" until the server kicked it.
+    /// </summary>
+    private static readonly string[] GameAssemblyNames =
+    [
+        "Content.Shared",
+        "Content.Shared.Database",
+        "Content.Client",
+        "Content.Server",
+        "Content.Packaged",
+        "Content.Benchmarks",
+        "Content.IntegrationTests",
+        "Robust.LoaderApi",
+        "SS14.Launcher",
+        "SS14.Wizard"
+    ];
+
     public static bool IsEngineOrFramework(string? assemblyName)
     {
         if (string.IsNullOrWhiteSpace(assemblyName)) return true;
+        if (Array.IndexOf(GameAssemblyNames, assemblyName) >= 0) return true;
         if (assemblyName.Equals("mscorlib", StringComparison.OrdinalIgnoreCase) ||
             assemblyName.Equals("netstandard", StringComparison.OrdinalIgnoreCase) ||
             assemblyName.Equals("System", StringComparison.OrdinalIgnoreCase) ||

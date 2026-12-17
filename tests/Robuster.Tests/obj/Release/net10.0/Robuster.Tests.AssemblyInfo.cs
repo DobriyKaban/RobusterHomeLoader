@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Robuster.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ba3de1c7f3d4fa13f2c8533deb76a49ea168117c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c27abf12877c98ab754060e822671db0d4cd1909")]
 [assembly: System.Reflection.AssemblyProductAttribute("Robuster.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Robuster.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

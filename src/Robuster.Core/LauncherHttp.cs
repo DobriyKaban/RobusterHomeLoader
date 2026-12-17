@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Security;
@@ -5,6 +7,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Robuster.Core.Proxy;
 
 namespace Robuster.Core;
 
@@ -18,24 +21,45 @@ public static class LauncherHttp
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public static HttpClient CreateClient(TimeSpan timeout, IWebProxy? proxy = null) => new(CreateHandler(proxy))
+    public static HttpClient CreateClient(TimeSpan timeout, IWebProxy? proxy = null, Func<Socks5Proxy?>? socks5 = null) => new(CreateHandler(proxy, socks5))
     {
         Timeout = timeout
     };
 
-    public static HttpMessageHandler CreateHandler(IWebProxy? proxy = null) => new SocketsHttpHandler
-    {
-        ConnectCallback = PreferIPv4ConnectAsync,
-        Proxy = proxy,
-        UseProxy = proxy != null,
-        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
-        // OCSP/CRL servers are often blocked in some regions (e.g., Russia).
-        // Without this, all HTTPS connections fail with CRYPT_E_REVOCATION_OFFLINE.
-        SslOptions = new SslClientAuthenticationOptions
+    /// <summary>
+    /// Builds the handler used for every launcher request.
+    ///
+    /// <paramref name="socks5"/> is resolved per attempt so a profile can be switched on or off
+    /// without recreating the shared HttpClient. SOCKS5 cannot be expressed through
+    /// <see cref="IWebProxy"/> — .NET's HttpClient only implements HTTP CONNECT — so the tunnel is
+    /// performed inside <c>ConnectCallback</c> by <see cref="Socks5Tunnel"/>. When a SOCKS5 endpoint
+    /// is active the caller must leave <paramref name="proxy"/> unset, otherwise the handler would
+    /// try to speak HTTP to the SOCKS port.
+    /// </summary>
+    public static HttpMessageHandler CreateHandler(IWebProxy? proxy = null, Func<Socks5Proxy?>? socks5 = null)
+        => new SocketsHttpHandler
         {
-            CertificateRevocationCheckMode = X509RevocationMode.NoCheck
-        }
-    };
+            ConnectCallback = async (context, cancellationToken) =>
+            {
+                var tunnel = socks5?.Invoke();
+                if (tunnel != null)
+                {
+                    var stream = await Socks5Tunnel.ConnectAsync(tunnel, context.DnsEndPoint, cancellationToken);
+                    return stream;
+                }
+
+                return await PreferIPv4ConnectAsync(context, cancellationToken);
+            },
+            Proxy = proxy,
+            UseProxy = proxy != null,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            // OCSP/CRL servers are often blocked in some regions (e.g., Russia).
+            // Without this, all HTTPS connections fail with CRYPT_E_REVOCATION_OFFLINE.
+            SslOptions = new SslClientAuthenticationOptions
+            {
+                CertificateRevocationCheckMode = X509RevocationMode.NoCheck
+            }
+        };
 
     private static async ValueTask<Stream> PreferIPv4ConnectAsync(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
     {

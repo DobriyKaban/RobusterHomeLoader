@@ -77,7 +77,7 @@ internal class Program
 
     private Assembly? LoadContextOnResolving(AssemblyLoadContext context, AssemblyName name)
     {
-        Console.WriteLine($"[LOADER RESOLVE] Resolving '{name.Name}'");
+        LoaderLog.Trace("[LOADER RESOLVE] Resolving '", name.Name + "'");
         return TryOpenAssembly(name.Name!, out var assembly) ? assembly : null;
     }
 
@@ -85,13 +85,15 @@ internal class Program
     {
         if (!TryOpenAssemblyStream(name, out var asm, out var pdb))
         {
+            // A missing assembly is a real failure, not a routine probe, so it stays on the console
+            // even with tracing off — the loader cannot boot the engine without it.
             Console.WriteLine($"[LOADER RESOLVE] Assembly '{name}' not found in fileApi");
             assembly = null;
             return false;
         }
 
         assembly = AssemblyLoadContext.Default.LoadFromStream(asm, pdb);
-        Console.WriteLine($"[LOADER RESOLVE] Assembly '{name}' successfully loaded into ALC");
+        LoaderLog.Trace("[LOADER RESOLVE] Assembly '", name + "' successfully loaded into ALC");
         return true;
     }
 

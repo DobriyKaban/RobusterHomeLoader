@@ -146,10 +146,10 @@ internal sealed class ContentDbFileApi : IFileApi, IDisposable
 
     public bool TryOpen(string path, [NotNullWhen(true)] out Stream? stream)
     {
-        Console.WriteLine($"[LOADER CONTENT] TryOpen: {path}");
+        LoaderLog.Trace("[LOADER CONTENT] TryOpen: ", path);
         if (!_files.TryGetValue(path, out var tuple))
         {
-            Console.WriteLine($"[LOADER CONTENT] NOT FOUND: {path}");
+            LoaderLog.Trace("[LOADER CONTENT] NOT FOUND: ", path);
             stream = null;
             return false;
         }

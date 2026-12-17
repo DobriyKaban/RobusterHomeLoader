@@ -85,21 +85,52 @@ public partial class HomeViewModel : ViewModelBase
         LoadError = null;
         try
         {
-            var serversTask = _hubApi.GetHubServersAsync();
-            var favoritesTask = _favoriteRepo.GetAllFavoritesAsync();
-            await Task.WhenAll(serversTask, favoritesTask);
-
-            var favorites = (await favoritesTask).Select(f => f.Address).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var servers = await serversTask;
-            _knownServers = servers;
+            // Favorites and custom servers live in the local database. The hub only decorates them
+            // with live player counts, so an unreachable hub must not empty the whole panel.
+            var favorites = await _favoriteRepo.GetAllFavoritesAsync();
             var customs = await _customServerRepo.GetAllAsync();
 
-            var favoriteItems = servers
-                .Where(server => favorites.Contains(server.Address))
-                .Select(server => ServerItemViewModel.FromDisplayItem(server, true))
-                .ToList();
+            List<ServerDisplayItem> servers = [];
+            try
+            {
+                servers = await _hubApi.GetHubServersAsync();
+                _knownServers = servers;
+            }
+            catch (Exception ex)
+            {
+                // _knownServers keeps its previous content on purpose: the stored names are the only
+                // thing that can label a favourite when the hub did not answer.
+                _logger.Warning(ex, "Hub unavailable while loading home favorites");
+                LoadError = "Хаб сейчас недоступен — показаны сохранённые станции без онлайн-статистики.";
+            }
 
-            foreach (var custom in customs.Where(custom => !favorites.Contains(custom.Address)))
+            var live = servers
+                .GroupBy(server => server.Address, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
+            var favoriteItems = new List<ServerItemViewModel>();
+            foreach (var favorite in favorites)
+            {
+                // Online: take the hub's live counts. Offline: the saved row is all we have, and it
+                // still has to appear, otherwise the panel looks empty and the player thinks the
+                // favourites were lost.
+                if (live.TryGetValue(favorite.Address, out var entry))
+                {
+                    favoriteItems.Add(ServerItemViewModel.FromDisplayItem(entry, true));
+                    continue;
+                }
+
+                favoriteItems.Add(new ServerItemViewModel
+                {
+                    Address = favorite.Address,
+                    Name = string.IsNullOrWhiteSpace(favorite.Name) ? favorite.Address : favorite.Name,
+                    Tags = [],
+                    IsFavorite = true
+                });
+            }
+
+            var shown = favoriteItems.Select(item => item.Address).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var custom in customs.Where(custom => !shown.Contains(custom.Address)))
             {
                 favoriteItems.Add(new ServerItemViewModel
                 {

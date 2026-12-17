@@ -18,6 +18,7 @@ internal sealed class LauncherTestContext : IDisposable
     public DatabaseService Database { get; }
     public AccountRepository Accounts { get; }
     public FavoriteRepository Favorites { get; }
+    public ServerHealthRepository Health { get; }
     public HttpClient Http { get; }
     public HubApiClient Hub { get; }
     public AuthApiClient Auth { get; }
@@ -37,11 +38,12 @@ internal sealed class LauncherTestContext : IDisposable
         Database.InitializeAsync().GetAwaiter().GetResult();
         Accounts = new AccountRepository(Database);
         Favorites = new FavoriteRepository(Database);
+        Health = new ServerHealthRepository(Database);
         Http = new HttpClient(new TestHttpHandler(this));
         Hub = new HubApiClient(Http);
         Auth = new AuthApiClient(Http);
         Main = new MainWindowViewModel(Hub, Auth, Accounts, Favorites,
-            new HistoryRepository(Database), new CustomServerRepository(Database), new ConfigRepository(Database),
+            new HistoryRepository(Database), new CustomServerRepository(Database), Health, new ConfigRepository(Database),
             new ProxySettingsService(new ConfigRepository(Database)),
             new EngineManager(Http), new ContentManager(Http), new GameLauncher(),
             new ModManager(), new ResourcePackManager(), new PluginManager(_services), initializeState: false);

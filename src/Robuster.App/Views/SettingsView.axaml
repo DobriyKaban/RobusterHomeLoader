@@ -199,6 +199,13 @@
                             <TextBlock Text="{Binding RuntimeInfo}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="sectionTitle" Text="О лаунчере" />
+                            <TextBlock Classes="subtitle" Text="Лаунчер сделал ziliboba22124588 и dobriykabah" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <Grid VerticalAlignment="Top" IsVisible="{Binding IsMiscTab}" Margin="0,0,0,20">
@@ -219,6 +226,20 @@
                                               VerticalAlignment="Center"
                                               AutomationProperties.Name="{DynamicResource settings.assistant.toggle}"
                                               ToolTip.Tip="{DynamicResource settings.assistant.toggle}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="card">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="4" Margin="0,0,12,0">
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.failover}" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.failover.note}" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch"
+                                              IsChecked="{Binding IsFailoverEnabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center"
+                                              AutomationProperties.Name="{DynamicResource settings.failover.toggle}"
+                                              ToolTip.Tip="{DynamicResource settings.failover.toggle}" />
                             </Grid>
                         </Border>
 

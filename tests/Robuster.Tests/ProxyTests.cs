@@ -64,6 +64,11 @@ public sealed class ProxyTests
         var proxy = new DynamicWebProxy(service);
         var target = new Uri("https://example.com/");
 
+        // A machine that has the official launcher is not a clean slate: on first run this service
+        // adopts the official launcher's selected proxy profile, which is the designed behaviour
+        // and not what this test is about. Start from an explicitly disabled profile.
+        await service.DisableAsync();
+
         Assert.True(proxy.IsBypassed(target));
         Assert.Null(proxy.GetProxy(target));
 

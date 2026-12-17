@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
 using Robuster.Core.Hub;
+using Robuster.Core.Proxy;
 using Robuster.Core.Storage;
 using Serilog;
 
@@ -14,6 +15,7 @@ public partial class ServersViewModel : ViewModelBase
     private readonly HubApiClient _hubApi;
     private readonly FavoriteRepository _favoriteRepo;
     private readonly Action<string> _onPlayServer;
+    private readonly ProxySettingsService? _proxySettings;
     private readonly ILogger _logger = Log.ForContext<ServersViewModel>();
     private readonly List<ServerItemViewModel> _allServers = [];
     private bool _syncingChips;
@@ -45,11 +47,12 @@ public partial class ServersViewModel : ViewModelBase
     public string EmptyDescription => HasLoadError ? "Проверьте подключение к сети и повторите загрузку." : ShowOnlyFavorites ?
         "Нажмите на звезду рядом с сервером, чтобы сохранить его здесь." : "Попробуйте другое название или сбросьте фильтры.";
 
-    public ServersViewModel(HubApiClient hubApi, FavoriteRepository favoriteRepo, Action<string> onPlayServer)
+    public ServersViewModel(HubApiClient hubApi, FavoriteRepository favoriteRepo, Action<string> onPlayServer, ProxySettingsService? proxySettings = null)
     {
         _hubApi = hubApi;
         _favoriteRepo = favoriteRepo;
         _onPlayServer = onPlayServer;
+        _proxySettings = proxySettings;
         _syncingChips = true;
         FilterChips =
         [
@@ -80,6 +83,11 @@ public partial class ServersViewModel : ViewModelBase
             return;
         }
 
+        await LoadServersCoreAsync(force, allowProxyFallback: true);
+    }
+
+    private async Task LoadServersCoreAsync(bool force, bool allowProxyFallback)
+    {
         IsLoading = true;
         LoadError = null;
         try
@@ -103,7 +111,19 @@ public partial class ServersViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.Error(ex, "Failed to load servers from hub");
-            LoadError = "Не удалось связаться с центральным хабом Space Station 14.";
+
+            // A dead proxy kills every request. Drop it for this session and retry straight away,
+            // instead of leaving the player staring at an empty list.
+            if (allowProxyFallback && _proxySettings is { IsEnabled: true })
+            {
+                _logger.Warning("Retrying the server list without the proxy after a failure");
+                _proxySettings.DisableForSession(HubApiClient.DescribeFailure(ex));
+                LoadError = "Прокси не ответил, список серверов перечитывается напрямую.";
+                await LoadServersCoreAsync(force: true, allowProxyFallback: false);
+                return;
+            }
+
+            LoadError = HubApiClient.DescribeFailure(ex);
         }
         finally
         {

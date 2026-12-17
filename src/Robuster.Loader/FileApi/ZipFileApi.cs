@@ -17,7 +17,7 @@ internal sealed class ZipFileApi : IFileApi, IDisposable
 
     public bool TryOpen(string path, [NotNullWhen(true)] out Stream? stream)
     {
-        Console.WriteLine($"[LOADER ZIP] TryOpen: {path}");
+        LoaderLog.Trace("[LOADER ZIP] TryOpen: ", path);
         var entryName = _prefix != null ? _prefix + path : path;
 
         ZipArchiveEntry? entry;
@@ -28,7 +28,7 @@ internal sealed class ZipFileApi : IFileApi, IDisposable
 
         if (entry == null)
         {
-            Console.WriteLine($"[LOADER ZIP] NOT FOUND: {entryName}");
+            LoaderLog.Trace("[LOADER ZIP] NOT FOUND: ", entryName);
             stream = null;
             return false;
         }

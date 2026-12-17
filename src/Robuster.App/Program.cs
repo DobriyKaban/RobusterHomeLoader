@@ -56,6 +56,8 @@ internal class Program
         }
         finally
         {
+            // Releases the loopback SOCKS5 bridge listener before the log flushes.
+            (App.Services as IDisposable)?.Dispose();
             Log.CloseAndFlush();
         }
     }
