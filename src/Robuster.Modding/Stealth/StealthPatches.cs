@@ -23,20 +23,20 @@ public static class StealthPatches
 
     public static void LieReflection(ref IReadOnlyList<Assembly> __result)
     {
-        if (__result == null) return;
-        __result = StealthManager.LyingReflection(__result);
+        if (__result != null)
+            __result = StealthManager.LyingReflection(__result);
     }
 
     public static void LieFindAllTypes(ref IEnumerable<Type> __result)
     {
-        if (__result == null) return;
-        __result = StealthManager.LyingFindAllTypes(__result);
+        if (__result != null)
+            __result = StealthManager.LyingFindAllTypes(__result);
     }
 
     public static void LieDefinedTypes(ref IEnumerable<TypeInfo> __result)
     {
-        if (__result == null) return;
-        __result = StealthManager.LyingDefinedTypes(__result);
+        if (__result != null)
+            __result = StealthManager.LyingDefinedTypes(__result);
     }
 
     public static void LieGetType(ref Type? __result, object[] __args)
@@ -63,44 +63,40 @@ public static class StealthPatches
     public static void LieStackTrace(ref string __result)
     {
         if (!string.IsNullOrEmpty(__result))
-        {
             __result = StealthManager.LyingStackTrace(__result);
-        }
     }
 
     public static void LieExceptionStackTrace(ref string? __result)
     {
         if (!string.IsNullOrEmpty(__result))
-        {
             __result = StealthManager.LyingStackTrace(__result);
-        }
+    }
+
+    public static void LieEnvironmentVariable(ref string? __result, string? __0)
+    {
+        __result = StealthManager.LyingEnvironmentVariable(__result, __0);
     }
 
     public static void LieTypeAssembly(ref Assembly __result, Type __instance)
     {
         if (__result != null && __instance != null)
-        {
             __result = StealthManager.LyingTypeAssembly(__result, __instance);
-        }
     }
 
     public static void LieModLoader(ref IEnumerable<Assembly> __result)
     {
         if (__result != null)
-        {
             __result = StealthManager.LyingModLoader(__result);
-        }
     }
 
     public static void LieContentFindFiles(ref object __result, object[] __args)
     {
-        if (__result == null || StealthManager.FromHidden()) return;
+        if (__result == null || StealthManager.Level == StealthLevel.Disabled || StealthManager.FromHidden())
+            return;
 
         string? pathStr = null;
         if (__args is { Length: > 0 } && __args[0] != null)
-        {
             pathStr = __args[0] as string ?? __args[0].ToString();
-        }
 
         if (string.IsNullOrEmpty(pathStr)) return;
         if (!pathStr.StartsWith("/Assemblies", StringComparison.OrdinalIgnoreCase) &&
@@ -109,54 +105,44 @@ public static class StealthPatches
 
         try
         {
-            if (__result is IEnumerable enumerable)
+            if (__result is not IEnumerable enumerable) return;
+            var elementType = ExtractElementType(__result.GetType());
+            if (elementType == null) return;
+
+            var listType = typeof(List<>).MakeGenericType(elementType);
+            var list = (IList)Activator.CreateInstance(listType)!;
+            var blocked = 0;
+
+            foreach (var item in enumerable)
             {
-                var resultType = __result.GetType();
-                Type? elementType = null;
-                foreach (var iface in resultType.GetInterfaces())
-                {
-                    if (iface.IsGenericType && iface.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-                    {
-                        elementType = iface.GetGenericArguments()[0];
-                        break;
-                    }
-                }
-                if (elementType == null) return;
+                if (item == null) continue;
+                if (ShouldKeepResource(item))
+                    list.Add(item);
+                else
+                    blocked++;
+            }
 
-                var listType = typeof(List<>).MakeGenericType(elementType);
-                var list = (IList)Activator.CreateInstance(listType)!;
-
-                foreach (var item in enumerable)
-                {
-                    if (item == null) continue;
-                    var itemStr = item.ToString();
-                    var fn = Path.GetFileNameWithoutExtension(itemStr);
-                    if (!StealthManager.IsHiddenName(fn))
-                    {
-                        list.Add(item);
-                    }
-                }
-
+            if (blocked > 0)
+            {
+                StealthManager.RecordContentFilesFiltered(blocked);
                 __result = list;
             }
         }
-        catch { }
+        catch
+        {
+        }
     }
 
     public static void LieTypeList(ref IEnumerable<Type> __result)
     {
         if (__result != null)
-        {
             __result = StealthManager.LyingTypeList(__result);
-        }
     }
 
     public static void LieCvars(ref IEnumerable<string> __result)
     {
         if (__result != null)
-        {
             __result = StealthManager.LyingCvars(__result);
-        }
     }
 
     public static void LieCommands(ref object __result)
@@ -186,7 +172,7 @@ public static class StealthPatches
             var newDict = (IDictionary)Activator.CreateInstance(newDictType)!;
 
             PropertyInfo? keyProp = null, valProp = null;
-            int removed = 0;
+            var removed = 0;
 
             foreach (var entry in entries)
             {
@@ -212,6 +198,54 @@ public static class StealthPatches
             if (removed > 0)
                 __result = newDict;
         }
-        catch { }
+        catch
+        {
+        }
+    }
+
+    private static bool ShouldKeepResource(object resource)
+    {
+        try
+        {
+            var type = resource.GetType();
+            var fnameProp = type.GetProperty("FilenameWithoutExtension");
+            var extProp = type.GetProperty("Extension");
+
+            string? nameWithoutExt;
+            string? ext;
+            if (fnameProp != null && extProp != null)
+            {
+                nameWithoutExt = fnameProp.GetValue(resource) as string;
+                ext = extProp.GetValue(resource) as string;
+            }
+            else
+            {
+                var raw = resource.ToString();
+                nameWithoutExt = Path.GetFileNameWithoutExtension(raw);
+                ext = Path.GetExtension(raw).TrimStart('.');
+            }
+
+            if (string.IsNullOrEmpty(nameWithoutExt)) return true;
+            if (!string.Equals(ext, "dll", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(ext, "pdb", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return !StealthManager.IsHiddenName(nameWithoutExt);
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    private static Type? ExtractElementType(Type collectionType)
+    {
+        if (collectionType.IsArray) return collectionType.GetElementType();
+        foreach (var iface in collectionType.GetInterfaces())
+        {
+            if (iface.IsGenericType && iface.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                return iface.GetGenericArguments()[0];
+        }
+        return null;
     }
 }

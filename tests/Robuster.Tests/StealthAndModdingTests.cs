@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.Loader;
 using Robuster.Modding.Stealth;
 using Xunit;
 
@@ -69,5 +71,107 @@ public class StealthAndModdingTests
         Assert.DoesNotContain("HarmonyLib", sanitized);
         Assert.DoesNotContain("Robuster", sanitized);
         Assert.DoesNotContain("WallhackSystem", sanitized);
+    }
+
+    [Fact]
+    public void SeditionBridge_BindsStandardAndExtendedDelegatesAndAppliesStealth()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var asmName = new AssemblyName($"SeditionTestMod_{suffix}");
+        var asmBuilder = AssemblyBuilder.DefineDynamicAssembly(asmName, AssemblyBuilderAccess.Run);
+        var modBuilder = asmBuilder.DefineDynamicModule("Main");
+
+        var seditionType = modBuilder.DefineType("Sedition", TypeAttributes.Public | TypeAttributes.Class | TypeAttributes.Abstract | TypeAttributes.Sealed);
+        seditionType.DefineField("hideDelegate", typeof(Action<Assembly>), FieldAttributes.Public | FieldAttributes.Static);
+        seditionType.DefineField("hideManifestDelegate", typeof(Action<string[], string[], string[], string[], string[], string[]>), FieldAttributes.Public | FieldAttributes.Static);
+        seditionType.DefineField("hideCommandsDelegate", typeof(Action<string[]>), FieldAttributes.Public | FieldAttributes.Static);
+        seditionType.DefineField("hideNamespacesDelegate", typeof(Action<string[]>), FieldAttributes.Public | FieldAttributes.Static);
+        seditionType.DefineField("logDelegate", typeof(Action<string>), FieldAttributes.Public | FieldAttributes.Static);
+        var builtSedition = seditionType.CreateType();
+
+        var secretTypeBuilder = modBuilder.DefineType($"SecretMod_{suffix}.HiddenFeature", TypeAttributes.Public | TypeAttributes.Class);
+        var secretType = secretTypeBuilder.CreateType();
+
+        var result = SeditionBridge.Bind(asmBuilder);
+
+        Assert.True(result.Found);
+        Assert.Contains("hideDelegate", result.BoundFields);
+        Assert.Contains("hideManifestDelegate", result.BoundFields);
+        Assert.Contains("hideCommandsDelegate", result.BoundFields);
+        Assert.Contains("hideNamespacesDelegate", result.BoundFields);
+        Assert.Contains("logDelegate", result.BoundFields);
+
+        var hideDel = (Action<Assembly>)builtSedition.GetField("hideDelegate")!.GetValue(null)!;
+        var manifestDel = (Action<string[], string[], string[], string[], string[], string[]>)builtSedition.GetField("hideManifestDelegate")!.GetValue(null)!;
+        var cmdsDel = (Action<string[]>)builtSedition.GetField("hideCommandsDelegate")!.GetValue(null)!;
+        var nsDel = (Action<string[]>)builtSedition.GetField("hideNamespacesDelegate")!.GetValue(null)!;
+
+        var hiddenCmd = $"sedition_cmd_{suffix}";
+        var manifestCmd = $"manifest_cmd_{suffix}";
+        hideDel(asmBuilder);
+        manifestDel([], [], [], [], [manifestCmd], [$"SeditionStack_{suffix}"]);
+        cmdsDel([hiddenCmd]);
+        nsDel([$"SecretMod_{suffix}."]);
+
+        Assert.True(StealthManager.IsHiddenAsm(asmBuilder));
+        Assert.True(StealthManager.IsHiddenCommand(hiddenCmd));
+        Assert.True(StealthManager.IsHiddenCommand(manifestCmd));
+        Assert.True(StealthManager.IsHiddenType(secretType));
+        Assert.True(StealthManager.StackLineMentionsHidden($"at SeditionStack_{suffix}.Run()"));
+    }
+
+    [Fact]
+    public void EnvironmentScrubber_And_LyingEnvironmentVariable_ShieldLoaderVars()
+    {
+        var key = "ROBUSTER_TEST_SECRET_" + Guid.NewGuid().ToString("N")[..8];
+        Environment.SetEnvironmentVariable(key, "secret-value");
+
+        var consumed = EnvironmentScrubber.Consume(key);
+        Assert.Equal("secret-value", consumed);
+        Assert.Null(Environment.GetEnvironmentVariable(key));
+
+        var customVar = "CUSTOM_MOD_FLAG_" + Guid.NewGuid().ToString("N")[..8];
+        StealthManager.Apply(new HideManifest { EnvVars = [customVar] });
+
+        var before = StealthManager.GetMetrics().EnvProbesBlocked;
+        Assert.Null(StealthManager.LyingEnvironmentVariable("sensitive", customVar));
+        Assert.Null(StealthManager.LyingEnvironmentVariable("c:/path", "ROBUSTER_CONFIG_PATH"));
+        Assert.Equal("vanilla", StealthManager.LyingEnvironmentVariable("vanilla", "PATH"));
+        Assert.True(StealthManager.GetMetrics().EnvProbesBlocked >= before + 2);
+    }
+
+    [Fact]
+    public void TypeCloak_And_AssemblyLoadSilencer_And_LoadContextFilter_BehaveSafely()
+    {
+        var alc = new AssemblyLoadContext("PayloadLoadContext", isCollectible: true);
+        try
+        {
+            var filteredContexts = StealthManager.LyingManifest([AssemblyLoadContext.Default, alc]).ToList();
+            Assert.Contains(AssemblyLoadContext.Default, filteredContexts);
+            Assert.DoesNotContain(alc, filteredContexts);
+        }
+        finally
+        {
+            alc.Unload();
+        }
+
+        Assert.False(AssemblyLoadSilencer.IsSuppressed);
+        using (AssemblyLoadSilencer.Suppress())
+        {
+            Assert.True(AssemblyLoadSilencer.IsSuppressed);
+            using (AssemblyLoadSilencer.Suppress(global: true))
+            {
+                Assert.True(AssemblyLoadSilencer.IsSuppressed);
+            }
+            Assert.True(AssemblyLoadSilencer.IsSuppressed);
+        }
+        Assert.False(AssemblyLoadSilencer.IsSuppressed);
+
+        Assert.False(StealthManager.IsEngineViewForced());
+        using (StealthManager.ForceEngineView())
+        {
+            Assert.True(StealthManager.IsEngineViewForced());
+        }
+        Assert.False(StealthManager.IsEngineViewForced());
     }
 }

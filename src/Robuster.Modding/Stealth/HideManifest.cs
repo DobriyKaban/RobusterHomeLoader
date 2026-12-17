@@ -1,27 +1,50 @@
 namespace Robuster.Modding.Stealth;
 
-/// <summary>
-/// Declarative description of what a mod or loader wants hidden from anticheat probes.
-/// All entries are strings (not Type references) so registration can occur before
-/// target types are loaded into memory.
-/// </summary>
 public sealed class HideManifest
 {
-    /// <summary>EntitySystem FullNames to filter out from EntitySystemManager.GetEntitySystemTypes.</summary>
     public List<string> Systems { get; init; } = [];
-
-    /// <summary>Component FullNames to filter out from ComponentFactory.AllRegisteredTypes.</summary>
     public List<string> Comps { get; init; } = [];
-
-    /// <summary>IoC service/implementation FullNames to filter out from DependencyCollection.GetRegisteredTypes.</summary>
     public List<string> Ioc { get; init; } = [];
-
-    /// <summary>CVar names to filter out from IConfigurationManager.GetRegisteredCVars.</summary>
     public List<string> Cvars { get; init; } = [];
-
-    /// <summary>Command names to remove from IConsoleHost.AvailableCommands.</summary>
     public List<string> Commands { get; init; } = [];
-
-    /// <summary>Substring keywords to scrub from Environment.StackTrace and Exception.StackTrace.</summary>
     public List<string> StackNames { get; init; } = [];
+    public List<string> TypePrefixes { get; init; } = [];
+    public List<string> AssemblyNames { get; init; } = [];
+    public List<string> EnvVars { get; init; } = [];
+
+    public bool IsEmpty =>
+        Systems.Count == 0 &&
+        Comps.Count == 0 &&
+        Ioc.Count == 0 &&
+        Cvars.Count == 0 &&
+        Commands.Count == 0 &&
+        StackNames.Count == 0 &&
+        TypePrefixes.Count == 0 &&
+        AssemblyNames.Count == 0 &&
+        EnvVars.Count == 0;
+
+    public void MergeFrom(HideManifest? other)
+    {
+        if (other == null) return;
+        MergeUnique(Systems, other.Systems);
+        MergeUnique(Comps, other.Comps);
+        MergeUnique(Ioc, other.Ioc);
+        MergeUnique(Cvars, other.Cvars);
+        MergeUnique(Commands, other.Commands);
+        MergeUnique(StackNames, other.StackNames);
+        MergeUnique(TypePrefixes, other.TypePrefixes);
+        MergeUnique(AssemblyNames, other.AssemblyNames);
+        MergeUnique(EnvVars, other.EnvVars);
+    }
+
+    private static void MergeUnique(List<string> destination, IEnumerable<string> source)
+    {
+        foreach (var entry in source)
+        {
+            if (string.IsNullOrWhiteSpace(entry)) continue;
+            var trimmed = entry.Trim();
+            if (!destination.Contains(trimmed, StringComparer.Ordinal))
+                destination.Add(trimmed);
+        }
+    }
 }

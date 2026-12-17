@@ -38,6 +38,8 @@ public class LegacyMarseyAdapter : IRobusterMod
     public void OnPreload(IModContext context)
     {
         _logger.Information("Executing OnPreload for legacy Marsey mod: {Name}", Name);
+        Robuster.Modding.Stealth.StealthManager.RegisterHiddenAssembly(_assembly);
+        Robuster.Modding.Stealth.SeditionBridge.Bind(_assembly);
         AssignTargets(context);
         InvokeStaticMethod(_patchType, "Preload");
         InvokeStaticMethod(_patchType, "Patch");

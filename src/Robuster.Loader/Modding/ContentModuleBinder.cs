@@ -3,15 +3,13 @@ using System.Runtime.Loader;
 using System.Text.Json;
 using Robuster.Modding.Analysis;
 using Robuster.Modding.Injection;
+using Robuster.Modding.Stealth;
 
 namespace Robuster.Loader.Modding;
 
-/// <summary>
-/// After Robust finishes its own content modules, feeds armed patch DLLs through
-/// LoadGameAssembly so GameClient subclasses actually start with the engine.
-/// </summary>
 internal static class ContentModuleBinder
 {
+    private static readonly HashSet<Assembly> InitializedEntries = [];
     private static int _bound;
     private static IReadOnlyList<string> _payloads = [];
     private static bool _resolverHooked;
@@ -22,6 +20,7 @@ internal static class ContentModuleBinder
         _payloads = AssemblyLoadOrder.Sort(payloadPaths.Where(File.Exists).Select(Path.GetFullPath));
         ContentPackGate.SetSearchDirectories(CompanionAssemblies.SearchDirectories(_payloads));
 
+        using var _ = AssemblyLoadSilencer.Suppress();
         HookDefaultContext();
         WarmSidecars();
 
@@ -49,6 +48,15 @@ internal static class ContentModuleBinder
             return;
         }
 
+        using var scope = AssemblyLoadSilencer.Suppress(global: true);
+
+        void OnDuringBindLoad(object? _, AssemblyLoadEventArgs args)
+        {
+            StealthManager.RegisterHiddenAssembly(args.LoadedAssembly);
+            SeditionBridge.Bind(args.LoadedAssembly);
+        }
+
+        AppDomain.CurrentDomain.AssemblyLoad += OnDuringBindLoad;
         try
         {
             ContentPackGate.WireAssemblyLookups(modLoader);
@@ -58,24 +66,38 @@ internal static class ContentModuleBinder
             Console.WriteLine("[LOADER] Could not attach content-pack lookups: " + FirstLine(ex.Message));
         }
 
-        foreach (var path in _payloads)
+        try
         {
-            var name = Path.GetFileName(path);
-            try
+            foreach (var path in _payloads)
             {
-                if (!ContentPackGate.TryFeedDiskAssembly(modLoader, path))
+                var name = Path.GetFileName(path);
+                try
                 {
-                    Console.WriteLine("[LOADER] ModLoader.LoadGameAssembly was not found for " + name);
-                    continue;
-                }
+                    var preloadedAsm = Assembly.LoadFrom(path);
+                    StealthManager.RegisterHiddenAssembly(preloadedAsm);
+                    SeditionBridge.Bind(preloadedAsm);
 
-                Console.WriteLine("[LOADER] Side-loaded " + name);
+                    if (!ContentPackGate.TryFeedDiskAssembly(modLoader, path))
+                    {
+                        Console.WriteLine("[LOADER] ModLoader.LoadGameAssembly was not found for " + name);
+                        continue;
+                    }
+
+                    if (InitializedEntries.Add(preloadedAsm))
+                        SeditionBridge.TryInvokeSubverterEntry(preloadedAsm);
+
+                    Console.WriteLine("[LOADER] Side-loaded " + name);
+                }
+                catch (Exception ex)
+                {
+                    var inner = ex is TargetInvocationException { InnerException: { } cause } ? cause : ex;
+                    Console.WriteLine($"[LOADER] Failed {name}: {inner.GetType().Name}: {FirstLine(inner.Message)}");
+                }
             }
-            catch (Exception ex)
-            {
-                var inner = ex is TargetInvocationException { InnerException: { } cause } ? cause : ex;
-                Console.WriteLine($"[LOADER] Failed {name}: {inner.GetType().Name}: {FirstLine(inner.Message)}");
-            }
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.AssemblyLoad -= OnDuringBindLoad;
         }
     }
 
@@ -104,7 +126,9 @@ internal static class ContentModuleBinder
         {
             try
             {
-                Assembly.LoadFrom(sidecar);
+                var asm = Assembly.LoadFrom(sidecar);
+                StealthManager.RegisterHiddenAssembly(asm);
+                SeditionBridge.Bind(asm);
                 Console.WriteLine("[LOADER] Warmed sidecar " + Path.GetFileName(sidecar));
             }
             catch (Exception ex)

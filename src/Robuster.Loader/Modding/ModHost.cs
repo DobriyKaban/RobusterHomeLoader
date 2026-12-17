@@ -53,6 +53,7 @@ public class ModHost
 
             if (HasActiveMods || hasResourcePacks)
             {
+                StealthManager.RegisterInfrastructureAssemblies();
                 StealthManager.RegisterHiddenAssembly(typeof(ModHost).Assembly);
                 StealthManager.RegisterHiddenAssembly(typeof(Harmony).Assembly);
                 SentryPatcher.PatchStealth(Harmony);
@@ -83,17 +84,19 @@ public class ModHost
                 }
             }
         }
-        catch (Exception ex)
+        finally
         {
-            _logger.Error(ex, "Failed to initialize ModHost from config");
+            EnvironmentScrubber.Consume("ROBUSTER_CONFIG_PATH");
         }
     }
 
     public void OnEngineLoaded()
     {
-        if (_runtimeMods.Count == 0) return;
+        if (!HasActiveMods) return;
 
         SentryPatcher.PatchEngineStealth(Harmony, SharedAssembly);
+
+        if (_runtimeMods.Count == 0) return;
 
         var context = new ModContext(_clientAssembly, SharedAssembly, Harmony, _logger);
         foreach (var mod in _runtimeMods)
