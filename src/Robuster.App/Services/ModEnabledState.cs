@@ -7,6 +7,35 @@ namespace Robuster.App.Services;
 public static class ModEnabledState
 {
     private const string Key = "mods.enabled";
+    private const string InjectionModeKey = "mods.injectionMode";
+    private const string PreloadModeValue = "preload";
+    private const string RuntimeModeValue = "runtime";
+
+    public static bool IsRuntimeInjectionMode(ConfigRepository? config)
+    {
+        if (config == null) return false;
+        try
+        {
+            var value = config.GetValueAsync(InjectionModeKey, PreloadModeValue).GetAwaiter().GetResult();
+            return string.Equals(value, RuntimeModeValue, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void SaveInjectionMode(ConfigRepository? config, bool isRuntime)
+    {
+        if (config == null) return;
+        try
+        {
+            config.SetValueAsync(InjectionModeKey, isRuntime ? RuntimeModeValue : PreloadModeValue).GetAwaiter().GetResult();
+        }
+        catch
+        {
+        }
+    }
 
     public static HashSet<string>? Load(ConfigRepository config)
     {
@@ -41,7 +70,6 @@ public static class ModEnabledState
         }
         catch
         {
-            // A failed settings write must not break the mods page.
         }
     }
 }

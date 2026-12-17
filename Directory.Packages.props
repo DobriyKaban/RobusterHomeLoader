@@ -32,8 +32,9 @@
     <PackageVersion Include="SharpZstd.Interop" Version="1.5.2-beta2" />
 
     <!-- Audio -->
-    <PackageVersion Include="NAudio" Version="2.2.1" />
-    <PackageVersion Include="NAudio.Vorbis" Version="1.5.0" />
+    <PackageVersion Include="OpenTK.Audio.OpenAL" Version="4.9.4" />
+    <PackageVersion Include="NVorbis" Version="0.10.4" />
+    <PackageVersion Include="Robust.Natives.OpenAL" Version="0.2.1-openal1.24.3" />
 
     <!-- Logging -->
     <PackageVersion Include="Serilog" Version="4.2.0" />

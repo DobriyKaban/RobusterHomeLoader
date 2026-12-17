@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.AddonsView"
+             x:DataType="vm:AddonsViewModel">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="7" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="secondary" Padding="9,5" Command="{Binding OpenFolderCommand}" ToolTip.Tip="Открыть папку аддонов">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                        <TextBlock Text="{DynamicResource addons.folder}" FontSize="11" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="secondary" Padding="9,5" Command="{Binding RescanAsyncCommand}" ToolTip.Tip="Найти новые DLL в папке аддонов">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ui:VectorIcon Kind="refresh" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                        <TextBlock Text="{DynamicResource addons.rescan}" FontSize="11" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="notice" Margin="0,0,0,10" Padding="12,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ui:VectorIcon Kind="info" Width="13" Height="13" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" />
+                <TextBlock Classes="subtitle" Text="{DynamicResource addons.hint}" TextWrapping="Wrap" FontSize="11" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Classes="panel" Padding="0" ClipToBounds="True">
+            <Panel>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding LoadFailures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Classes="notice error" Margin="10,10,10,0" Padding="10,6">
+                                        <TextBlock Text="{Binding}" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource Danger}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AddonItemViewModel">
+                                    <Border Classes="rowCard modCard" Classes.modActive="{Binding IsInitialized}" Padding="14,10">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Button Classes="rowSelect" Command="{Binding ToggleEnabledCommand}"
+                                                    ToolTip.Tip="Кликните, чтобы включить или остановить аддон">
+                                                <Grid ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
+                                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Accent}"
+                                                            IsVisible="{Binding IsInitialized}"
+                                                            HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="-14,-10,11,-10" />
+                                                    <Border Grid.Column="1" Classes="iconTile" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <ui:VectorIcon Kind="brush" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" />
+                                                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                                                <TextBlock Classes="num" Text="{Binding Version, StringFormat='v{0}'}" FontSize="9.5" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding Author, StringFormat='· {0}'}" FontSize="10.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Description}" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="4" Padding="6,1">
+                                                                <TextBlock Text="{Binding ContributionsDisplay}" FontSize="9.5" Foreground="{DynamicResource AccentInk}" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding StatusLine}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                <Button Classes="cyberTrigger" Classes.armed="{Binding IsInitialized}"
+                                                        Command="{Binding ToggleEnabledCommand}"
+                                                        ToolTip.Tip="Кликните для переключения статуса аддона">
+                                                    <Border Classes="cyberCapsule" Padding="10,5" CornerRadius="6">
+                                                        <Grid ColumnDefinitions="Auto,Auto">
+                                                            <Border Classes="cyberLed" Width="6" Height="6" CornerRadius="3" />
+                                                            <TextBlock Grid.Column="1" Classes="cyberLabel" Text="{Binding StateDisplay}" FontSize="9.5" Margin="5,0,0,0" />
+                                                        </Grid>
+                                                    </Border>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border IsVisible="{Binding !Items.Count}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="10" Padding="22,18" Margin="16" MaxWidth="360">
+                    <StackPanel Spacing="9" HorizontalAlignment="Center">
+                        <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource AccentTintBg}" HorizontalAlignment="Center">
+                            <ui:VectorIcon Kind="brush" Width="17" Height="17" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{DynamicResource addons.emptyTitle}" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" />
+                        <TextBlock Classes="subtitle" Text="{DynamicResource addons.emptyText}" TextAlignment="Center" FontSize="11" TextWrapping="Wrap" />
+                        <Button Classes="primary" Content="{DynamicResource addons.openFolder}" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+            </Panel>
+        </Border>
+    </Grid>
+</UserControl>

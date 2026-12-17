@@ -28,8 +28,24 @@
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Sinks.Console" />
     <PackageReference Include="Serilog.Sinks.File" />
-    <PackageReference Include="NAudio" />
-    <PackageReference Include="NAudio.Vorbis" />
+    <PackageReference Include="OpenTK.Audio.OpenAL" />
+    <PackageReference Include="NVorbis" />
+    <PackageReference Include="Robust.Natives.OpenAL" />
   </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Robuster.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\injector\target\release\bootstrap.dll')">
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\injector\target\release\bootstrap.dll" Link="injector\bootstrap.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\injector\target\release\Payload.HotReload.dll" Link="injector\Payload.HotReload.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\injector\target\release\Payload.HotReload.deps.json" Link="injector\Payload.HotReload.deps.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildProjectDirectory)\..\..\..\injector\target\release\Payload.HotReload.runtimeconfig.json" Link="injector\Payload.HotReload.runtimeconfig.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CopyInjectorArtifacts" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\injector\target\release\bootstrap.dll')">
+    <Copy SourceFiles="$(OutDir)0Harmony.dll" DestinationFolder="$(OutDir)injector" SkipUnchangedFiles="true" Condition="Exists('$(OutDir)0Harmony.dll')" />
+  </Target>
 
 </Project>

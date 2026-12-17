@@ -129,4 +129,20 @@ public class EnginePipelineTests
         var (cachedId, _) = await contentManager.EnsureContentDownloadedAsync(serverInfo.Build, null, cts.Token);
         Assert.Equal(versionId, cachedId);
     }
+
+    [Fact]
+    public void ResolveAuthServerUrl_Ends_With_Slash()
+    {
+        var url = GameLauncher.ResolveAuthServerUrl();
+        Assert.EndsWith("/", url);
+        Assert.Equal("https://auth.spacestation14.com/", url);
+    }
+
+    [Fact]
+    public void ResolveConnectAddress_Resolves_Fallback_Udp_Uri()
+    {
+        Assert.Equal("udp://custom.example:7777/", GameLauncher.ResolveConnectAddress("udp://custom.example:7777/", "ss14s://spacestories.club/core"));
+        Assert.Equal("udp://spacestories.club:1212/", GameLauncher.ResolveConnectAddress("", "ss14s://spacestories.club/core"));
+        Assert.Equal("udp://spacestories.club:2121/", GameLauncher.ResolveConnectAddress(null, "ss14://spacestories.club:2121/sector"));
+    }
 }

@@ -26,11 +26,13 @@ public class ModManager
             var scanIssues = new List<ModDiscoveryIssue>();
             var files = CollectModFiles(directories, comparer, scanIssues);
 
-            if (Fingerprint(directories, files) == _lastFingerprint)
+            var fingerprint = Fingerprint(directories, files);
+            if (fingerprint == _lastFingerprint)
             {
                 ScannedAssemblies = files.Count;
                 return;
             }
+            _lastFingerprint = fingerprint;
 
             _mods.Clear();
             _issues.Clear();

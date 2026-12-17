@@ -21,6 +21,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        Loc.ApplyToResources();
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -33,6 +34,7 @@ public partial class App : Application
         Loc.SetLanguage(config.GetValueAsync("ui.language", Loc.Russian).GetAwaiter().GetResult());
         ThemeManager.Init(config);
         ParticleSettings.Init(config);
+        ThemeManager.AttachEventBus(Services.GetRequiredService<EventBus>());
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -59,10 +61,15 @@ public partial class App : Application
         services.AddSingleton<EngineManager>();
         services.AddSingleton<ContentManager>();
         services.AddSingleton<GameLauncher>();
+        services.AddSingleton<RuntimeInjectorService>();
 
         // Extensibility
         services.AddSingleton<EventBus>();
-        services.AddSingleton<PluginManager>();
+        services.AddSingleton<LauncherShell>();
+        services.AddSingleton<Extensibility.ILauncherShell>(sp => sp.GetRequiredService<LauncherShell>());
+        services.AddSingleton<Extensibility.IAddonStateStore, AddonStateStore>();
+        services.AddSingleton(sp => new AddonManager(sp, sp.GetRequiredService<EventBus>(), sp.GetRequiredService<LauncherShell>(),
+            sp.GetRequiredService<Extensibility.IAddonStateStore>(), Robuster.Core.Paths.LauncherPaths.DirAddonData));
 
         // ViewModels
         services.AddSingleton<MainWindowViewModel>();

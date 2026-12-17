@@ -103,4 +103,32 @@ public partial class ToolsView : UserControl
 
         await _decompile.ExportVersionToAsync(folder[0].Path.LocalPath);
     }
+
+    private async void CopySelectedFilePath_Click(object? sender, RoutedEventArgs e)
+    {
+        var path = _decompile?.SelectedFile?.Path;
+        if (!string.IsNullOrEmpty(path) && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(path);
+    }
+
+    private async void CopyPreviewText_Click(object? sender, RoutedEventArgs e)
+    {
+        var text = _decompile?.PreviewText;
+        if (!string.IsNullOrEmpty(text) && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(text);
+    }
+
+    private async void CopyCredentialsToken_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ToolsViewModel vm && vm.Credentials.SelectedAccount?.Account.Token is { } token
+            && !string.IsNullOrEmpty(token) && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(token);
+    }
+
+    private async void CopyCredentialsPassword_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is ToolsViewModel vm && vm.Credentials.SelectedAccount?.Account.SavedPassword is { } pwd
+            && !string.IsNullOrEmpty(pwd) && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(pwd);
+    }
 }

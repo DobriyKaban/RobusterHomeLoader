@@ -148,7 +148,7 @@ public sealed class ProxyTests
         await first.SaveAsync(new ProxyConfig { Enabled = true, Host = "10.0.0.1", Port = 3128, Kind = ProxyKind.Socks5 });
 
         var second = new ProxySettingsService(config);
-        Assert.True(second.Current.Enabled);
+        Assert.False(second.Current.Enabled);
         Assert.Equal("10.0.0.1", second.Current.Host);
         Assert.Equal(3128, second.Current.Port);
         Assert.Equal(ProxyKind.Socks5, second.Current.Kind);

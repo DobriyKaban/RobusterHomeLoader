@@ -93,5 +93,55 @@ public class DatabaseService : IDisposable
         return conn;
     }
 
+    public async Task<int> ExecuteAsync(string sql, params (string Name, object? Value)[] args)
+    {
+        await using var conn = await CreateConnectionAsync();
+        await using var cmd = conn.CreateCommand();
+        Prepare(cmd, sql, args);
+        return await cmd.ExecuteNonQueryAsync();
+    }
+
+    public async Task<object?> ScalarAsync(string sql, params (string Name, object? Value)[] args)
+    {
+        await using var conn = await CreateConnectionAsync();
+        await using var cmd = conn.CreateCommand();
+        Prepare(cmd, sql, args);
+        return await cmd.ExecuteScalarAsync();
+    }
+
+    public async Task<List<T>> QueryAsync<T>(string sql, Func<SqliteDataReader, T> read, params (string Name, object? Value)[] args)
+    {
+        await using var conn = await CreateConnectionAsync();
+        await using var cmd = conn.CreateCommand();
+        Prepare(cmd, sql, args);
+
+        var rows = new List<T>();
+        await using var reader = await cmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) rows.Add(read(reader));
+        return rows;
+    }
+
+    public async Task TransactionAsync(params (string Sql, (string Name, object? Value)[] Args)[] steps)
+    {
+        await using var conn = await CreateConnectionAsync();
+        await using var tx = conn.BeginTransaction();
+
+        foreach (var (sql, args) in steps)
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.Transaction = tx;
+            Prepare(cmd, sql, args);
+            await cmd.ExecuteNonQueryAsync();
+        }
+
+        await tx.CommitAsync();
+    }
+
     public void Dispose() => SqliteConnection.ClearAllPools();
+
+    private static void Prepare(SqliteCommand cmd, string sql, (string Name, object? Value)[] args)
+    {
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args) cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
+    }
 }

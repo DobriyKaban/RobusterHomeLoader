@@ -11,50 +11,102 @@
             </ResourceDictionary.MergedDictionaries>
             <av:CubicEaseOut x:Key="SmoothEase" />
             <av:ElasticEaseOut x:Key="SpringEase" />
-            <Color x:Key="SoulTint">#BCA0EE</Color>
-            <x:Double x:Key="SoulOpacity">1.0</x:Double>
+            <Color x:Key="SoulTint">#5EEAD4</Color>
+            <x:Double x:Key="SoulOpacity">0.70</x:Double>
             <FontFamily x:Key="AppFont">avares://Robuster.App/Assets/Fonts#IBM Plex Sans</FontFamily>
-            <SolidColorBrush x:Key="BgBase" Color="#09080E" />
-            <SolidColorBrush x:Key="Card" Color="#131019" />
-            <SolidColorBrush x:Key="CardHover" Color="#191421" />
-            <SolidColorBrush x:Key="Inset" Color="#1C1725" />
-            <SolidColorBrush x:Key="InsetHover" Color="#241D30" />
-            <SolidColorBrush x:Key="Field" Color="#0F0C15" />
-            <SolidColorBrush x:Key="BorderSubtle" Color="#2B2335" />
-            <SolidColorBrush x:Key="BorderDefault" Color="#40334F" />
-            <SolidColorBrush x:Key="BorderStrong" Color="#6B577F" />
-            <SolidColorBrush x:Key="TextPrimary" Color="#F1ECF8" />
-            <SolidColorBrush x:Key="TextSecondary" Color="#BEB2CD" />
-            <SolidColorBrush x:Key="TextDim" Color="#AA9BBE" />
-            <SolidColorBrush x:Key="TextFaint" Color="#9A8CAA" />
-            <SolidColorBrush x:Key="Accent" Color="#7752B8" />
-            <SolidColorBrush x:Key="AccentHover" Color="#8761C8" />
-            <SolidColorBrush x:Key="AccentActive" Color="#66439F" />
-            <SolidColorBrush x:Key="AccentInk" Color="#BCA0EE" />
-            <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="AccentDimBorder" Color="#775697" />
-            <SolidColorBrush x:Key="AccentSoftBorder" Color="#49305E" />
-            <SolidColorBrush x:Key="AccentTintBg" Color="#21172F" />
-            <SolidColorBrush x:Key="FocusBorder" Color="#BE9CF4" />
-            <SolidColorBrush x:Key="SelBg" Color="#231932" />
-            <SolidColorBrush x:Key="SelBorder" Color="#9D75D7" />
-            <SolidColorBrush x:Key="Good" Color="#97D8BA" />
-            <SolidColorBrush x:Key="GoodBg" Color="#15261F" />
-            <SolidColorBrush x:Key="GoodBorder" Color="#304E40" />
-            <SolidColorBrush x:Key="Warn" Color="#E0BE83" />
-            <SolidColorBrush x:Key="WarnBg" Color="#2B2318" />
-            <SolidColorBrush x:Key="WarnBorder" Color="#55442A" />
-            <SolidColorBrush x:Key="Danger" Color="#E592AB" />
-            <SolidColorBrush x:Key="DangerBg" Color="#2C1821" />
-            <SolidColorBrush x:Key="DangerBorder" Color="#633548" />
-            <SolidColorBrush x:Key="DangerFill" Color="#994361" />
-            <SolidColorBrush x:Key="Rail" Color="#0F0C15" />
-            <SolidColorBrush x:Key="RailHover" Color="#21172D" />
-            <SolidColorBrush x:Key="RailSelected" Color="#30213F" />
-            <SolidColorBrush x:Key="RailText" Color="#F1ECF8" />
-            <SolidColorBrush x:Key="RailMuted" Color="#AFA0C3" />
-            <SolidColorBrush x:Key="RailBorder" Color="#30253D" />
-            <SolidColorBrush x:Key="Brass" Color="#C2A4F1" />
+            <FontFamily x:Key="DigitFont">avares://Robuster.App/Assets/Fonts#NType 82</FontFamily>
+            <FontFamily x:Key="LogoFont">avares://Robuster.App/Assets/Fonts#Space Grotesk</FontFamily>
+
+            <SolidColorBrush x:Key="BgBase" Color="#06080D" />
+            <SolidColorBrush x:Key="Card" Color="#111622" />
+            <SolidColorBrush x:Key="CardHover" Color="#171E2E" />
+            <SolidColorBrush x:Key="Inset" Color="#080B11" />
+            <SolidColorBrush x:Key="InsetHover" Color="#171E2E" />
+            <SolidColorBrush x:Key="Field" Color="#080B11" />
+            <SolidColorBrush x:Key="TextBoxBg" Color="#080B11" />
+            <SolidColorBrush x:Key="BorderSubtle" Color="#1C2231" />
+            <SolidColorBrush x:Key="BorderDefault" Color="#2B344A" />
+            <SolidColorBrush x:Key="BorderStrong" Color="#475573" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#E8ECF4" />
+            <SolidColorBrush x:Key="TextSecondary" Color="#949DB2" />
+            <SolidColorBrush x:Key="TextDim" Color="#7D869E" />
+            <SolidColorBrush x:Key="TextFaint" Color="#626A80" />
+            <SolidColorBrush x:Key="Accent" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="AccentHover" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="AccentActive" Color="#2E5A54" />
+            <SolidColorBrush x:Key="AccentInk" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="OnAccent" Color="#04110E" />
+            <SolidColorBrush x:Key="AccentDimBorder" Color="#377B72" />
+            <SolidColorBrush x:Key="AccentSoftBorder" Color="#2E5A54" />
+            <SolidColorBrush x:Key="AccentTintBg" Color="#152526" />
+            <SolidColorBrush x:Key="FocusBorder" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="SelBg" Color="#152526" />
+            <SolidColorBrush x:Key="SelBorder" Color="#2E5A54" />
+            <SolidColorBrush x:Key="Good" Color="#4ADE80" />
+            <SolidColorBrush x:Key="GoodBg" Color="#10241A" />
+            <SolidColorBrush x:Key="GoodBorder" Color="#25543A" />
+            <SolidColorBrush x:Key="Warn" Color="#F5B453" />
+            <SolidColorBrush x:Key="WarnBg" Color="#271E12" />
+            <SolidColorBrush x:Key="WarnBorder" Color="#564123" />
+            <SolidColorBrush x:Key="Danger" Color="#FB7185" />
+            <SolidColorBrush x:Key="DangerBg" Color="#2A151D" />
+            <SolidColorBrush x:Key="DangerBorder" Color="#632E41" />
+            <SolidColorBrush x:Key="DangerFill" Color="#B93F58" />
+            <SolidColorBrush x:Key="Rail" Color="#0B0E15" />
+            <SolidColorBrush x:Key="RailHover" Color="#111622" />
+            <SolidColorBrush x:Key="RailSelected" Color="#152526" />
+            <SolidColorBrush x:Key="RailText" Color="#E8ECF4" />
+            <SolidColorBrush x:Key="RailMuted" Color="#949DB2" />
+            <SolidColorBrush x:Key="RailBorder" Color="#1C2231" />
+            <SolidColorBrush x:Key="Brass" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="TransparentCard" Color="#00171E2E" />
+            <SolidColorBrush x:Key="TransparentRail" Color="#00111622" />
+            <SolidColorBrush x:Key="TransparentDanger" Color="#00E55676" />
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#171E2E" />
+            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#080B11" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#111622" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#080B11" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#152526" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#152526" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#152526" />
+
+            <RadialGradientBrush x:Key="GlowBrush" Center="50%,15%" GradientOrigin="50%,15%" RadiusX="0.54" RadiusY="0.54">
+                <GradientStop Offset="0" Color="#285EEAD4" />
+                <GradientStop Offset="0.5" Color="#0C5EEAD4" />
+                <GradientStop Offset="1" Color="#005EEAD4" />
+            </RadialGradientBrush>
+
+            <LinearGradientBrush x:Key="HeroWash" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#14262A" />
+                <GradientStop Offset="0.55" Color="#0E1420" />
+                <GradientStop Offset="1" Color="#0A0D15" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#2E5A54" />
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="SliderTrackFill" Color="#1C2231" />
+            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#2B344A" />
+            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#2B344A" />
+
+            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#5EEAD4" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#8CF5E4" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2E5A54" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2E5A54" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#04110E" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#04110E" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#E8ECF4" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#080B11" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#2B344A" />
+            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#111622" />
+            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#2E5A54" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#949DB2" />
+            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#E8ECF4" />
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
@@ -67,23 +119,27 @@
         <Style Selector="Window">
             <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="Background" Value="{DynamicResource BgBase}" />
         </Style>
         <Style Selector="UserControl">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
         </Style>
         <Style Selector="TextBlock.pageTitle">
             <Setter Property="FontSize" Value="22" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="LetterSpacing" Value="-0.3" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         </Style>
         <Style Selector="Window.compact TextBlock.pageTitle">
             <Setter Property="FontSize" Value="19" />
         </Style>
         <Style Selector="TextBlock.subtitle">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="LineHeight" Value="17" />
         </Style>
@@ -93,20 +149,56 @@
         </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         </Style>
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="1.05" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaint}" />
+        </Style>
+        <Style Selector="TextBlock.tech">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+        </Style>
+        <Style Selector="TextBlock.num">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+        </Style>
+        <Style Selector="TextBlock.kpi">
+            <Setter Property="FontFamily" Value="{DynamicResource DigitFont}" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="LetterSpacing" Value="0.6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="TextBlock.code">
+            <Setter Property="FontFamily" Value="{DynamicResource LogoFont}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="LetterSpacing" Value="0.7" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaint}" />
+        </Style>
+        <Style Selector="TextBlock.logo">
+            <Setter Property="FontFamily" Value="{DynamicResource LogoFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+
         <Style Selector="ContextMenu">
             <Setter Property="Background" Value="{DynamicResource Card}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="4" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="MenuItem">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="Padding" Value="9,6" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="FontSize" Value="12" />
@@ -119,27 +211,35 @@
         <Style Selector="MenuItem:pressed">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
         </Style>
-        <Style Selector="Border.card">
+
+        <Style Selector="Border.card, Border.panel">
             <Setter Property="Background" Value="{DynamicResource Card}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16,14" />
         </Style>
-        <Style Selector="Window.compact Border.card">
-            <Setter Property="Padding" Value="14,11" />
+        <Style Selector="Window.compact Border.card, Window.compact Border.panel">
+            <Setter Property="Padding" Value="13,11" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="9,4" />
         </Style>
         <Style Selector="Border.rowCard">
-            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="Background" Value="{DynamicResource TransparentCard}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Padding" Value="12,8" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.16" />
-                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
-                    <ThicknessTransition Property="BorderThickness" Duration="0:0:0.2" Easing="{StaticResource SmoothEase}" />
-                    <ThicknessTransition Property="Padding" Duration="0:0:0.2" Easing="{StaticResource SmoothEase}" />
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                    <ThicknessTransition Property="BorderThickness" Duration="0:0:0.18" Easing="{StaticResource SmoothEase}" />
+                    <ThicknessTransition Property="Padding" Duration="0:0:0.18" Easing="{StaticResource SmoothEase}" />
                 </Transitions>
             </Setter>
         </Style>
@@ -150,33 +250,32 @@
             <Setter Property="Background" Value="{DynamicResource SelBg}" />
             <Setter Property="BorderBrush" Value="{DynamicResource SelBorder}" />
             <Setter Property="BorderThickness" Value="3,0,0,1" />
-            <Setter Property="Padding" Value="11,10,14,10" />
+            <Setter Property="Padding" Value="9,8,12,8" />
         </Style>
         <Style Selector="Window.compact Border.rowCard">
-            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Padding" Value="10,7" />
         </Style>
         <Style Selector="Window.compact Border.rowCard.selected">
-            <Setter Property="Padding" Value="7,8,10,8" />
+            <Setter Property="Padding" Value="7,7,10,7" />
         </Style>
         <Style Selector="Border.rowCard.modCard">
             <Setter Property="Padding" Value="11,8" />
         </Style>
         <Style Selector="Border.rowCard.modActive">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
         </Style>
         <Style Selector="Border.rowCard.modConflict">
-            <Setter Property="Background" Value="#23131A" />
-            <Setter Property="BorderBrush" Value="#6B2E42" />
+            <Setter Property="Background" Value="{DynamicResource DangerBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBorder}" />
         </Style>
         <Style Selector="Border.rowCard.modCard.selected">
             <Setter Property="Background" Value="{DynamicResource SelBg}" />
             <Setter Property="BorderBrush" Value="{DynamicResource SelBorder}" />
             <Setter Property="BorderThickness" Value="3,0,0,1" />
-            <Setter Property="Padding" Value="9,8,11,8" />
+            <Setter Property="Padding" Value="8,8,11,8" />
         </Style>
 
-        <!-- Cyber Trigger Capsule Button -->
         <Style Selector="Button.cyberTrigger">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -187,11 +286,17 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Button.cyberTrigger Border.cyberCapsule">
-            <Setter Property="Background" Value="#120E19" />
-            <Setter Property="BorderBrush" Value="#31263D" />
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Button.cyberTrigger:pointerover Border.cyberCapsule">
             <Setter Property="Background" Value="{DynamicResource InsetHover}" />
@@ -200,127 +305,218 @@
         <Style Selector="Button.cyberTrigger.armed Border.cyberCapsule">
             <Setter Property="Background" Value="{DynamicResource SelBg}" />
             <Setter Property="BorderBrush" Value="{DynamicResource SelBorder}" />
-            <Setter Property="BoxShadow" Value="0 0 10 1 #3E7947BE" />
         </Style>
         <Style Selector="Button.cyberTrigger:pointerover.armed Border.cyberCapsule">
             <Setter Property="Background" Value="{DynamicResource CardHover}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SelBorder}" />
-            <Setter Property="BoxShadow" Value="0 0 14 2 #5E8955D0" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
         </Style>
         <Style Selector="Border.cyberLed">
             <Setter Property="Width" Value="6" />
             <Setter Property="Height" Value="6" />
             <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Background" Value="#4A3F56" />
+            <Setter Property="Background" Value="{DynamicResource TextFaint}" />
             <Setter Property="Margin" Value="0,0,7,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Button.cyberTrigger.armed Border.cyberLed">
-            <Setter Property="Background" Value="{DynamicResource AccentInk}" />
-            <Setter Property="BoxShadow" Value="0 0 8 2 #BCA0EE" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
         </Style>
         <Style Selector="TextBlock.cyberLabel">
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#7E7292" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.cyberTrigger.armed TextBlock.cyberLabel">
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
         </Style>
+
         <Style Selector="Border.tile">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="8" />
         </Style>
         <Style Selector="Border.iconTile">
             <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
         <Style Selector="Border.notice">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
         </Style>
         <Style Selector="Border.notice.error">
-            <Setter Property="Background" Value="{StaticResource DangerBg}" />
-            <Setter Property="BorderBrush" Value="{StaticResource DangerBorder}" />
+            <Setter Property="Background" Value="{DynamicResource DangerBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBorder}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="Border.notice.success">
-            <Setter Property="Background" Value="{StaticResource GoodBg}" />
-            <Setter Property="BorderBrush" Value="{StaticResource GoodBorder}" />
+            <Setter Property="Background" Value="{DynamicResource GoodBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GoodBorder}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
+
         <Style Selector="Button">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="12,7" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
-        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect)">
+        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect):not(.assistantFab)">
             <Setter Property="RenderTransformOrigin" Value="50%,50%" />
             <Setter Property="RenderTransform" Value="scale(1)" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.34" Easing="{StaticResource SpringEase}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="{StaticResource SmoothEase}" />
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect):pointerover">
-            <Setter Property="RenderTransform" Value="scale(1.02)" />
+        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect):not(.assistantFab):pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.015)" />
         </Style>
-        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect):pressed">
-            <Setter Property="RenderTransform" Value="scale(0.955)" />
+        <Style Selector="Button:not(.navItem):not(.winBtn):not(.accountButton):not(.rowSelect):not(.assistantFab):pressed">
+            <Setter Property="RenderTransform" Value="scale(0.965)" />
+        </Style>
+
+        <Style Selector="Button.sidebarCard">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="9,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="Button.sidebarCard /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.08" Easing="{StaticResource SmoothEase}" />
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
                 </Transitions>
             </Setter>
         </Style>
+        <Style Selector="Button.sidebarCard:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+        </Style>
+
+        <Style Selector="Button.kpiCard">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="Button.kpiCard /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.kpiCard:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+        </Style>
+
         <Style Selector="Button.primary, Button.miniPrimary">
             <Setter Property="Background" Value="{DynamicResource Accent}" />
-            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
             <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.primary /template/ ContentPresenter, Button.miniPrimary /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Button.primary:pointerover /template/ ContentPresenter, Button.miniPrimary:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentHover}" />
-            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
         </Style>
         <Style Selector="Button.primary:pressed /template/ ContentPresenter, Button.miniPrimary:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AccentActive}" />
-            <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
+        </Style>
+        <Style Selector="Button.primary:disabled, Button.miniPrimary:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
         </Style>
         <Style Selector="Button.primary:disabled /template/ ContentPresenter, Button.miniPrimary:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="Foreground" Value="{StaticResource TextDim}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextDim}" />
         </Style>
         <Style Selector="Button.miniPrimary">
             <Setter Property="Padding" Value="8,5" />
             <Setter Property="FontSize" Value="11" />
         </Style>
         <Style Selector="Button.secondary">
-            <Setter Property="Background" Value="{DynamicResource Card}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Background" Value="{DynamicResource TransparentCard}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
+        <Style Selector="Button.secondary /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentCard}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.secondary:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
         <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource CardHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+        </Style>
+        <Style Selector="Button.secondary:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
         </Style>
         <Style Selector="Button.ghost, Button.starButton, Button.liteGhost">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource TransparentCard}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="Padding" Value="8,5" />
+        </Style>
+        <Style Selector="Button.ghost /template/ ContentPresenter, Button.starButton /template/ ContentPresenter, Button.liteGhost /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentCard}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.14" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.ghost:pointerover, Button.starButton:pointerover, Button.liteGhost:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
         </Style>
         <Style Selector="Button.ghost:pointerover /template/ ContentPresenter, Button.starButton:pointerover /template/ ContentPresenter, Button.liteGhost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHover}" />
+        </Style>
+        <Style Selector="Button.ghost:pressed /template/ ContentPresenter, Button.starButton:pressed /template/ ContentPresenter, Button.liteGhost:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
         </Style>
         <Style Selector="Button.rowSelect">
             <Setter Property="FontWeight" Value="Normal" />
@@ -330,103 +526,115 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
         </Style>
-        <Style Selector="Button.rowSelect:pointerover /template/ ContentPresenter, Button.rowSelect:pressed /template/ ContentPresenter">
+        <Style Selector="Button.rowSelect:pointerover /template/ ContentPresenter, Button.rowSelect:pressed /template/ ContentPresenter, Button.rowSelect:focus /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Button.dangerGhost">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+            <Setter Property="Background" Value="{DynamicResource TransparentDanger}" />
+            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="Padding" Value="8,5" />
         </Style>
-        <Style Selector="Button.dangerGhost:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerBg}" />
-            <Setter Property="Foreground" Value="{StaticResource Danger}" />
+        <Style Selector="Button.dangerGhost /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentDanger}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.14" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.dangerGhost:pointerover /template/ ContentPresenter, Button.dangerGhost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBg}" />
         </Style>
         <Style Selector="Button.danger">
-            <Setter Property="Background" Value="{StaticResource DangerFill}" />
+            <Setter Property="Background" Value="{DynamicResource DangerFill}" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#AC5072" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#CD4B67" />
+        </Style>
+        <Style Selector="Button.secondary:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
         </Style>
         <Style Selector="Button.secondary:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource CardHover}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
-            <Setter Property="Foreground" Value="{StaticResource TextDim}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextDim}" />
         </Style>
         <Style Selector="Button.ghost:disabled /template/ ContentPresenter, Button.starButton:disabled /template/ ContentPresenter, Button.liteGhost:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextFaint}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFaint}" />
         </Style>
         <Style Selector="Button.ghost:disabled, Button.starButton:disabled, Button.liteGhost:disabled">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
         <Style Selector="Button:focus-visible /template/ ContentPresenter">
             <Setter Property="BorderBrush" Value="{DynamicResource FocusBorder}" />
-            <Setter Property="BorderThickness" Value="2" />
-        </Style>
-        <Style Selector="ToggleButton.chip">
-            <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
-            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+
+        <Style Selector="ToggleButton.chip">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="CornerRadius" Value="999" />
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="10,4" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="RenderTransformOrigin" Value="50%,50%" />
-        </Style>
-        <Style Selector="ToggleButton.chip:checked">
-            <Style.Animations>
-                <Animation Duration="0:0:0.26" FillMode="Forward" Easing="{StaticResource SmoothEase}">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="ScaleTransform.ScaleX" Value="1" />
-                        <Setter Property="ScaleTransform.ScaleY" Value="1" />
-                    </KeyFrame>
-                    <KeyFrame Cue="40%">
-                        <Setter Property="ScaleTransform.ScaleX" Value="1.08" />
-                        <Setter Property="ScaleTransform.ScaleY" Value="1.08" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="ScaleTransform.ScaleX" Value="1" />
-                        <Setter Property="ScaleTransform.ScaleY" Value="1" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Inset}" />
-        </Style>
-        <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Card}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
-        </Style>
-        <Style Selector="ToggleButton.switch">
-            <Setter Property="Width" Value="36" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Background" Value="#3A3740" />
-            <Setter Property="Foreground" Value="#8B8794" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.19" />
-                    <BrushTransition Property="Foreground" Duration="0:0:0.19" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="{StaticResource SmoothEase}" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.chip /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter, ToggleButton.chip:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.96)" />
+        </Style>
+
+        <Style Selector="ToggleButton.switch">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.18" />
+                    <BrushTransition Property="Foreground" Duration="0:0:0.18" />
                 </Transitions>
             </Setter>
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border x:Name="track" Width="36" Height="20" CornerRadius="10"
-                            Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2">
+                    <Border x:Name="track" Width="40" Height="22" CornerRadius="11"
+                            Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1">
                         <Panel IsHitTestVisible="False">
-                            <Border x:Name="flash" CornerRadius="8" Margin="-2" Background="{DynamicResource Accent}" Opacity="0" />
-                            <Ellipse x:Name="knob" Width="14" Height="14" Fill="{TemplateBinding Foreground}" HorizontalAlignment="Left" Margin="1,0,0,0" />
-                            <Ellipse x:Name="sp1" Width="2.5" Height="2.5" Fill="{DynamicResource AccentInk}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <Ellipse x:Name="sp2" Width="2" Height="2" Fill="{DynamicResource AccentInk}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <Ellipse x:Name="sp3" Width="2" Height="2" Fill="{DynamicResource Brass}" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Ellipse x:Name="knob" Width="16" Height="16" Fill="{TemplateBinding Foreground}" HorizontalAlignment="Left" Margin="2,0,0,0" />
                         </Panel>
                     </Border>
                 </ControlTemplate>
@@ -435,7 +643,7 @@
         <Style Selector="ToggleButton.switch /template/ Border#track">
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="BorderBrush" Duration="0:0:0.19" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
                 </Transitions>
             </Setter>
         </Style>
@@ -443,416 +651,124 @@
             <Setter Property="RenderTransform" Value="translate(0px, 0px)" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.19" Easing="{StaticResource SmoothEase}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource SmoothEase}" />
                 </Transitions>
             </Setter>
         </Style>
         <Style Selector="ToggleButton.switch:checked">
-            <Setter Property="Background" Value="{DynamicResource AccentInk}" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="ToggleButton.switch:checked /template/ Ellipse#knob">
-            <Setter Property="RenderTransform" Value="translate(16px, 0px)" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
         </Style>
         <Style Selector="ToggleButton.switch:checked /template/ Border#track">
-            <Setter Property="BoxShadow" Value="0 0 12 2 #99BCA0EE" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
         </Style>
-        <Style Selector="ToggleButton.switch:checked /template/ Border#flash">
-            <Style.Animations>
-                <Animation Duration="0:0:0.45" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="25%">
-                        <Setter Property="Opacity" Value="0.5" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.switch:checked /template/ Ellipse#sp1">
-            <Style.Animations>
-                <Animation Duration="0:0:0.42" FillMode="Forward" Easing="{StaticResource SmoothEase}">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="TranslateTransform.X" Value="5" />
-                        <Setter Property="TranslateTransform.Y" Value="0" />
-                        <Setter Property="Opacity" Value="1" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="TranslateTransform.X" Value="15" />
-                        <Setter Property="TranslateTransform.Y" Value="-9" />
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.switch:checked /template/ Ellipse#sp2">
-            <Style.Animations>
-                <Animation Duration="0:0:0.42" FillMode="Forward" Easing="{StaticResource SmoothEase}">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="TranslateTransform.X" Value="5" />
-                        <Setter Property="TranslateTransform.Y" Value="0" />
-                        <Setter Property="Opacity" Value="1" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="TranslateTransform.X" Value="14" />
-                        <Setter Property="TranslateTransform.Y" Value="9" />
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.switch:checked /template/ Ellipse#sp3">
-            <Style.Animations>
-                <Animation Duration="0:0:0.42" FillMode="Forward" Easing="{StaticResource SmoothEase}">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="TranslateTransform.X" Value="3" />
-                        <Setter Property="TranslateTransform.Y" Value="0" />
-                        <Setter Property="Opacity" Value="1" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="TranslateTransform.X" Value="-13" />
-                        <Setter Property="TranslateTransform.Y" Value="-7" />
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
+        <Style Selector="ToggleButton.switch:checked /template/ Ellipse#knob">
+            <Setter Property="RenderTransform" Value="translate(18px, 0px)" />
         </Style>
         <Style Selector="ToggleButton.switch:pointerover /template/ Border#track">
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
         </Style>
-        <Style Selector="ToggleButton.switch:focus-visible /template/ Border#track">
-            <Setter Property="BorderBrush" Value="{DynamicResource FocusBorder}" />
-        </Style>
+
         <Style Selector="ToggleButton.patchSwitch">
-            <Setter Property="Width" Value="52" />
-            <Setter Property="Height" Value="28" />
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="24" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusAdorner" Value="{x:Null}" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
-                        <Border x:Name="aurora"
-                                Width="74" Height="44"
-                                CornerRadius="18"
-                                BorderThickness="2"
-                                BorderBrush="{DynamicResource SelBorder}"
-                                Opacity="0"
-                                IsHitTestVisible="False"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Border x:Name="breathe"
-                                Width="64" Height="36"
-                                CornerRadius="15"
-                                BoxShadow="0 0 16 3 #6B9D75D7"
-                                Opacity="0"
-                                IsHitTestVisible="False"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <StackPanel x:Name="sparks"
-                                    Margin="12,0,0,0"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Panel Width="44" Height="44">
-                                <Border Width="8" Height="2" CornerRadius="1" Background="{DynamicResource Brass}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="-14" Y="0" />
-                                            <RotateTransform Angle="-8" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                                <Border Width="8" Height="2" CornerRadius="1" Background="{DynamicResource Brass}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="14" Y="0" />
-                                            <RotateTransform Angle="8" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                                <Border Width="2" Height="7" CornerRadius="1" Background="{DynamicResource Brass}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="0" Y="-11" />
-                                            <RotateTransform Angle="-4" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                                <Border Width="2" Height="7" CornerRadius="1" Background="{DynamicResource Brass}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="0" Y="11" />
-                                            <RotateTransform Angle="4" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                                <Border Width="6" Height="2" CornerRadius="1" Background="{DynamicResource AccentInk}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="-9" Y="-9" />
-                                            <RotateTransform Angle="45" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                                <Border Width="6" Height="2" CornerRadius="1" Background="{DynamicResource AccentInk}"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border.RenderTransform>
-                                        <TransformGroup>
-                                            <TranslateTransform X="9" Y="9" />
-                                            <RotateTransform Angle="45" />
-                                        </TransformGroup>
-                                    </Border.RenderTransform>
-                                </Border>
-                            </Panel>
-                        </StackPanel>
                         <Border x:Name="track"
-                                Height="26"
-                                CornerRadius="13"
+                                Height="24"
+                                CornerRadius="12"
                                 Background="{DynamicResource Field}"
                                 BorderBrush="{DynamicResource BorderDefault}"
                                 BorderThickness="1">
-                            <Panel>
-                                <StackPanel x:Name="deadDots"
-                                            Orientation="Horizontal" Spacing="4"
-                                            HorizontalAlignment="Left" VerticalAlignment="Center"
-                                            Margin="9,0,0,0"
-                                            Opacity="0.6"
-                                            IsHitTestVisible="False">
-                                    <Border Width="2.5" Height="2.5" CornerRadius="1.25" Background="{DynamicResource BorderStrong}" />
-                                    <Border Width="2.5" Height="2.5" CornerRadius="1.25" Background="{DynamicResource BorderStrong}" />
-                                    <Border Width="2.5" Height="2.5" CornerRadius="1.25" Background="{DynamicResource BorderStrong}" />
-                                </StackPanel>
-                                <Border x:Name="energia"
-                                        Margin="2"
-                                        CornerRadius="11"
-                                        Opacity="0"
-                                        IsHitTestVisible="False" />
-                            </Panel>
+                            <Border x:Name="energia"
+                                    Margin="2"
+                                    CornerRadius="10"
+                                    Opacity="0"
+                                    IsHitTestVisible="False" />
                         </Border>
                         <Border x:Name="knob"
-                                Width="22" Height="22"
-                                CornerRadius="11"
+                                Width="18" Height="18"
+                                CornerRadius="9"
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Margin="3,0,0,0"
-                                Background="{StaticResource TextPrimary}"
-                                BoxShadow="0 1 4 0 #43000000">
-                            <Panel IsHitTestVisible="False">
-                                <Border x:Name="core"
-                                        Width="8" Height="8"
-                                        CornerRadius="4"
-                                        Background="{DynamicResource Brass}"
-                                        Opacity="0"
-                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <ai:VectorIcon x:Name="tick"
-                                               Kind="check"
-                                               Width="10" Height="10"
-                                               Foreground="{DynamicResource AccentInk}"
-                                               Opacity="0"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Panel>
-                        </Border>
+                                Background="{DynamicResource TextSecondary}" />
                     </Panel>
                 </ControlTemplate>
             </Setter>
         </Style>
         <Style Selector="ToggleButton.patchSwitch /template/ Border#knob">
+            <Setter Property="RenderTransform" Value="translate(0px, 0px)" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <ThicknessTransition Property="Margin" Duration="0:0:0.3" Easing="{StaticResource SmoothEase}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.20" Easing="{StaticResource SmoothEase}" />
+                    <BrushTransition Property="Background" Duration="0:0:0.18" />
                 </Transitions>
             </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ Border#knob:pressed">
-            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
-            <Setter Property="RenderTransform">
-                <ScaleTransform ScaleX="0.92" ScaleY="0.92" />
-            </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:pointerover /template/ Border#knob">
-            <Setter Property="BoxShadow" Value="0 1 7 0 #66BCA0EE" />
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#knob">
-            <Style.Animations>
-                <Animation Duration="0:0:0.4" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Margin" Value="3,0,0,0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="62%">
-                        <Setter Property="Margin" Value="31,0,0,0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Margin" Value="27,0,0,0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:unchecked /template/ Border#knob">
-            <Style.Animations>
-                <Animation Duration="0:0:0.35" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Margin" Value="27,0,0,0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="62%">
-                        <Setter Property="Margin" Value="0,0,0,0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Margin" Value="3,0,0,0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
         </Style>
         <Style Selector="ToggleButton.patchSwitch /template/ Border#track">
             <Setter Property="Transitions">
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.2" />
-                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ Border#energia">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.3" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ Border#core">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.22" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ ai|VectorIcon#tick">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.18" />
-                </Transitions>
-            </Setter>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ StackPanel#deadDots">
-            <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                    <BrushTransition Property="Background" Duration="0:0:0.18" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
                 </Transitions>
             </Setter>
         </Style>
         <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#track">
-            <Setter Property="Background" Value="{DynamicResource SelBg}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentDimBorder}" />
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#energia">
             <Setter Property="Background" Value="{DynamicResource Accent}" />
-            <Setter Property="Opacity" Value="0.5" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
         </Style>
         <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#knob">
-            <Setter Property="Margin" Value="27,0,0,0" />
-            <Setter Property="BoxShadow" Value="0 2 9 0 #59211734" />
-            <Setter Property="Background">
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                    <GradientStop Color="#FFFFFF" Offset="0.0" />
-                    <GradientStop Color="#EBDFF8" Offset="1.0" />
-                </LinearGradientBrush>
-            </Setter>
+            <Setter Property="RenderTransform" Value="translate(22px, 0px)" />
+            <Setter Property="Background" Value="{DynamicResource OnAccent}" />
         </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#core">
-            <Setter Property="Opacity" Value="1" />
+        <Style Selector="ToggleButton.patchSwitch:pointerover /template/ Border#track">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
         </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ ai|VectorIcon#tick">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ StackPanel#deadDots">
-            <Setter Property="Opacity" Value="0" />
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#aurora">
-            <Style.Animations>
-                <Animation Duration="0:0:0.5" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.85" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#energia">
-            <Style.Animations>
-                <Animation Duration="0:0:0.35" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.95" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0.5" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch /template/ Border#breathe">
+
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="OnContent" Value="{x:Null}" />
+            <Setter Property="OffContent" Value="{x:Null}" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
             <Setter Property="Transitions">
                 <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.4" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="{StaticResource SmoothEase}" />
                 </Transitions>
             </Setter>
         </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ Border#breathe">
-            <Style.Animations>
-                <Animation Duration="0:0:2.4" IterationCount="Infinite">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.3" />
-                    </KeyFrame>
-                    <KeyFrame Cue="50%">
-                        <Setter Property="Opacity" Value="0.55" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0.3" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
+        <Style Selector="ToggleSwitch:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.94)" />
         </Style>
-        <Style Selector="ToggleButton.patchSwitch:checked /template/ StackPanel#sparks">
-            <Style.Animations>
-                <Animation Duration="0:0:0.55" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="18%">
-                        <Setter Property="Opacity" Value="0.95" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:focus-visible /template/ Border#track">
-            <Setter Property="BorderBrush" Value="{DynamicResource FocusBorder}" />
-        </Style>
-        <Style Selector="ToggleButton.patchSwitch:pointerover /template/ Border#track">
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
-        </Style>
+
         <Style Selector="TextBox">
             <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="Background" Value="{DynamicResource Field}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="SelectionBrush" Value="#674B88" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentSoftBorder}" />
             <Setter Property="CaretBrush" Value="{DynamicResource Accent}" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style Selector="TextBox /template/ Border#PART_BorderElement">
             <Setter Property="Background" Value="{DynamicResource Field}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
             <Setter Property="BorderBrush" Value="{DynamicResource BorderStrong}" />
@@ -860,11 +776,27 @@
         <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
             <Setter Property="BorderBrush" Value="{DynamicResource FocusBorder}" />
         </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource Field}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+
         <Style Selector="ProgressBar">
             <Setter Property="MinWidth" Value="0" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
-            <Setter Property="Background" Value="{DynamicResource Inset}" />
-            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="Background" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinHeight" Value="4" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Value" Duration="0:0:0.3" Easing="{StaticResource SmoothEase}" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="ProgressBar:horizontal">
             <Setter Property="MinWidth" Value="0" />
@@ -886,13 +818,15 @@
             </Style.Animations>
         </Style>
         <Style Selector="PathIcon">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         </Style>
         <Style Selector="ToolTip">
             <Setter Property="Background" Value="{DynamicResource Rail}" />
-            <Setter Property="Foreground" Value="{StaticResource RailText}" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Foreground" Value="{DynamicResource RailText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,6" />
         </Style>
     </Application.Styles>
 </Application>

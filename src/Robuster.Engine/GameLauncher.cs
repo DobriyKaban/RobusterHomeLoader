@@ -29,6 +29,7 @@ public class GameLauncher
         ServerInfo? serverInfo,
         IEnumerable<IRobusterMod> activeMods,
         IEnumerable<ResourcePack> activeResourcePacks,
+        IReadOnlyDictionary<string, string?>? extraEnvironment = null,
         CancellationToken cancellationToken = default)
     {
         LauncherPaths.EnsureDirectories();
@@ -55,7 +56,7 @@ public class GameLauncher
         startInfo.ArgumentList.Add("--cvar");
         startInfo.ArgumentList.Add("launch.launcher=true");
 
-        var connectAddr = serverInfo?.ConnectAddress ?? serverAddress;
+        var connectAddr = ResolveConnectAddress(serverInfo?.ConnectAddress, serverAddress);
         if (!string.IsNullOrWhiteSpace(connectAddr))
         {
             startInfo.ArgumentList.Add("--launcher");
@@ -87,16 +88,23 @@ public class GameLauncher
         if (!string.IsNullOrEmpty(overlayZipPath) && File.Exists(overlayZipPath))
             startInfo.EnvironmentVariables["SS14_LOADER_OVERLAY_ZIP"] = overlayZipPath;
 
-        if (account is { IsGuest: false, Token: not null and not "" })
+        if (serverInfo?.Auth?.Mode != AuthMode.Disabled && account is { IsGuest: false, Token: not null and not "" })
         {
-            var authUrl = Constants.AuthUrls[0].TrimEnd('/');
+            var authUrl = ResolveAuthServerUrl();
 
-            // Environment variables read by Robust.Client for server authentication.
-            // The engine expects the ROBUST_ prefix (matching official SS14.Launcher behavior).
             SetEnv("ROBUST_AUTH_TOKEN", account.Token);
             SetEnv("ROBUST_AUTH_USERID", account.UserId.ToString());
             SetEnv("ROBUST_AUTH_SERVER", authUrl);
             SetEnv("ROBUST_AUTH_PUBKEY", serverInfo?.Auth?.PublicKey);
+        }
+
+        if (extraEnvironment != null)
+        {
+            foreach (var (key, value) in extraEnvironment)
+            {
+                if (string.IsNullOrEmpty(key)) continue;
+                startInfo.EnvironmentVariables[key] = value ?? "";
+            }
         }
 
         _logger.Information("Starting game via loader: {LoaderPath}", loaderPath);
@@ -117,6 +125,34 @@ public class GameLauncher
             if (string.IsNullOrEmpty(value)) return;
             startInfo.EnvironmentVariables[key] = value;
         }
+    }
+
+    public static string ResolveAuthServerUrl()
+    {
+        return Constants.AuthUrls[0].TrimEnd('/') + "/";
+    }
+
+    public static string ResolveConnectAddress(string? explicitConnectAddress, string serverAddress)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitConnectAddress))
+            return explicitConnectAddress.Trim();
+
+        if (string.IsNullOrWhiteSpace(serverAddress))
+            return string.Empty;
+
+        if (!serverAddress.Contains("://", StringComparison.Ordinal))
+            serverAddress = "ss14://" + serverAddress;
+
+        if (!Uri.TryCreate(serverAddress, UriKind.Absolute, out var uri) || string.IsNullOrWhiteSpace(uri.Host))
+            return serverAddress;
+
+        var port = uri.Port > 0 ? uri.Port : 1212;
+        return new UriBuilder
+        {
+            Scheme = "udp",
+            Host = uri.Host,
+            Port = port
+        }.Uri.ToString();
     }
 
     public static string FindLoaderExecutable()
@@ -145,6 +181,10 @@ public class GameLauncher
         {
             yield return Path.Combine(dir, "loader", exeName);
             yield return Path.Combine(dir, "publish", "win-x64", "loader", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0-windows", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0-windows", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0-windows", "win-x64", exeName);
+            yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0-windows", "win-x64", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0", "win-x64", exeName);

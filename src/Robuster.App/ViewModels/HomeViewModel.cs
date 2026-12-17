@@ -39,9 +39,10 @@ public partial class HomeViewModel : ViewModelBase
     private readonly DispatcherTimer _autoRefreshTimer;
     private List<ServerDisplayItem> _knownServers = [];
 
-    [ObservableProperty] private ObservableCollection<ServerItemViewModel> _favoriteServers = [];
-    [ObservableProperty] private ObservableCollection<HistoryItemViewModel> _recentServers = [];
-    [ObservableProperty] private ObservableCollection<CustomServerItemViewModel> _customServers = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HeroServer), nameof(HasHeroServer), nameof(HeroTitle), nameof(HeroMeta), nameof(HeroShiftLabel), nameof(HeroCapacityPercent), nameof(FavoriteCountLabel))]
+    private ObservableCollection<ServerItemViewModel> _favoriteServers = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(RecentCountLabel))] private ObservableCollection<HistoryItemViewModel> _recentServers = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CustomCountLabel))] private ObservableCollection<CustomServerItemViewModel> _customServers = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowLoadingState), nameof(ShowEmptyState))] private bool _isLoading;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasError))] private string? _loadError;
     [ObservableProperty] private string _newServerName = "";
@@ -49,6 +50,16 @@ public partial class HomeViewModel : ViewModelBase
     [ObservableProperty] private string? _customServerError;
 
     public DirectConnectViewModel QuickConnect { get; }
+
+    public ServerItemViewModel? HeroServer => FavoriteServers.FirstOrDefault();
+    public bool HasHeroServer => HeroServer != null;
+    public string HeroTitle => HeroServer?.Name ?? "Станция не выбрана";
+    public string HeroMeta => HeroServer != null ? $"{HeroServer.PlayerCountDisplay}  ·  {HeroServer.DisplayMap}" : "Добавьте любимые серверы на вкладке «Серверы»";
+    public string HeroShiftLabel => HeroServer?.RoundDurationDisplay ?? "00:00";
+    public double HeroCapacityPercent => HeroServer?.CapacityPercent ?? 0;
+    public string FavoriteCountLabel => FavoriteServers.Count.ToString("00");
+    public string RecentCountLabel => RecentServers.Count.ToString("00");
+    public string CustomCountLabel => CustomServers.Count.ToString("00");
 
     public bool HasError => !string.IsNullOrEmpty(LoadError);
     public bool ShowLoadingState => IsLoading && FavoriteServers.Count == 0;
@@ -298,4 +309,17 @@ public partial class HomeViewModel : ViewModelBase
 
     [RelayCommand]
     public void GoToServers() => _onNavigate("servers");
+
+    [RelayCommand]
+    public void PlayHero()
+    {
+        if (HeroServer != null) _onPlayServer(HeroServer.Address);
+        else _onNavigate("servers");
+    }
+
+    [RelayCommand]
+    public void GoToDirect() => _onNavigate("direct");
+
+    [RelayCommand]
+    public void GoToMods() => _onNavigate("mods");
 }

@@ -1,30 +1,65 @@
+using System.IO;
 using Avalonia;
 using Avalonia.Media;
+using Robuster.Core.Paths;
 using Robuster.Core.Storage;
+using Robuster.Extensibility;
 
 namespace Robuster.App.Services;
 
-public sealed record ThemePreset(string Name, string AccentHex, string BackgroundHex, string SoulHex);
+public sealed record ThemePreset(string Name, string AccentHex, string BackgroundHex, string SoulHex, double SoulOpacity = 1.0);
+
+file sealed record ThemeFileModel(string Name, string AccentHex, string BackgroundHex, string SoulHex, double SoulOpacity);
+
+file static class ThemeFile
+{
+    public static ThemePreset? Read(string path)
+    {
+        try
+        {
+            var m = System.Text.Json.JsonSerializer.Deserialize<ThemeFileModel>(File.ReadAllText(path));
+            if (m == null || string.IsNullOrWhiteSpace(m.Name)) return null;
+            Color.Parse(m.AccentHex);
+            Color.Parse(m.BackgroundHex);
+            Color.Parse(m.SoulHex);
+            return new ThemePreset(m.Name, m.AccentHex, m.BackgroundHex, m.SoulHex, Math.Clamp(m.SoulOpacity, 0.1, 1.0));
+        }
+        catch { return null; }
+    }
+
+    public static void Write(string path, ThemePreset preset)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new ThemeFileModel(preset.Name, preset.AccentHex, preset.BackgroundHex, preset.SoulHex, preset.SoulOpacity), new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(path, json);
+    }
+}
 
 public sealed record FontOption(string Key, string DisplayName, string FamilyUri);
 
 public static class ThemeManager
 {
-    public const string DefaultAccentHex = "#7752B8";
-    public const string DefaultBackgroundHex = "#09080E";
-    public const string DefaultSoulTintHex = "#BCA0EE";
-    public const double DefaultSoulOpacity = 1.0;
+    public const string DefaultAccentHex = "#5EEAD4";
+    public const string DefaultBackgroundHex = "#06080D";
+    public const string DefaultSoulTintHex = "#5EEAD4";
+    public const double DefaultSoulOpacity = 0.70;
 
     private static ConfigRepository? _config;
+    private static IEventBus? _eventBus;
+    private static readonly List<ThemePreset> _addonPresets = [];
+    private static readonly List<ThemePreset> _filePresets = [];
 
-    public static readonly ThemePreset[] Presets =
+    public static void AttachEventBus(IEventBus eventBus) => _eventBus = eventBus;
+
+    public static readonly ThemePreset[] BuiltInPresets =
     [
-        new("Nebula", DefaultAccentHex, DefaultBackgroundHex, DefaultSoulTintHex),
-        new("Aqua", "#2E8FB8", "#080D12", "#8FD4EE"),
-        new("Emerald", "#2E9E6B", "#08110C", "#8FE0B6"),
-        new("Sakura", "#C25E9C", "#110A0E", "#F0A8D0"),
-        new("Ember", "#C4632E", "#110C08", "#F0B48F"),
-        new("Void", "#5B5F8C", "#05060A", "#A9B2E8")
+        new("Aurora", DefaultAccentHex, DefaultBackgroundHex, DefaultSoulTintHex, DefaultSoulOpacity),
+        new("Ice", "#7DD3FC", "#06090F", "#7DD3FC", 0.70),
+        new("Lime", "#A3E635", "#070B06", "#A3E635", 0.65),
+        new("Ember", "#FB923C", "#0D0806", "#FB923C", 0.70),
+        new("Violet", "#A78BFA", "#08070E", "#A78BFA", 0.75),
+        new("Rose", "#FB7185", "#0D070A", "#FB7185", 0.70),
+        new("Nebula", "#7752B8", "#09080E", "#BCA0EE", 0.85),
+        new("Aqua", "#2E8FB8", "#080D12", "#8FD4EE", 0.80)
     ];
 
     public const string DefaultFontKey = "plex";
@@ -52,9 +87,34 @@ public static class ThemeManager
         _config?.SetValueAsync("theme.font", key);
     }
 
+    public static IReadOnlyList<ThemePreset> Presets => [.. BuiltInPresets, .. _addonPresets, .. _filePresets];
+
+    public static void RegisterExternalThemes(IEnumerable<ThemeContribution> themes)
+    {
+        _addonPresets.Clear();
+        foreach (var t in themes)
+            _addonPresets.Add(new ThemePreset(t.Name, t.AccentHex, t.BackgroundHex, t.SoulTintHex, t.SoulOpacity));
+    }
+
+    public static void LoadThemeFiles(string directory)
+    {
+        _filePresets.Clear();
+        try
+        {
+            Directory.CreateDirectory(directory);
+            foreach (var file in Directory.GetFiles(directory, "*.json"))
+            {
+                var preset = ThemeFile.Read(file);
+                if (preset != null) _filePresets.Add(preset);
+            }
+        }
+        catch { }
+    }
+
     public static void Init(ConfigRepository config)
     {
         _config = config;
+        LoadThemeFiles(LauncherPaths.DirThemes);
         ApplyAll(
             LoadHex("theme.accent", DefaultAccentHex),
             LoadHex("theme.background", DefaultBackgroundHex),
@@ -63,46 +123,119 @@ public static class ThemeManager
         ApplyFont(LoadString("theme.font", DefaultFontKey));
     }
 
+    public static void SavePresetId(string id)
+    {
+        _config?.SetValueAsync("theme.preset", id);
+    }
+
+    public static void ExportTheme(string path, ThemePreset preset)
+    {
+        ThemeFile.Write(path, preset);
+    }
+
     public static void ApplyAll(string accentHex, string backgroundHex, string soulTintHex, double soulOpacity)
     {
         ApplyAccent(Color.Parse(accentHex));
         ApplyBackground(Color.Parse(backgroundHex));
 
         if (Application.Current == null) return;
-        Application.Current.Resources["SoulTint"] = Color.Parse(soulTintHex);
-        Application.Current.Resources["SoulOpacity"] = Math.Clamp(soulOpacity, 0.1, 1.0);
+        var soul = Color.Parse(soulTintHex);
+        var clampedOpacity = Math.Clamp(soulOpacity, 0.1, 1.0);
+        Application.Current.Resources["SoulTint"] = soul;
+        Application.Current.Resources["SoulOpacity"] = clampedOpacity;
+        UpdateGlowBrush(soul, clampedOpacity);
+    }
+
+    public static void ApplyPreset(ThemePreset preset)
+    {
+        ApplyAll(preset.AccentHex, preset.BackgroundHex, preset.SoulHex, preset.SoulOpacity);
+        _eventBus?.Publish(new ThemeChangedEvent(preset.Name));
     }
 
     public static void ApplyAccent(Color accent)
     {
+        var accentInk = Mix(accent, Colors.White, 0.42);
+        var accentBorder = Mix(accent, Colors.Black, 0.42);
+        var accentTint = Mix(accent, Colors.Black, 0.76);
+        var luminance = (0.299 * accent.R + 0.587 * accent.G + 0.114 * accent.B) / 255.0;
+        var onAccent = luminance > 0.55 ? Mix(accent, Colors.Black, 0.88) : Colors.White;
+
         SetBrush("Accent", accent);
-        SetBrush("AccentHover", Lighten(accent, 0.10));
-        SetBrush("AccentActive", Darken(accent, 0.14));
-        SetBrush("AccentInk", Lighten(accent, 0.34));
+        SetBrush("AccentHover", accentInk);
+        SetBrush("AccentActive", accentBorder);
+        SetBrush("AccentInk", accentInk);
+        SetBrush("OnAccent", onAccent);
         SetBrush("AccentDimBorder", Lighten(Darken(accent, 0.05), 0.08));
-        SetBrush("AccentSoftBorder", Darken(accent, 0.16));
-        SetBrush("AccentTintBg", Darken(accent, 0.42));
-        SetBrush("SelBg", Darken(accent, 0.38));
-        SetBrush("SelBorder", Lighten(accent, 0.22));
-        SetBrush("Brass", Lighten(accent, 0.30));
-        SetBrush("FocusBorder", Lighten(accent, 0.42));
+        SetBrush("AccentSoftBorder", accentBorder);
+        SetBrush("AccentTintBg", accentTint);
+        SetBrush("SelBg", accentTint);
+        SetBrush("SelBorder", accentBorder);
+        SetBrush("Brass", accentInk);
+        SetBrush("FocusBorder", accentInk);
+
+        SetBrush("SliderThumbBackground", accent);
+        SetBrush("SliderThumbBackgroundPointerOver", accentInk);
+        SetBrush("SliderThumbBackgroundPressed", accentBorder);
+        SetBrush("SliderTrackValueFill", accent);
+        SetBrush("SliderTrackValueFillPointerOver", accentInk);
+        SetBrush("SliderTrackValueFillPressed", accent);
+
+        SetBrush("ToggleSwitchFillOn", accent);
+        SetBrush("ToggleSwitchStrokeOn", accent);
+        SetBrush("ToggleSwitchFillOnPointerOver", accentInk);
+        SetBrush("ToggleSwitchStrokeOnPointerOver", accentInk);
+        SetBrush("ToggleSwitchFillOnPressed", accentBorder);
+        SetBrush("ToggleSwitchStrokeOnPressed", accentBorder);
+        SetBrush("ToggleSwitchKnobFillOn", onAccent);
+        SetBrush("ToggleSwitchKnobFillOnPointerOver", onAccent);
+        SetBrush("ToggleSwitchStrokeOffPointerOver", accentBorder);
+        SetBrush("ToggleButtonBackgroundChecked", accentTint);
+        SetBrush("ToggleButtonBackgroundCheckedPointerOver", accentTint);
+        SetBrush("ToggleButtonBackgroundCheckedPressed", accentTint);
     }
 
     public static void ApplyBackground(Color background)
     {
+        var panel = Mix(background, Color.Parse("#0B0E15"), 0.55);
+        var card = Mix(background, Color.Parse("#111622"), 0.75);
+        var cardHover = Mix(background, Color.Parse("#171E2E"), 0.80);
+        var inset = Mix(background, Color.Parse("#080B11"), 0.65);
+        var line = Mix(background, Color.Parse("#1C2231"), 0.82);
+        var lineBright = Mix(background, Color.Parse("#2B344A"), 0.85);
+
         SetBrush("BgBase", background);
-        SetBrush("Field", Scaled(background, 1.55));
-        SetBrush("Rail", Scaled(background, 1.55));
-        SetBrush("RailHover", Scaled(background, 3.4));
-        SetBrush("RailSelected", Scaled(background, 5.0));
-        SetBrush("RailBorder", Scaled(background, 4.4));
-        SetBrush("Card", Scaled(background, 1.85));
-        SetBrush("CardHover", Scaled(background, 2.35));
-        SetBrush("Inset", Scaled(background, 2.6));
-        SetBrush("InsetHover", Scaled(background, 3.2));
-        SetBrush("BorderSubtle", Scaled(background, 4.4));
-        SetBrush("BorderDefault", Scaled(background, 6.4));
-        SetBrush("BorderStrong", Scaled(background, 10.0));
+        SetBrush("Field", inset);
+        SetBrush("TextBoxBg", inset);
+        SetBrush("Rail", panel);
+        SetBrush("RailHover", card);
+        SetBrush("RailSelected", cardHover);
+        SetBrush("RailBorder", line);
+        SetBrush("Card", card);
+        SetBrush("CardHover", cardHover);
+        SetBrush("Inset", inset);
+        SetBrush("InsetHover", cardHover);
+        SetBrush("TransparentCard", Color.FromArgb(0, cardHover.R, cardHover.G, cardHover.B));
+        SetBrush("TransparentRail", Color.FromArgb(0, card.R, card.G, card.B));
+        SetBrush("TransparentDanger", Color.FromArgb(0, 0xE5, 0x56, 0x76));
+        SetBrush("ButtonBackgroundPointerOver", cardHover);
+        SetBrush("ButtonBackgroundPressed", inset);
+        SetBrush("ToggleButtonBackgroundPointerOver", card);
+        SetBrush("ToggleButtonBackgroundPressed", inset);
+        SetBrush("BorderSubtle", line);
+        SetBrush("BorderDefault", lineBright);
+        SetBrush("BorderStrong", Mix(lineBright, Colors.White, 0.22));
+    }
+
+    private static void UpdateGlowBrush(Color soul, double opacity)
+    {
+        if (Application.Current?.Resources["GlowBrush"] is RadialGradientBrush glow && glow.GradientStops.Count >= 3)
+        {
+            var alphaTop = (byte)Math.Clamp((int)(0x38 * opacity), 0, 255);
+            var alphaMid = (byte)Math.Clamp((int)(0x12 * opacity), 0, 255);
+            glow.GradientStops[0].Color = Color.FromArgb(alphaTop, soul.R, soul.G, soul.B);
+            glow.GradientStops[1].Color = Color.FromArgb(alphaMid, soul.R, soul.G, soul.B);
+            glow.GradientStops[2].Color = Color.FromArgb(0x00, soul.R, soul.G, soul.B);
+        }
     }
 
     public static void Save(string accentHex, string backgroundHex, string soulTintHex, double soulOpacity)
@@ -122,10 +255,7 @@ public static class ThemeManager
             Color.Parse(value ?? fallback);
             return value ?? fallback;
         }
-        catch
-        {
-            return fallback;
-        }
+        catch { return fallback; }
     }
 
     private static string LoadString(string key, string fallback)
@@ -147,17 +277,18 @@ public static class ThemeManager
             var raw = _config?.GetValueAsync(key, fallback.ToString("F2")).GetAwaiter().GetResult();
             return double.TryParse(raw, out var parsed) ? parsed : fallback;
         }
-        catch
-        {
-            return fallback;
-        }
+        catch { return fallback; }
     }
 
     private static void SetBrush(string key, Color color)
     {
-        if (Application.Current != null)
-            Application.Current.Resources[key] = new SolidColorBrush(color);
+        if (Application.Current != null) Application.Current.Resources[key] = new SolidColorBrush(color);
     }
+
+    private static Color Mix(Color from, Color to, double amount) => Color.FromRgb(
+        (byte)Math.Clamp(from.R + (to.R - from.R) * amount, 0, 255),
+        (byte)Math.Clamp(from.G + (to.G - from.G) * amount, 0, 255),
+        (byte)Math.Clamp(from.B + (to.B - from.B) * amount, 0, 255));
 
     public static Color Scaled(Color color, double factor) => Color.FromRgb(
         (byte)Math.Clamp((int)(color.R * factor), 0, 255),
@@ -185,11 +316,7 @@ public static class ThemeManager
         var min = Math.Min(r, Math.Min(g, b));
         l = (max + min) / 2.0;
 
-        if (max == min)
-        {
-            h = s = 0;
-            return;
-        }
+        if (max == min) { h = s = 0; return; }
 
         var d = max - min;
         s = l > 0.5 ? d / (2.0 - max - min) : d / (max + min);

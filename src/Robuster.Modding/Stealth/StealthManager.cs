@@ -287,52 +287,37 @@ public static class StealthManager
 
     #region Lying Filters
 
-    public static Assembly[] LyingDomain(Assembly[] original)
+    private static IEnumerable<T> Lie<T>(IEnumerable<T> original, Func<T, bool> isHidden)
     {
         if (FromHidden()) return original;
-        return original.Where(a => !IsHiddenAsm(a)).ToArray();
+        return original.Where(item => !isHidden(item));
     }
 
-    public static IEnumerable<Assembly> LyingContext(IEnumerable<Assembly> original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(a => !IsHiddenAsm(a));
-    }
+    public static Assembly[] LyingDomain(Assembly[] original) =>
+        Lie(original, a => IsHiddenAsm(a)).ToArray();
 
-    public static IReadOnlyList<Assembly> LyingReflection(IReadOnlyList<Assembly> original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(a => !IsHiddenAsm(a)).ToList();
-    }
+    public static IEnumerable<Assembly> LyingContext(IEnumerable<Assembly> original) =>
+        Lie(original, a => IsHiddenAsm(a));
 
-    public static IEnumerable<Assembly> LyingModLoader(IEnumerable<Assembly> original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(a => !IsHiddenAsm(a)).ToList();
-    }
+    public static IReadOnlyList<Assembly> LyingReflection(IReadOnlyList<Assembly> original) =>
+        Lie(original, a => IsHiddenAsm(a)).ToList();
+
+    public static IEnumerable<Assembly> LyingModLoader(IEnumerable<Assembly> original) =>
+        Lie(original, a => IsHiddenAsm(a)).ToList();
 
     public static IEnumerable<AssemblyLoadContext> LyingManifest(IEnumerable<AssemblyLoadContext> original)
     {
         return original.Where(context => context.Name != "Assembly.Load(byte[], ...)");
     }
 
-    public static AssemblyName[] LyingReference(AssemblyName[] original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(an => !IsHiddenName(an.Name)).ToArray();
-    }
+    public static AssemblyName[] LyingReference(AssemblyName[] original) =>
+        Lie(original, an => IsHiddenName(an.Name)).ToArray();
 
-    public static Type[] LyingTyper(Type[] original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(t => !IsHiddenType(t)).ToArray();
-    }
+    public static Type[] LyingTyper(Type[] original) =>
+        Lie(original, t => IsHiddenType(t)).ToArray();
 
-    public static IEnumerable<Type> LyingFindAllTypes(IEnumerable<Type> original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(t => !IsHiddenType(t)).ToList();
-    }
+    public static IEnumerable<Type> LyingFindAllTypes(IEnumerable<Type> original) =>
+        Lie(original, t => IsHiddenType(t)).ToList();
 
     public static Type? LyingGetType(Type? original)
     {
@@ -375,11 +360,8 @@ public static class StealthManager
         return sb.ToString();
     }
 
-    public static IEnumerable<TypeInfo> LyingDefinedTypes(IEnumerable<TypeInfo> original)
-    {
-        if (FromHidden()) return original;
-        return original.Where(t => !IsHiddenType(t));
-    }
+    public static IEnumerable<TypeInfo> LyingDefinedTypes(IEnumerable<TypeInfo> original) =>
+        Lie(original, t => IsHiddenType(t));
 
     public static Assembly LyingTypeAssembly(Assembly original, Type instance)
     {
@@ -409,8 +391,7 @@ public static class StealthManager
     public static IEnumerable<Type> LyingTypeList(IEnumerable<Type> original)
     {
         if (original == null) return original!;
-        if (FromHidden()) return original;
-        return original.Where(t => t != null && !IsHiddenType(t)).ToList();
+        return Lie(original, t => t != null && IsHiddenType(t)).ToList();
     }
 
     public static IEnumerable<string> LyingCvars(IEnumerable<string> original)

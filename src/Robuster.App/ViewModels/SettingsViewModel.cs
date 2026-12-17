@@ -19,8 +19,12 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly Func<bool> _canClearCache;
     private readonly AssistantViewModel? _assistant;
     private readonly Action? _openAccounts;
+    private readonly Action<string>? _openAddonSection;
     private bool _suppressThemeSave;
     private bool _suppressAssistantSave;
+
+    public IReadOnlyList<AddonSectionItem> AddonSections { get; }
+    public bool HasAddonSections => AddonSections.Count > 0;
 
     [ObservableProperty] private int _selectedTab;
     [ObservableProperty] private bool _isGameTab = true;
@@ -72,12 +76,19 @@ public partial class SettingsViewModel : ViewModelBase
 
     public string RuntimeInfo => $".NET {Environment.Version} • {RuntimeInformation.OSDescription}";
 
-    public SettingsViewModel(ConfigRepository? config = null, Func<bool>? canClearCache = null, AssistantViewModel? assistant = null, Action? openAccounts = null)
+    public SettingsViewModel(ConfigRepository? config = null, Func<bool>? canClearCache = null,
+        AssistantViewModel? assistant = null, Action? openAccounts = null,
+        Extensibility.AddonManager? addons = null, Action<string>? openAddonSection = null)
     {
         _config = config ?? new ConfigRepository(new DatabaseService());
         _canClearCache = canClearCache ?? (() => true);
         _assistant = assistant;
         _openAccounts = openAccounts;
+        _openAddonSection = openAddonSection;
+        AddonSections = addons?.SettingsSections
+            .OrderBy(section => section.Order)
+            .Select(section => new AddonSectionItem(section.Id, section.Title))
+            .ToList() ?? [];
 
         _suppressAssistantSave = true;
         try
@@ -143,6 +154,12 @@ public partial class SettingsViewModel : ViewModelBase
 
     [RelayCommand]
     public void SelectGameTab() => SelectedTab = 0;
+
+    [RelayCommand]
+    public void OpenAddonSection(string? id)
+    {
+        if (!string.IsNullOrWhiteSpace(id)) _openAddonSection?.Invoke(id);
+    }
 
     [RelayCommand]
     public void SelectSecurityTab() => SelectedTab = 1;
@@ -517,10 +534,35 @@ public partial class SettingsViewModel : ViewModelBase
     public void ApplyPreset(string presetName)
     {
         var preset = ThemeManager.Presets.FirstOrDefault(p => p.Name == presetName);
-        if (preset.Name == null) return;
+        if (preset == null) return;
         AccentColor = Color.Parse(preset.AccentHex);
         BackgroundColor = Color.Parse(preset.BackgroundHex);
         SoulTint = Color.Parse(preset.SoulHex);
+        SoulOpacity = preset.SoulOpacity;
+        ThemeManager.SavePresetId(preset.Name);
+    }
+
+    [RelayCommand]
+    public void ExportTheme()
+    {
+        try
+        {
+            Directory.CreateDirectory(LauncherPaths.DirThemes);
+            var name = $"custom-{DateTime.Now:yyyyMMdd-HHmmss}.json";
+            ThemeManager.ExportTheme(Path.Combine(LauncherPaths.DirThemes, name),
+                new ThemePreset(name, ToHex(AccentColor), ToHex(BackgroundColor), ToHex(SoulTint), SoulOpacity));
+            ThemeManager.LoadThemeFiles(LauncherPaths.DirThemes);
+            HasError = false;
+            StatusMessage = Loc.Current == Loc.English
+                ? $"Theme exported to {name}"
+                : $"Тема экспортирована в {name}";
+            OnPropertyChanged(nameof(Presets));
+        }
+        catch (Exception ex)
+        {
+            HasError = true;
+            StatusMessage = $"Export failed: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -534,6 +576,8 @@ public partial class SettingsViewModel : ViewModelBase
 
     private static string ToHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
+    public sealed record AddonSectionItem(string Id, string Title);
+
     [RelayCommand]
     public void OpenFolder(string? path)
     {
@@ -541,7 +585,7 @@ public partial class SettingsViewModel : ViewModelBase
         try
         {
             Directory.CreateDirectory(path);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = path, UseShellExecute = true });
+            ShellOpen.Open(path);
         }
         catch (Exception ex)
         {

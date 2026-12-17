@@ -1,4 +1,5 @@
 using Avalonia;
+using Robuster.App.Logging;
 using Robuster.Core.Paths;
 using Serilog;
 
@@ -23,6 +24,7 @@ internal class Program
 
         var logConfig = new LoggerConfiguration()
             .MinimumLevel.Debug()
+            .WriteTo.Sink(LauncherLogFeed.Instance)
             .WriteTo.File(Path.Combine(LauncherPaths.DirLogs, "launcher-.log"), rollingInterval: RollingInterval.Day);
 
         if (isDebug)

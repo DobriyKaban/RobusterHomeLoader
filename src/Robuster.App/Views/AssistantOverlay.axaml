@@ -18,7 +18,7 @@
             <Setter Property="FocusAdorner" Value="{x:Null}" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
-            <Setter Property="Margin" Value="0,0,26,76" />
+            <Setter Property="Margin" Value="0,0,22,42" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <ControlTemplate>
@@ -78,7 +78,7 @@
             <Setter Property="ClipToBounds" Value="True" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
-            <Setter Property="Margin" Value="0,0,26,76" />
+            <Setter Property="Margin" Value="0,0,22,42" />
         </Style>
 
         <Style Selector="Button.assistantClose">
@@ -147,7 +147,7 @@
             <Setter Property="Margin" Value="0,0,14,64" />
         </Style>
         <Style Selector="Button.assistantFab.compact">
-            <Setter Property="Margin" Value="0,0,18,68" />
+            <Setter Property="Margin" Value="0,0,18,40" />
         </Style>
     </UserControl.Styles>
 

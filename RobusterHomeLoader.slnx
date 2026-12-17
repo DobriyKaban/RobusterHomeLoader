@@ -7,6 +7,9 @@
     <Project Path="src/Robuster.Loader/Robuster.Loader.csproj" />
     <Project Path="src/Robuster.App/Robuster.App.csproj" />
     <Project Path="src/Robuster.Plugin.SampleStore/Robuster.Plugin.SampleStore.csproj" />
+    <Project Path="src/Robuster.Addon.PageSculptor/Robuster.Addon.PageSculptor.csproj" />
+    <Project Path="src/Robuster.Addon.Calculator/Robuster.Addon.Calculator.csproj" />
+    <Project Path="src/Robuster.Addon.NavStudio/Robuster.Addon.NavStudio.csproj" />
   </Folder>
   <Folder Name="/submodules/">
     <Project Path="submodules/Robust.LoaderApi/Robust.LoaderApi/Robust.LoaderApi.csproj" />

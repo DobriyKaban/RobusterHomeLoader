@@ -14,7 +14,9 @@ public static class LauncherPaths
     public static readonly string DirContent = Path.Combine(DirLocalData, "content");
     public static readonly string DirMods = Path.Combine(DirUserData, "mods");
     public static readonly string DirResourcePacks = Path.Combine(DirUserData, "resourcepacks");
-    public static readonly string DirPlugins = Path.Combine(DirUserData, "plugins");
+    public static readonly string DirAddons = Path.Combine(DirUserData, "addons");
+    public static readonly string DirAddonData = Path.Combine(DirUserData, "addon-data");
+    public static readonly string DirThemes = Path.Combine(DirUserData, "themes");
     public static readonly string DirLogs = Path.Combine(DirUserData, "logs");
 
     public static readonly string PathLauncherDb = Path.Combine(DirUserData, "launcher.db");
@@ -35,7 +37,7 @@ public static class LauncherPaths
         Directory.CreateDirectory(DirContent);
         Directory.CreateDirectory(DirMods);
         Directory.CreateDirectory(DirResourcePacks);
-        Directory.CreateDirectory(DirPlugins);
+        Directory.CreateDirectory(DirAddons);
         Directory.CreateDirectory(DirLogs);
 
         if (!File.Exists(PathPublicKey))

@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Robuster.Addon.Calculator.CalculatorView">
+    <UserControl.Styles>
+        <Style Selector="Button.calcKey">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#231932" />
+            <Setter Property="Foreground" Value="#F1ECF8" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.calcKey:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3A2D50" />
+        </Style>
+        <Style Selector="Button.calcKey.op">
+            <Setter Property="Background" Value="#7752B8" />
+        </Style>
+        <Style Selector="Button.calcKey.op:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#8A68CC" />
+        </Style>
+        <Style Selector="Button.calcKey.eq">
+            <Setter Property="Background" Value="#7752B8" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.calcKey.clear">
+            <Setter Property="Background" Value="#5A2D42" />
+        </Style>
+        <Style Selector="Button.calcKey.clear:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#7A3D58" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border CornerRadius="12" Background="#131019" BorderBrush="#3A2D50" BorderThickness="1"
+            Padding="16" MaxWidth="360" HorizontalAlignment="Left">
+        <StackPanel Spacing="12">
+            <TextBlock Text="Калькулятор" FontSize="16" FontWeight="SemiBold" Foreground="#F1ECF8" />
+            <Border CornerRadius="10" Background="#09080E" Padding="12,10">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="History" FontSize="11" Foreground="#BCA0EE"
+                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="Display" FontSize="30" FontWeight="SemiBold" Foreground="#F1ECF8"
+                               HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Text="0" />
+                </StackPanel>
+            </Border>
+            <UniformGrid Columns="4" Rows="5">
+                <Button Classes="calcKey clear" Click="OnKey" Content="C" />
+                <Button Classes="calcKey op" Click="OnKey" Content="±" />
+                <Button Classes="calcKey op" Click="OnKey" Content="%" />
+                <Button Classes="calcKey op" Click="OnKey" Content="÷" />
+                <Button Classes="calcKey" Click="OnKey" Content="7" />
+                <Button Classes="calcKey" Click="OnKey" Content="8" />
+                <Button Classes="calcKey" Click="OnKey" Content="9" />
+                <Button Classes="calcKey op" Click="OnKey" Content="×" />
+                <Button Classes="calcKey" Click="OnKey" Content="4" />
+                <Button Classes="calcKey" Click="OnKey" Content="5" />
+                <Button Classes="calcKey" Click="OnKey" Content="6" />
+                <Button Classes="calcKey op" Click="OnKey" Content="−" />
+                <Button Classes="calcKey" Click="OnKey" Content="1" />
+                <Button Classes="calcKey" Click="OnKey" Content="2" />
+                <Button Classes="calcKey" Click="OnKey" Content="3" />
+                <Button Classes="calcKey op" Click="OnKey" Content="+" />
+                <Button Classes="calcKey" Click="OnKey" Content="0" Grid.Row="4" Grid.ColumnSpan="2" />
+                <Button Classes="calcKey" Click="OnKey" Content="," Grid.Row="4" Grid.Column="2" />
+                <Button Classes="calcKey eq" Click="OnKey" Content="=" Grid.Row="4" Grid.Column="3" />
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

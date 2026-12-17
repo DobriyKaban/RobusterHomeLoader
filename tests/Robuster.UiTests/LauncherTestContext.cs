@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Robuster.App.Services;
 using Robuster.App.ViewModels;
 using Robuster.Core.Auth;
 using Robuster.Core.Hub;
@@ -22,6 +23,8 @@ internal sealed class LauncherTestContext : IDisposable
     public HubApiClient Hub { get; }
     public AuthApiClient Auth { get; }
     public MainWindowViewModel Main { get; }
+    public AddonManager Addons { get; }
+    public LauncherShell Shell { get; }
     public bool HubUnavailable { get; set; }
     public bool RequireTwoFactor { get; set; }
     public string PacksDirectory => Path.Combine(DirectoryPath, "resourcepacks");
@@ -40,16 +43,20 @@ internal sealed class LauncherTestContext : IDisposable
         Http = new HttpClient(new TestHttpHandler(this));
         Hub = new HubApiClient(Http);
         Auth = new AuthApiClient(Http);
+        Addons = new AddonManager(_services, dataDirectory: Path.Combine(DirectoryPath, "addon-data"));
+        Shell = new LauncherShell(new ConfigRepository(Database));
         Main = new MainWindowViewModel(Hub, Auth, Accounts, Favorites,
             new HistoryRepository(Database), new CustomServerRepository(Database), new ConfigRepository(Database),
             new ProxySettingsService(new ConfigRepository(Database)),
             new EngineManager(Http), new ContentManager(Http), new GameLauncher(),
-            new ModManager(), new ResourcePackManager(), new PluginManager(_services), initializeState: false);
+            new ModManager(), new ResourcePackManager(), Addons, Shell, initializeState: false);
     }
 
     public AccountsViewModel CreateAccounts(Action<Account?>? onChanged = null) => new(Auth, Accounts, onChanged ?? (_ => { }));
     public ModsViewModel CreateMods(ConfigRepository? config = null) => new(new ModManager(), ModsDirectory, config);
     public ResourcePacksViewModel CreatePacks() => new(new ResourcePackManager(), PacksDirectory);
+    public ModsHubViewModel CreateModsHub() =>
+        new(new ModManager(), new ResourcePackManager(), Addons, null, ModsDirectory, PacksDirectory);
 
     public void AddPack(string id, string name)
     {

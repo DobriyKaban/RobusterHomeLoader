@@ -82,7 +82,8 @@ public sealed class LauncherUiTests
         context.AddPack("audio", "Звуки далёкого космоса");
         var accounts = context.CreateAccounts();
         await accounts.ReloadAccountsAsync();
-        var mods = context.CreateMods();
+        var config = new ConfigRepository(context.Database);
+        var mods = context.CreateMods(config);
         mods.Mods = new ObservableCollection<ModItemViewModel>(Enumerable.Range(1, 3).Select(index => new ModItemViewModel
         {
             SourceMod = new TestMod(), Id = index.ToString(), Name = index == 1 ? "Радиальное меню" : index == 2 ? "Интерфейс инженера" : "Тестовый мод",
@@ -90,8 +91,10 @@ public sealed class LauncherUiTests
         }));
         var packs = context.CreatePacks();
         context.Main.NavigationItems.First(item => item.Id == "accounts").CachedPage = accounts;
-        context.Main.NavigationItems.First(item => item.Id == "mods").CachedPage = mods;
-        context.Main.NavigationItems.First(item => item.Id == "packs").CachedPage = packs;
+        var hub = context.CreateModsHub();
+        hub.Patches = mods;
+        hub.Packs = packs;
+        context.Main.NavigationItems.First(item => item.Id == "mods").CachedPage = hub;
         context.Main.NavigationItems.Add(new NavigationItemViewModel
         {
             Id = "store", Title = "Каталог сообщества", ShortTitle = "Каталог", IconName = "layers", Section = "Расширения", PageFactory = () => new StoreView()
@@ -134,12 +137,15 @@ public sealed class LauncherUiTests
                 settings.ClearContentCache();
                 Capture(window, $"settings-confirmation-{width}");
                 settings.CancelClearContentCache();
-                context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "packs"));
+                context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "mods"));
+                hub.SelectedSubTab = 1;
+                Dispatcher.UIThread.RunJobs();
                 var savedPacks = packs.Packs;
                 packs.Packs = [];
                 Capture(window, $"packs-empty-{width}");
                 packs.Packs = savedPacks;
-                context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "mods"));
+                hub.SelectedSubTab = 0;
+                Dispatcher.UIThread.RunJobs();
                 var savedMods = mods.Mods;
                 mods.Mods = [];
                 Capture(window, $"mods-empty-{width}");
@@ -351,7 +357,8 @@ public sealed class LauncherUiTests
     {
         using var context = new LauncherTestContext();
         File.Copy(typeof(RefreshableTestMod).Assembly.Location, Path.Combine(context.ModsDirectory, "TestMods.dll"));
-        var mods = context.CreateMods();
+        var config = new ConfigRepository(context.Database);
+        var mods = context.CreateMods(config);
         var item = Assert.Single(mods.Mods, mod => mod.SourceMod is CatalogMod catalog && catalog.EntryPointType == typeof(RefreshableTestMod).FullName);
         item.IsEnabled = false;
         mods.RefreshMods();
@@ -367,7 +374,8 @@ public sealed class LauncherUiTests
     {
         using var context = new LauncherTestContext();
         File.Copy(typeof(RefreshableTestMod).Assembly.Location, Path.Combine(context.ModsDirectory, "TestMods.dll"));
-        var mods = context.CreateMods();
+        var config = new ConfigRepository(context.Database);
+        var mods = context.CreateMods(config);
         Assert.NotEmpty(mods.Mods);
         Assert.NotNull(mods.SelectedMod);
         Assert.True(mods.SelectedMod.IsSelected);
@@ -391,8 +399,11 @@ public sealed class LauncherUiTests
         var packs = context.CreatePacks();
         var item = Assert.Single(packs.Packs);
         Assert.False(item.HasIcon);
-        context.Main.NavigationItems.First(navigation => navigation.Id == "packs").CachedPage = packs;
-        context.Main.SelectNavigationItem(context.Main.NavigationItems.First(navigation => navigation.Id == "packs"));
+        var hub = context.CreateModsHub();
+        hub.Packs = packs;
+        hub.SelectedSubTab = 1;
+        context.Main.NavigationItems.First(navigation => navigation.Id == "mods").CachedPage = hub;
+        context.Main.SelectNavigationItem(context.Main.NavigationItems.First(navigation => navigation.Id == "mods"));
         var window = new MainWindow { DataContext = context.Main };
         window.Show();
         try { Capture(window, "packs-icon-fallback"); }
@@ -413,13 +424,26 @@ public sealed class LauncherUiTests
             Assert.All(buttons, button =>
             {
                 var point = button.TranslatePoint(default, window)!.Value;
-                Assert.True(point.Y > window.Bounds.Height - 110);
+                Assert.True(point.X < 240);
                 Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), text => !string.IsNullOrWhiteSpace(text.Text));
             });
             Click(window, buttons[2]);
             Assert.IsType<DirectConnectViewModel>(context.Main.CurrentPage);
             Assert.Equal("direct", context.Main.SelectedNavigationItem?.Id);
             Assert.Contains("selected", buttons[2].Classes);
+
+            Click(window, buttons[6]);
+            Assert.IsType<ConsoleViewModel>(context.Main.CurrentPage);
+            Assert.Equal("console", context.Main.SelectedNavigationItem?.Id);
+            Assert.Contains("selected", buttons[6].Classes);
+
+            context.Shell.Position = Robuster.Extensibility.NavPanelPosition.Bottom;
+            Dispatcher.UIThread.RunJobs();
+            Assert.All(buttons, button =>
+            {
+                var point = button.TranslatePoint(default, window)!.Value;
+                Assert.True(point.Y > window.Bounds.Height - 110);
+            });
         }
         finally { window.Close(); }
     }
@@ -466,6 +490,72 @@ public sealed class LauncherUiTests
             Assert.True(point.Value.X >= -1 && point.Value.X + button.Bounds.Width <= window.Bounds.Width + 1,
                 $"Button extends horizontally beyond window: {button.Content}");
         }
+    }
+
+    [AvaloniaFact]
+    public void ModsDualInjectionModeSwitchesAndFitsAtDefaultAndCompactWidths()
+    {
+        using var context = new LauncherTestContext();
+        var config = new ConfigRepository(context.Database);
+        var mods = context.CreateMods(config);
+        mods.Mods = new ObservableCollection<ModItemViewModel>
+        {
+            new()
+            {
+                SourceMod = new TestMod(),
+                Id = "alpha",
+                Name = "Alpha Harmony Patch",
+                Version = "1.0.0",
+                Description = "Тестовый патч двойного режима.",
+                IsEnabled = true
+            },
+            new()
+            {
+                SourceMod = new TestMod(),
+                Id = "beta",
+                Name = "Beta Visual Tweaks",
+                Version = "2.1.0",
+                Description = "Отключенный патч для проверки Вкл/Выкл.",
+                IsEnabled = false
+            }
+        };
+        mods.SelectedMod = mods.Mods[0];
+
+        Assert.Equal("Вкл", mods.Mods[0].StateDisplay);
+        Assert.Equal("Выкл", mods.Mods[1].StateDisplay);
+        Assert.True(mods.IsPreloadMode);
+        Assert.False(mods.IsRuntimeMode);
+
+        var hub = context.CreateModsHub();
+        hub.Patches = mods;
+        context.Main.NavigationItems.First(item => item.Id == "mods").CachedPage = hub;
+
+        var window = new MainWindow { DataContext = context.Main };
+        window.Show();
+        try
+        {
+            context.Main.SelectNavigationItem(context.Main.NavigationItems.First(item => item.Id == "mods"));
+            Dispatcher.UIThread.RunJobs();
+
+            mods.SelectRuntimeMode();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(mods.IsRuntimeMode);
+            Assert.True(Robuster.App.Services.ModEnabledState.IsRuntimeInjectionMode(new ConfigRepository(context.Database)));
+
+            foreach (var (width, height) in new[] { (1280, 820), (1000, 650) })
+            {
+                window.Width = width;
+                window.Height = height;
+                Dispatcher.UIThread.RunJobs();
+                Capture(window, $"mods-runtime-{width}");
+                AssertVisibleButtonsWithinWindow(window);
+            }
+
+            mods.SelectPreloadMode();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(mods.IsPreloadMode);
+        }
+        finally { window.Close(); }
     }
 
     private sealed class TestMod : IRobusterMod

@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:views="clr-namespace:Robuster.App.Views"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.ModsHubView" x:DataType="vm:ModsHubViewModel">
+    <UserControl.Styles>
+        <Style Selector="ToggleButton.subTab">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="13,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.subTab /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.subTab:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefault}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.subTab:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Inset}" />
+        </Style>
+        <Style Selector="ToggleButton.subTab:checked /template/ ContentPresenter, ToggleButton.subTab:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+        <Style Selector="ToggleButton.subTab:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.96)" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <StackPanel Grid.Row="0" Spacing="3" Margin="0,0,0,10">
+            <TextBlock Classes="eyebrow" Text="КОНТЕНТ / СБОРКА" />
+            <TextBlock Classes="pageTitle" Text="Моды" />
+            <TextBlock Classes="subtitle" Text="Патчи и ресурс-паки меняют игру, аддоны расширяют лаунчер." />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+            <ToggleButton Classes="subTab" IsChecked="{Binding IsPatchesTab, Mode=OneWay}" Command="{Binding SelectPatchesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <ui:VectorIcon Kind="mods" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource mods.tab.patches}" />
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton Classes="subTab" IsChecked="{Binding IsPacksTab, Mode=OneWay}" Command="{Binding SelectPacksCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <ui:VectorIcon Kind="layers" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource mods.tab.packs}" />
+                </StackPanel>
+            </ToggleButton>
+            <ToggleButton Classes="subTab" IsChecked="{Binding IsAddonsTab, Mode=OneWay}" Command="{Binding SelectAddonsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <ui:VectorIcon Kind="brush" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource mods.tab.addons}" />
+                </StackPanel>
+            </ToggleButton>
+        </StackPanel>
+
+        <TransitioningContentControl Grid.Row="2" Content="{Binding Current}"
+                                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <TransitioningContentControl.PageTransition>
+                <ui:PageFadeTransition Duration="0:0:0.18" />
+            </TransitioningContentControl.PageTransition>
+            <TransitioningContentControl.DataTemplates>
+                <DataTemplate DataType="vm:ModsViewModel"><views:ModsView /></DataTemplate>
+                <DataTemplate DataType="vm:ResourcePacksViewModel"><views:ResourcePacksView /></DataTemplate>
+                <DataTemplate DataType="vm:AddonsViewModel"><views:AddonsView /></DataTemplate>
+            </TransitioningContentControl.DataTemplates>
+        </TransitioningContentControl>
+    </Grid>
+</UserControl>

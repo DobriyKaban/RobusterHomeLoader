@@ -73,8 +73,20 @@ if exist "%OUT_DIR%" (
     rmdir /s /q "%OUT_DIR%"
 )
 
+if exist "..\injector\build.ps1" (
+    echo.
+    echo [*] Compiling Runtime Injector...
+    powershell -NoProfile -ExecutionPolicy Bypass -File "..\injector\build.ps1"
+    if !ERRORLEVEL! neq 0 (
+        echo [ERROR] Failed to compile Runtime Injector!
+        if "%~1"=="" pause
+        exit /b !ERRORLEVEL!
+    )
+)
+
+echo.
 echo [*] Publishing Robuster.App (Main Launcher)...
-dotnet publish src\Robuster.App\Robuster.App.csproj -c Release -r win-x64 --no-self-contained -o "%OUT_DIR%"
+call :PUBLISH_PROJECT "src\Robuster.App" "src\Robuster.App\Robuster.App.csproj" "-r win-x64 --no-self-contained" "%OUT_DIR%"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to publish Robuster.App!
     if "%~1"=="" pause
@@ -83,7 +95,7 @@ if %ERRORLEVEL% neq 0 (
 
 echo.
 echo [*] Publishing Robuster.Loader (Game Bootstrap Runner)...
-dotnet publish src\Robuster.Loader\Robuster.Loader.csproj -c Release -r win-x64 --no-self-contained -o "%OUT_DIR%\loader"
+call :PUBLISH_PROJECT "src\Robuster.Loader" "src\Robuster.Loader\Robuster.Loader.csproj" "-r win-x64 --no-self-contained" "%OUT_DIR%\loader"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to publish Robuster.Loader!
     if "%~1"=="" pause
@@ -96,9 +108,24 @@ if exist "%OUT_DIR%\loader\zstd.dll" (
 
 echo.
 echo [*] Publishing Sample Plugins (Community Store)...
-dotnet publish src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj -c Release -o "%OUT_DIR%\plugins\Store"
+call :PUBLISH_PROJECT "src\Robuster.Plugin.SampleStore" "src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj" "" "%OUT_DIR%\addons\Store"
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to publish Sample Store plugin, continuing...
+)
+
+echo.
+echo [*] Publishing Test Addons (PageSculptor, Calculator, NavStudio)...
+call :PUBLISH_PROJECT "src\Robuster.Addon.PageSculptor" "src\Robuster.Addon.PageSculptor\Robuster.Addon.PageSculptor.csproj" "" "%OUT_DIR%\addons\PageSculptor"
+if %ERRORLEVEL% neq 0 (
+    echo [WARNING] Failed to publish PageSculptor addon, continuing...
+)
+call :PUBLISH_PROJECT "src\Robuster.Addon.Calculator" "src\Robuster.Addon.Calculator\Robuster.Addon.Calculator.csproj" "" "%OUT_DIR%\addons\Calculator"
+if %ERRORLEVEL% neq 0 (
+    echo [WARNING] Failed to publish Calculator addon, continuing...
+)
+call :PUBLISH_PROJECT "src\Robuster.Addon.NavStudio" "src\Robuster.Addon.NavStudio\Robuster.Addon.NavStudio.csproj" "" "%OUT_DIR%\addons\NavStudio"
+if %ERRORLEVEL% neq 0 (
+    echo [WARNING] Failed to publish NavStudio addon, continuing...
 )
 
 echo.
@@ -111,6 +138,20 @@ if exist "%OUT_DIR%\Robuster.App.exe" (
 :: Create mods and resourcepacks folders in output
 if not exist "%OUT_DIR%\mods" mkdir "%OUT_DIR%\mods"
 if not exist "%OUT_DIR%\resourcepacks" mkdir "%OUT_DIR%\resourcepacks"
+if not exist "%OUT_DIR%\injector" mkdir "%OUT_DIR%\injector"
+
+if exist "..\injector\target\release\bootstrap.dll" (
+    echo [*] Copying Runtime Injector binaries...
+    copy /y "..\injector\target\release\bootstrap.dll" "%OUT_DIR%\injector\bootstrap.dll" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.dll" "%OUT_DIR%\injector\Payload.HotReload.dll" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.deps.json" "%OUT_DIR%\injector\Payload.HotReload.deps.json" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.runtimeconfig.json" "%OUT_DIR%\injector\Payload.HotReload.runtimeconfig.json" >nul
+    if exist "%OUT_DIR%\0Harmony.dll" (
+        copy /y "%OUT_DIR%\0Harmony.dll" "%OUT_DIR%\injector\0Harmony.dll" >nul
+    ) else if exist "%OUT_DIR%\loader\0Harmony.dll" (
+        copy /y "%OUT_DIR%\loader\0Harmony.dll" "%OUT_DIR%\injector\0Harmony.dll" >nul
+    )
+)
 
 :: Copy Debug Console batch launcher to output
 if exist "RobusterHomeLoader_Debug.bat" (
@@ -158,8 +199,17 @@ goto END
 :: =====================================================================
 :DO_BUILD
 echo.
+if exist "..\injector\build.ps1" (
+    echo [*] Compiling Runtime Injector...
+    powershell -NoProfile -ExecutionPolicy Bypass -File "..\injector\build.ps1"
+    if !ERRORLEVEL! neq 0 (
+        echo [ERROR] Failed to compile Runtime Injector!
+        pause
+        exit /b !ERRORLEVEL!
+    )
+)
 echo [*] Compiling RobusterHomeLoader.slnx...
-dotnet build RobusterHomeLoader.slnx -c Release
+dotnet build RobusterHomeLoader.slnx -c Release --disable-build-servers -m:1 -p:UseSharedCompilation=false
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Build failed!
     pause
@@ -210,3 +260,17 @@ goto END
 echo.
 echo Done.
 if "%~1"=="" pause
+exit /b 0
+
+:PUBLISH_PROJECT
+set "PUB_PROJ_DIR=%~1"
+set "PUB_CSPROJ=%~2"
+set "PUB_EXTRA=%~3"
+set "PUB_OUT=%~4"
+for /L %%I in (1,1,5) do (
+    if exist "%PUB_PROJ_DIR%\obj\Release" rmdir /s /q "%PUB_PROJ_DIR%\obj\Release" 2>nul
+    dotnet publish "%PUB_CSPROJ%" -c Release %PUB_EXTRA% --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false -o "%PUB_OUT%"
+    if !ERRORLEVEL! equ 0 exit /b 0
+    ping -n 3 127.0.0.1 >nul
+)
+exit /b 1

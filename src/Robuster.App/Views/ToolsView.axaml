@@ -6,10 +6,10 @@
     <UserControl.Styles>
         <Style Selector="Border.rowCard.versionRow">
             <Style.Animations>
-                <Animation Duration="0:0:0.25" FillMode="Forward" Easing="{StaticResource SmoothEase}">
+                <Animation Duration="0:0:0.22" FillMode="Forward" Easing="{StaticResource SmoothEase}">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0" />
-                        <Setter Property="TranslateTransform.Y" Value="8" />
+                        <Setter Property="TranslateTransform.Y" Value="6" />
                     </KeyFrame>
                     <KeyFrame Cue="100%">
                         <Setter Property="Opacity" Value="1" />
@@ -27,10 +27,10 @@
         </Style>
         <Style Selector="Border.toolCard">
             <Style.Animations>
-                <Animation Duration="0:0:0.3" FillMode="Forward" Easing="{StaticResource SmoothEase}">
+                <Animation Duration="0:0:0.25" FillMode="Forward" Easing="{StaticResource SmoothEase}">
                     <KeyFrame Cue="0%">
                         <Setter Property="Opacity" Value="0" />
-                        <Setter Property="TranslateTransform.Y" Value="12" />
+                        <Setter Property="TranslateTransform.Y" Value="10" />
                     </KeyFrame>
                     <KeyFrame Cue="100%">
                         <Setter Property="Opacity" Value="1" />
@@ -40,54 +40,52 @@
             </Style.Animations>
         </Style>
     </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,*">
-        <Grid Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
-                        IsVisible="{Binding IsToolListVisible}">
-                <TextBlock Classes="pageTitle" Text="{DynamicResource tools.title}" VerticalAlignment="Center" />
-                <TextBlock Classes="subtitle" Text="{DynamicResource tools.subtitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Grid Margin="0,0,0,12">
+            <StackPanel Spacing="3" IsVisible="{Binding IsToolListVisible}">
+                <TextBlock Classes="eyebrow" Text="ИНСТРУМЕНТЫ / ДИАГНОСТИКА" />
+                <TextBlock Classes="pageTitle" Text="{DynamicResource tools.title}" />
+                <TextBlock Classes="subtitle" Text="{DynamicResource tools.subtitle}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
-                        IsVisible="{Binding IsToolSelected}">
-                <Button Classes="ghost" Padding="6,4" Command="{Binding BackToToolsCommand}" ToolTip.Tip="{DynamicResource tools.back}">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
-                        <TextBlock Text="{DynamicResource tools.back}" FontSize="11" />
+
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsToolSelected}">
+                <Button Classes="secondary" Padding="10,6" Command="{Binding BackToToolsCommand}"
+                        ToolTip.Tip="{DynamicResource tools.back}" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ui:VectorIcon Kind="left" Width="12" Height="12" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock Text="{DynamicResource tools.back}" FontSize="11.5" />
                     </StackPanel>
                 </Button>
-                <StackPanel Spacing="1" VerticalAlignment="Center" MaxWidth="760">
-                    <TextBlock Classes="pageTitle" Text="{Binding SelectedToolTitle}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="pageTitle" FontSize="19" Text="{Binding SelectedToolTitle}" />
                     <TextBlock Classes="subtitle" Text="{Binding SelectedToolDescription}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Grid>
 
         <Panel Grid.Row="1">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !SelectedToolId}">
-                <StackPanel Spacing="10" MaxWidth="720" HorizontalAlignment="Left" Margin="0,4,0,20">
-                    <TextBlock Classes="sectionTitle" Text="{DynamicResource tools.available}" Margin="0,4,0,2" />
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsToolListVisible}">
+                <StackPanel Spacing="10" MaxWidth="780" HorizontalAlignment="Left" Margin="0,2,0,20">
+                    <TextBlock Classes="eyebrow" Text="{DynamicResource tools.available}" Margin="2,0,0,2" />
                     <ItemsControl ItemsSource="{Binding Tools}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Classes="card toolCard" Margin="0,0,0,10" Padding="16,14">
+                                <Border Classes="panel toolCard" Margin="0,0,0,10" Padding="16,14">
                                     <Grid ColumnDefinitions="46,*,Auto">
                                         <Border Classes="iconTile" Width="42" Height="42" CornerRadius="10">
                                             <ui:VectorIcon Kind="{Binding IconKind}" Width="20" Height="20" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center" Spacing="3">
-                                            <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <Button Grid.Column="2" Classes="secondary" Padding="12,7" VerticalAlignment="Center"
                                                 Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).OpenToolCommand}"
                                                 CommandParameter="{Binding Id}">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <ui:VectorIcon Kind="play" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                                                <TextBlock Text="{DynamicResource tools.openTool}" FontSize="11" />
+                                                <TextBlock Text="{DynamicResource tools.openTool}" FontSize="11.5" />
                                             </StackPanel>
                                         </Button>
                                     </Grid>
@@ -95,29 +93,52 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <StackPanel Spacing="8" IsVisible="{Binding AddonCommands.Count}">
+                        <TextBlock Classes="eyebrow" Text="{DynamicResource tools.addonCommands}" Margin="2,8,0,2" />
+                        <ItemsControl ItemsSource="{Binding AddonCommands}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Classes="panel" Margin="0,0,0,8" Padding="14,12">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Description}" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Classes="secondary" Padding="10,6" FontSize="11" VerticalAlignment="Center"
+                                                    Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).RunAddonCommandCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock Text="{DynamicResource tools.openTool}" FontSize="11" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
 
-            <Grid ColumnDefinitions="270,6,*" IsVisible="{Binding IsContentToolSelected}">
-                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
-                    <Grid RowDefinitions="Auto,Auto,Auto,*">
-                        <StackPanel Margin="10,7,10,5" Spacing="4">
-                            <TextBlock Text="{DynamicResource tools.source}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
+            <Grid ColumnDefinitions="244,6,*" IsVisible="{Binding IsContentToolSelected}">
+                <Border Classes="panel" Padding="0" ClipToBounds="True">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,*">
+                        <StackPanel Margin="12,10,12,8" Spacing="5">
+                            <TextBlock Classes="eyebrow" Text="{DynamicResource tools.source}" />
                             <ComboBox ItemsSource="{Binding ContentDecompile.Sources}" SelectedItem="{Binding ContentDecompile.SelectedSource}"
-                                      HorizontalAlignment="Stretch" FontSize="10">
+                                      HorizontalAlignment="Stretch" FontSize="11">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ContentSourceItemViewModel">
                                         <StackPanel Spacing="1">
-                                            <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="Medium" />
-                                            <TextBlock Text="{Binding SizeDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
+                                            <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding SizeDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </StackPanel>
-                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Margin="10,2,10,5" />
-                        <Border Grid.Row="2" Padding="10,0,10,5">
-                            <TextBlock Text="{DynamicResource tools.versions}" FontSize="10" Foreground="{DynamicResource TextSecondary}" />
+                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Margin="12,0,12,8" />
+                        <Border Grid.Row="2" Padding="12,0,12,5">
+                            <TextBlock Classes="eyebrow" Text="{DynamicResource tools.versions}" />
                         </Border>
                         <Panel Grid.Row="3">
                             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -127,14 +148,10 @@
                                             <Button Classes="rowSelect"
                                                     Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectVersionCommand}"
                                                     CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
-                                                <Border Classes="rowCard versionRow" Classes.selected="{Binding IsSelected}" Padding="10,7">
+                                                <Border Classes="rowCard versionRow" Classes.selected="{Binding IsSelected}" Padding="12,7">
                                                     <StackPanel Spacing="2">
-                                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <ui:VectorIcon Kind="clock" Width="9" Height="9" Foreground="{DynamicResource TextDim}" />
-                                                            <TextBlock Text="{Binding TimeAgoDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
-                                                        </StackPanel>
-                                                        <TextBlock Text="{Binding StatsDisplay}" FontSize="9" Foreground="{DynamicResource AccentInk}" Opacity="0.75" />
+                                                        <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding StatsDisplay}" FontSize="9.5" Foreground="{DynamicResource AccentInk}" Opacity="0.85" />
                                                     </StackPanel>
                                                 </Border>
                                             </Button>
@@ -143,584 +160,738 @@
                                 </ItemsControl>
                             </ScrollViewer>
                             <StackPanel IsVisible="{Binding ContentDecompile.IsLoadingVersions}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-                                <ProgressBar IsIndeterminate="True" Width="100" Height="2" />
-                                <TextBlock Text="{DynamicResource tools.loading}" FontSize="10" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
+                                <ProgressBar IsIndeterminate="True" Width="100" Height="3" />
+                                <TextBlock Text="{DynamicResource tools.loading}" FontSize="10.5" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
                             </StackPanel>
-                            <StackPanel IsVisible="{Binding !ContentDecompile.Versions.Count}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="12">
+                            <StackPanel IsVisible="{Binding !ContentDecompile.Versions.Count}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="14">
                                 <ui:VectorIcon Kind="storage" Width="24" Height="24" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
-                                <TextBlock Text="{DynamicResource tools.empty}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" />
+                                <TextBlock Text="{DynamicResource tools.empty}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" />
                             </StackPanel>
                         </Panel>
+
+                        <Border Grid.Row="4" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Margin="12,6,12,6" />
+                        <Border Grid.Row="5" Padding="12,0,12,5">
+                            <TextBlock Classes="eyebrow" Text="КОРНЕВЫЕ РАЗДЕЛЫ" />
+                        </Border>
+                        <ScrollViewer Grid.Row="6" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <Button Classes="rowSelect" Command="{Binding ContentDecompile.OpenFolderCommand}" CommandParameter=""
+                                        IsVisible="{Binding ContentDecompile.RootFolders.Count}">
+                                    <Border Classes="rowCard" Classes.selected="{Binding !ContentDecompile.HasParentFolder}" Padding="12,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <ui:VectorIcon Kind="storage" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Корень (Content)" FontSize="11" FontWeight="Medium" />
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding ContentDecompile.RootFolders}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FolderNodeViewModel">
+                                            <Button Classes="rowSelect"
+                                                    Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenFolderCommand}"
+                                                    CommandParameter="{Binding Prefix}">
+                                                <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="12,6">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" Margin="7,0,6,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding CountDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
                 </Border>
 
-                <GridSplitter Grid.Column="1" Width="6" Background="Transparent" CornerRadius="2" Margin="0,0,2,0" />
+                <GridSplitter Grid.Column="1" Width="6" Background="Transparent" CornerRadius="2" Margin="2,0" />
 
-                <Border Grid.Column="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
-                    <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding ContentDecompile.SelectedVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="10,7,10,5">
-                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <ToggleButton Classes="chip" Padding="8,4" FontSize="10" IsChecked="{Binding ContentDecompile.FolderMode}"
+                <Border Grid.Column="2" Classes="panel" Padding="0" ClipToBounds="True">
+                    <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ContentDecompile.SelectedVersion, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="12,10,12,8">
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ToggleButton Classes="chip" Padding="9,4" Margin="0,0,5,4" FontSize="10.5" IsChecked="{Binding ContentDecompile.FolderMode}"
                                               Command="{Binding ContentDecompile.ShowFolderModeCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="folder" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
-                                        <TextBlock Text="{DynamicResource tools.folders}" />
+                                        <TextBlock Text="Проводник" />
                                     </StackPanel>
                                 </ToggleButton>
-                                <ToggleButton Classes="chip" Padding="8,4" FontSize="10" IsChecked="{Binding !ContentDecompile.FolderMode}"
+                                <ToggleButton Classes="chip" Padding="9,4" Margin="0,0,5,4" FontSize="10.5" IsChecked="{Binding !ContentDecompile.FolderMode}"
                                               Command="{Binding ContentDecompile.ShowListModeCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="search" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
                                         <TextBlock Text="{DynamicResource tools.list}" />
                                     </StackPanel>
                                 </ToggleButton>
-                                <Border Width="1" Height="14" Background="{DynamicResource BorderSubtle}" Margin="4,0" VerticalAlignment="Center" />
-                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10" IsChecked="{Binding ContentDecompile.DiffMode}"
+                                <ToggleButton Classes="chip" Padding="8,4" Margin="0,0,5,4" FontSize="10.5" IsChecked="{Binding ContentDecompile.DiffMode}"
                                               Command="{Binding ContentDecompile.ToggleDiffModeCommand}" ToolTip.Tip="{DynamicResource tools.diffTitle}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="filter" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
                                         <TextBlock Text="{DynamicResource tools.diff}" />
                                     </StackPanel>
                                 </ToggleButton>
-                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10" IsChecked="{Binding ContentDecompile.PrototypesMode}"
+                                <ToggleButton Classes="chip" Padding="8,4" Margin="0,0,5,4" FontSize="10.5" IsChecked="{Binding ContentDecompile.PrototypesMode}"
                                               Command="{Binding ContentDecompile.TogglePrototypesModeCommand}" ToolTip.Tip="{DynamicResource tools.prototypes}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="mods" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
                                         <TextBlock Text="{DynamicResource tools.prototypes}" />
                                     </StackPanel>
                                 </ToggleButton>
-                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10" IsChecked="{Binding ContentDecompile.LintMode}"
+                                <ToggleButton Classes="chip" Padding="8,4" Margin="0,0,8,4" FontSize="10.5" IsChecked="{Binding ContentDecompile.LintMode}"
                                               Command="{Binding ContentDecompile.ToggleLintModeCommand}" ToolTip.Tip="{DynamicResource tools.lintRun}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="bug" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
                                         <TextBlock Text="{DynamicResource tools.lint}" />
                                     </StackPanel>
                                 </ToggleButton>
-                                <Border Width="1" Height="14" Background="{DynamicResource BorderSubtle}" Margin="4,0" VerticalAlignment="Center" />
-                                <TextBox Text="{Binding ContentDecompile.SearchQuery}" Watermark="{DynamicResource tools.search}" Height="26" FontSize="11" Padding="8,4" MinWidth="120"
+                                <TextBox Text="{Binding ContentDecompile.SearchQuery}" Watermark="{DynamicResource tools.search}" MinHeight="28" Height="28" FontSize="11" Padding="8,4" MinWidth="150" Margin="0,0,0,4"
                                          AutomationProperties.Name="Поиск файлов контента" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Classes="secondary" Padding="7,4" Margin="8,0,0,0"
+                            </WrapPanel>
+                            <Button Grid.Column="1" Classes="secondary" Padding="9,5" Margin="8,0,0,4" VerticalAlignment="Top"
                                     IsEnabled="{Binding !ContentDecompile.IsExporting}" Click="ExportVersion_Click" ToolTip.Tip="{DynamicResource tools.exportVersion}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                                    <TextBlock Text="{DynamicResource tools.exportVersion}" FontSize="10" />
+                                    <TextBlock Text="{DynamicResource tools.exportVersion}" FontSize="10.5" />
                                 </StackPanel>
                             </Button>
                         </Grid>
 
                         <Border Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,1"
-                                Padding="8,5" Margin="0,0,0,6" IsVisible="{Binding ContentDecompile.FolderMode}">
-                            <StackPanel Spacing="6">
-                                <ItemsControl ItemsSource="{Binding ContentDecompile.BreadcrumbSegments}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button Classes="ghost" Padding="5,2" FontSize="10"
-                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenFolderCommand}"
-                                                        CommandParameter="{Binding Prefix}">
-                                                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource AccentInk}" FontWeight="Medium" />
-                                                </Button>
-                                                <TextBlock Text="/" FontSize="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="1,0" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" MaxHeight="120">
-                                    <ItemsControl ItemsSource="{Binding ContentDecompile.CurrentFolders}">
-                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                Padding="10,5" IsVisible="{Binding ContentDecompile.FolderMode}">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Button Classes="ghost" Padding="6,4" Margin="0,0,6,0"
+                                        Command="{Binding ContentDecompile.NavigateUpCommand}"
+                                        IsEnabled="{Binding ContentDecompile.HasParentFolder}"
+                                        ToolTip.Tip="На уровень выше">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <ui:VectorIcon Kind="left" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="Вверх" FontSize="10.5" />
+                                    </StackPanel>
+                                </Button>
+                                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding ContentDecompile.BreadcrumbSegments}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:FolderNodeViewModel">
-                                                <Button Classes="secondary" Padding="8,5" Margin="0,0,6,6"
-                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenFolderCommand}"
-                                                        CommandParameter="{Binding Prefix}" ToolTip.Tip="{Binding Prefix}">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                                                        <TextBlock Text="{Binding Name}" FontSize="11" />
-                                                        <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,0">
-                                                            <TextBlock Text="{Binding CountDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
-                                                        </Border>
-                                                    </StackPanel>
-                                                </Button>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Classes="ghost" Padding="5,2" FontSize="11"
+                                                            Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenFolderCommand}"
+                                                            CommandParameter="{Binding Prefix}">
+                                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource AccentInk}" FontWeight="Medium" />
+                                                    </Button>
+                                                    <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="1,0" />
+                                                </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
+                                <TextBlock Grid.Column="2" Text="{Binding ContentDecompile.FilesSummary}" FontSize="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="8,0,2,0" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="12,0,12,8" IsVisible="{Binding !ContentDecompile.FolderMode}">
+                            <ItemsControl ItemsSource="{Binding ContentDecompile.Filters}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ToolFilterChipViewModel">
+                                        <ToggleButton Classes="chip" Padding="8,4" Margin="0,0,5,4" FontSize="10.5"
+                                                      IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                      Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectFilterCommand}"
+                                                      CommandParameter="{Binding Id}" Content="{Binding Label}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Grid.Column="1" Text="{Binding ContentDecompile.FilesSummary}" FontSize="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="8,0,0,4" />
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="{DynamicResource Inset}" ClipToBounds="True">
+                            <Panel>
+                                <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.DiffMode}" Margin="12,10">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{DynamicResource tools.diffTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding ContentDecompile.SelectedVersion.Title}" FontSize="11.5" VerticalAlignment="Center" />
+                                            <TextBlock Text="⇄" FontSize="12" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                            <ComboBox ItemsSource="{Binding ContentDecompile.Versions}" SelectedItem="{Binding ContentDecompile.DiffOtherVersion}" MinWidth="160" FontSize="10.5">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:VersionItemViewModel">
+                                                        <TextBlock Text="{Binding Title}" FontSize="10.5" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <Button Classes="primary" Padding="10,5" Command="{Binding ContentDecompile.RunDiffCommand}" IsEnabled="{Binding !ContentDecompile.IsDiffLoading}">
+                                                <TextBlock Text="{DynamicResource tools.runDiff}" FontSize="10.5" />
+                                            </Button>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding ContentDecompile.DiffSummary}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
+                                                   IsVisible="{Binding ContentDecompile.DiffSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+                                        <ItemsControl ItemsSource="{Binding ContentDecompile.DiffEntries}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:DiffEntryViewModel">
+                                                    <Border Classes="rowCard" Padding="8,5">
+                                                        <Grid ColumnDefinitions="26,*">
+                                                            <Border Width="18" Height="18" CornerRadius="4" Background="{DynamicResource Card}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                                <TextBlock Text="{Binding KindLabel}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Path}" FontSize="10.5" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
+                                                                <TextBlock Text="{Binding SizeDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource tools.diffEmpty}" FontSize="10.5" Foreground="{DynamicResource TextDim}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsVisible="{Binding !ContentDecompile.DiffEntries.Count}" />
+                                </Grid>
+
+                                <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.PrototypesMode}" Margin="12,10">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{DynamicResource tools.prototypes}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="{Binding ContentDecompile.PrototypesSummary}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBox Text="{Binding ContentDecompile.PrototypeQuery}" Watermark="{DynamicResource tools.prototypesSearch}" MinHeight="28" Height="28" FontSize="11" Padding="8,4" MinWidth="220"
+                                                     AutomationProperties.Name="Поиск по прототипам" />
+                                            <Button Classes="primary" Padding="10,5" Command="{Binding ContentDecompile.SearchPrototypesCommand}" IsEnabled="{Binding !ContentDecompile.IsPrototypeSearchRunning}">
+                                                <TextBlock Text="{DynamicResource tools.prototypesSearchBtn}" FontSize="10.5" />
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+                                        <ItemsControl ItemsSource="{Binding ContentDecompile.PrototypeMatches}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PrototypeMatchViewModel">
+                                                    <Button Classes="rowSelect" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenPrototypeMatchCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <Border Classes="rowCard" Padding="8,5">
+                                                            <StackPanel Spacing="1">
+                                                                <TextBlock Text="{Binding Path}" FontSize="10.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
+                                                                <TextBlock Text="{Binding MatchedLine}" FontSize="9.5" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource tools.prototypesNone}" FontSize="10.5" Foreground="{DynamicResource TextDim}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               IsVisible="{Binding !ContentDecompile.PrototypeMatches.Count}" />
+                                </Grid>
+
+                                <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.LintMode}" Margin="12,10">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{DynamicResource tools.lintRun}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                                        <ProgressBar IsIndeterminate="True" Height="3" Width="120" HorizontalAlignment="Left" IsVisible="{Binding ContentDecompile.IsLintRunning}" />
+                                        <TextBlock Text="{Binding ContentDecompile.LintSummary}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding ContentDecompile.LintSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+                                        <ItemsControl ItemsSource="{Binding ContentDecompile.LintReport}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LintReportEntry">
+                                                    <Border Classes="rowCard" Padding="8,5" Classes.lintOk="{Binding Found}" Classes.lintMiss="{Binding !Found}">
+                                                        <Grid ColumnDefinitions="24,*">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                                <ui:VectorIcon Kind="check" Width="11" Height="11" Foreground="{DynamicResource Good}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" Margin="4,0,0,0" Spacing="1">
+                                                                <TextBlock FontSize="10.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1">
+                                                                    <TextBlock.Text>
+                                                                        <MultiBinding StringFormat="{}{0} [{1}] → {2}">
+                                                                            <Binding Path="ModName" />
+                                                                            <Binding Path="Hook" />
+                                                                            <Binding Path="Target" />
+                                                                        </MultiBinding>
+                                                                    </TextBlock.Text>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+
+                                <Panel IsVisible="{Binding !ContentDecompile.DiffMode}">
+                                    <Panel IsVisible="{Binding !ContentDecompile.PrototypesMode}">
+                                        <Grid ColumnDefinitions="*,326" IsVisible="{Binding !ContentDecompile.LintMode}">
+                                            <Grid RowDefinitions="Auto,*">
+                                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="12,6">
+                                                    <Grid ColumnDefinitions="*,78,74">
+                                                        <TextBlock Classes="eyebrow" FontSize="9" Text="ИМЯ" />
+                                                        <TextBlock Grid.Column="1" Classes="eyebrow" FontSize="9" Text="ТИП" HorizontalAlignment="Right" />
+                                                        <TextBlock Grid.Column="2" Classes="eyebrow" FontSize="9" Text="РАЗМЕР" HorizontalAlignment="Right" />
+                                                    </Grid>
+                                                </Border>
+
+                                                <Panel Grid.Row="1">
+                                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !ContentDecompile.FolderMode}">
+                                                        <ItemsControl ItemsSource="{Binding ContentDecompile.FilteredFiles}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <VirtualizingStackPanel />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:FileItemViewModel">
+                                                                    <Button Classes="rowSelect"
+                                                                            Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectFileCommand}"
+                                                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                                                        <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="12,6">
+                                                                            <Grid ColumnDefinitions="*,78,74">
+                                                                                <StackPanel Spacing="1">
+                                                                                    <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
+                                                                                    <TextBlock Text="{Binding Directory}" FontSize="9.5" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                                                                </StackPanel>
+                                                                                <Border Grid.Column="1" Background="{DynamicResource Card}" CornerRadius="4" Padding="5,1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                                                    <TextBlock Text="{Binding Compression}" FontSize="8.5" Foreground="{DynamicResource TextDim}" />
+                                                                                </Border>
+                                                                                <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                                            </Grid>
+                                                                        </Border>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </ScrollViewer>
+
+                                                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ContentDecompile.FolderMode}">
+                                                        <ItemsControl ItemsSource="{Binding ContentDecompile.ExplorerEntries}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <VirtualizingStackPanel />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="vm:ExplorerEntryViewModel">
+                                                                    <Button Classes="rowSelect"
+                                                                            Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenExplorerEntryCommand}"
+                                                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                                                        <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="12,6">
+                                                                            <Grid ColumnDefinitions="22,*,78,74">
+                                                                                <ui:VectorIcon Kind="{Binding IconKind}" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" VerticalAlignment="Center" />
+                                                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                                                                                        <TextBlock Text="{Binding TypeBadge}" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                                                                                    </Border>
+                                                                                </StackPanel>
+                                                                                <TextBlock Grid.Column="3" Text="{Binding SizeDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                                            </Grid>
+                                                                        </Border>
+                                                                    </Button>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </ScrollViewer>
+
+                                                    <StackPanel IsVisible="{Binding ContentDecompile.IsLoadingFiles}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                                                        <ProgressBar IsIndeterminate="True" Width="100" Height="3" />
+                                                        <TextBlock Text="{DynamicResource tools.loading}" FontSize="10.5" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Panel>
+                                            </Grid>
+
+                                            <Border x:Name="PreviewHost" Grid.Column="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1,0,0,0" Padding="10">
+                                                <Grid RowDefinitions="Auto,*,Auto">
+                                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+                                                        <StackPanel Spacing="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                            <TextBlock Classes="eyebrow" Text="{DynamicResource tools.preview}" />
+                                                            <TextBlock Text="{Binding ContentDecompile.SelectedFile.Name, FallbackValue='Файл не выбран'}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding ContentDecompile.SelectedFile.Path}" />
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Classes="ghost" Padding="6,4" Margin="0,0,4,0"
+                                                                IsEnabled="{Binding ContentDecompile.SelectedFile, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                Click="CopySelectedFilePath_Click" ToolTip.Tip="Скопировать путь файла">
+                                                            <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                                                        </Button>
+                                                        <Button Grid.Column="2" Classes="secondary" Padding="7,4"
+                                                                IsEnabled="{Binding ContentDecompile.SelectedFile, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                Click="ExportFile_Click" ToolTip.Tip="{DynamicResource tools.exportFile}">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <ui:VectorIcon Kind="storage" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
+                                                                <TextBlock Text="{DynamicResource tools.exportFile}" FontSize="9.5" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <Border Grid.Row="1" Background="{DynamicResource Field}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                                                        <Panel>
+                                                            <StackPanel IsVisible="{Binding ContentDecompile.IsRsiMode}" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                <ComboBox ItemsSource="{Binding ContentDecompile.RsiStates}" SelectedItem="{Binding ContentDecompile.SelectedRsiState}" MinWidth="170" FontSize="10.5" HorizontalAlignment="Center">
+                                                                    <ComboBox.ItemTemplate>
+                                                                        <DataTemplate x:DataType="vm:RsiStateViewModel">
+                                                                            <TextBlock Text="{Binding Name}" FontSize="10.5" />
+                                                                        </DataTemplate>
+                                                                    </ComboBox.ItemTemplate>
+                                                                </ComboBox>
+                                                                <Panel HorizontalAlignment="Center">
+                                                                    <Border Background="{DynamicResource InsetHover}" CornerRadius="6" Padding="8">
+                                                                        <Image Source="{Binding ContentDecompile.SelectedRsiState.CurrentFrame}"
+                                                                               Width="{Binding ContentDecompile.RsiPreviewWidth}"
+                                                                               Height="{Binding ContentDecompile.RsiPreviewHeight}"
+                                                                               Stretch="Uniform" />
+                                                                    </Border>
+                                                                </Panel>
+                                                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                                                    <TextBlock Text="{DynamicResource tools.rsiScale}" FontSize="9.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                                                    <Button Classes="secondary" Padding="6,2" FontSize="9.5" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="1" Content="1x" />
+                                                                    <Button Classes="secondary" Padding="6,2" FontSize="9.5" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="2" Content="2x" />
+                                                                    <Button Classes="secondary" Padding="6,2" FontSize="9.5" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="4" Content="4x" />
+                                                                    <Button Classes="secondary" Padding="6,2" FontSize="9.5" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="8" Content="8x" />
+                                                                </StackPanel>
+                                                                <TextBlock Text="{Binding ContentDecompile.SelectedRsiState.FrameLabel, FallbackValue=''}" FontSize="9.5" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
+                                                            </StackPanel>
+
+                                                            <StackPanel IsVisible="{Binding ContentDecompile.IsSoundFile}" Spacing="12" VerticalAlignment="Center" Margin="18">
+                                                                <Border Classes="iconTile" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Center">
+                                                                    <ui:VectorIcon Kind="signal" Width="26" Height="26" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                </Border>
+                                                                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                                                    <TextBlock Text="{Binding ContentDecompile.SelectedFile.Name, FallbackValue='Аудиофайл'}" FontSize="12.5" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                                                                    <TextBlock Text="{Binding ContentDecompile.SoundMetaDisplay}" FontSize="10.5" Foreground="{DynamicResource AccentInk}" TextAlignment="Center" />
+                                                                </StackPanel>
+                                                                <StackPanel Spacing="4">
+                                                                    <ProgressBar Value="{Binding ContentDecompile.SoundProgressPercent}" Maximum="100" Height="4" MinWidth="0" />
+                                                                    <Grid ColumnDefinitions="*,*">
+                                                                        <TextBlock Classes="num" FontSize="10" Foreground="{DynamicResource TextDim}" Text="{Binding ContentDecompile.SoundElapsedLabel}" />
+                                                                        <TextBlock Classes="num" Grid.Column="1" FontSize="10" Foreground="{DynamicResource TextDim}" Text="{Binding ContentDecompile.SoundDurationLabel}" HorizontalAlignment="Right" />
+                                                                    </Grid>
+                                                                </StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                                                    <Button Classes="primary" Padding="18,8" Command="{Binding ContentDecompile.PlaySoundCommand}" IsVisible="{Binding !ContentDecompile.IsSoundPlaying}">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                                                            <TextBlock Text="{DynamicResource tools.playSound}" FontSize="11.5" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                    <Button Classes="secondary" Padding="18,8" Command="{Binding ContentDecompile.StopSoundCommand}" IsVisible="{Binding ContentDecompile.IsSoundPlaying}">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                                                            <TextBlock Text="{DynamicResource tools.stopSound}" FontSize="11.5" />
+                                                                        </StackPanel>
+                                                                    </Button>
+                                                                </StackPanel>
+                                                                <Grid ColumnDefinitions="Auto,*">
+                                                                    <TextBlock Classes="eyebrow" FontSize="9" Text="ГРОМКОСТЬ" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                                    <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding ContentDecompile.SoundVolume}" VerticalAlignment="Center" />
+                                                                </Grid>
+                                                                <TextBlock Text="{Binding ContentDecompile.SoundError}" FontSize="10" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" TextAlignment="Center"
+                                                                           IsVisible="{Binding ContentDecompile.SoundError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                            </StackPanel>
+
+                                                            <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.PreviewText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="8,4">
+                                                                    <Grid ColumnDefinitions="*,Auto">
+                                                                        <TextBlock Classes="eyebrow" FontSize="8.5" Text="ТЕКСТ / КОД" VerticalAlignment="Center" />
+                                                                        <Button Grid.Column="1" Classes="ghost" Padding="6,2" Click="CopyPreviewText_Click">
+                                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                                <ui:VectorIcon Kind="copy" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
+                                                                                <TextBlock Text="Копировать" FontSize="9.5" />
+                                                                            </StackPanel>
+                                                                        </Button>
+                                                                    </Grid>
+                                                                </Border>
+                                                                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+                                                                    <TextBlock Classes="code" Text="{Binding ContentDecompile.PreviewText}" FontSize="10.5" LineHeight="15"
+                                                                               TextWrapping="NoWrap" Margin="10" />
+                                                                </ScrollViewer>
+                                                            </Grid>
+
+                                                            <Image Source="{Binding ContentDecompile.PreviewImage}" MaxWidth="296" MaxHeight="320" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
+                                                            <StackPanel IsVisible="{Binding ContentDecompile.HasNoPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                                                                <ui:VectorIcon Kind="info" Width="18" Height="18" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
+                                                                <TextBlock Text="{DynamicResource tools.noPreview}" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="220" />
+                                                            </StackPanel>
+                                                            <ProgressBar IsVisible="{Binding ContentDecompile.IsPreviewLoading}" IsIndeterminate="True" Width="90" Height="3" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                        </Panel>
+                                                    </Border>
+
+                                                    <StackPanel Grid.Row="2" Spacing="5" Margin="0,8,0,0" IsVisible="{Binding ContentDecompile.IsExporting}">
+                                                        <ProgressBar Value="{Binding ContentDecompile.ExportProgress}" Maximum="100" Height="3" />
+                                                        <TextBlock Text="{Binding ContentDecompile.ExportStatus}" FontSize="9.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Row="2" Text="{Binding ContentDecompile.ExportStatus}" FontSize="9.5" Foreground="{DynamicResource TextSecondary}"
+                                                               Margin="0,8,0,0" IsVisible="{Binding !ContentDecompile.IsExporting}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </Border>
+                                        </Grid>
+                                    </Panel>
+                                </Panel>
+                            </Panel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <ScrollViewer IsVisible="{Binding IsProxyToolSelected}" HorizontalScrollBarVisibility="Disabled">
+                <Grid ColumnDefinitions="1.35*,*" VerticalAlignment="Top" Margin="0,2,0,20">
+                    <Border Grid.Column="0" Classes="panel" Margin="0,0,12,0" VerticalAlignment="Top">
+                        <StackPanel Spacing="14">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="3" Margin="0,0,12,0">
+                                    <TextBlock Classes="eyebrow" Text="СЕТЕВОЙ МАРШРУТ" />
+                                    <TextBlock Classes="sectionTitle" Text="Прокси для загрузки" />
+                                    <TextBlock Classes="subtitle" Text="Применяется к скачиванию движка Robust и контента серверов." />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding Proxy.IsEnabled, Mode=TwoWay}"
+                                              VerticalAlignment="Center" AutomationProperties.Name="Включить прокси" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="eyebrow" Text="БЫСТРЫЕ ПРЕСЕТЫ" />
+                                    <ItemsControl ItemsSource="{Binding Proxy.Presets}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ProxyPreset">
+                                                <Button Classes="secondary" Padding="9,5" Margin="0,0,6,6"
+                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).Proxy.ApplyPresetCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="{Binding Name}" FontSize="10.5" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,140" RowDefinitions="Auto,Auto,Auto">
+                                <StackPanel Spacing="5" Margin="0,0,8,10">
+                                    <TextBlock Classes="eyebrow" Text="ТИП ПРОКСИ" />
+                                    <ComboBox ItemsSource="{Binding Proxy.ProxyKinds}" SelectedItem="{Binding Proxy.SelectedKind}"
+                                              HorizontalAlignment="Stretch" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5" Margin="0,0,0,10">
+                                    <TextBlock Classes="eyebrow" Text="ПОРТ" />
+                                    <TextBox Text="{Binding Proxy.Port}" Watermark="8080" FontSize="12" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="5" Margin="0,0,0,10">
+                                    <TextBlock Classes="eyebrow" Text="ХОСТ / IP-АДРЕС" />
+                                    <TextBox Text="{Binding Proxy.Host}" Watermark="127.0.0.1 или proxy.example.com" FontSize="12" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Spacing="5" Margin="0,0,8,0">
+                                    <TextBlock Classes="eyebrow" Text="ЛОГИН (ОПЦИОНАЛЬНО)" />
+                                    <TextBox Text="{Binding Proxy.Username}" Watermark="Необязательно" FontSize="12" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                                    <TextBlock Classes="eyebrow" Text="ПАРОЛЬ" />
+                                    <TextBox Text="{Binding Proxy.Password}" PasswordChar="●" Watermark="••••••" FontSize="12" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*,Auto">
+                                <Button Classes="primary" Command="{Binding Proxy.ApplyCommand}" IsEnabled="{Binding !Proxy.IsBusy}"
+                                        HorizontalAlignment="Stretch" Margin="0,0,6,0">
+                                    <TextBlock Text="Применить" FontSize="12" />
+                                </Button>
+                                <Button Grid.Column="1" Classes="secondary" Command="{Binding Proxy.TestCommand}" IsEnabled="{Binding !Proxy.IsBusy}"
+                                        HorizontalAlignment="Stretch" Margin="0,0,6,0">
+                                    <TextBlock Text="Проверить" FontSize="12" />
+                                </Button>
+                                <Button Grid.Column="2" Classes="ghost" Padding="14,7" Command="{Binding Proxy.ClearCommand}" IsEnabled="{Binding !Proxy.IsBusy}">
+                                    <TextBlock Text="Сбросить" FontSize="12" />
+                                </Button>
+                            </Grid>
+
+                            <Border Classes="notice" Classes.error="{Binding Proxy.HasError}" Classes.success="{Binding !Proxy.HasError}"
+                                    IsVisible="{Binding Proxy.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding Proxy.StatusMessage}" FontSize="11.5" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <Border Classes="panel">
+                            <StackPanel Spacing="10">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <ui:VectorIcon Kind="globe" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="sectionTitle" Text="Состояние канала" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,8">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Загрузки лаунчера" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Text="ЧЕРЕЗ ПРОКСИ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Good}" IsVisible="{Binding Proxy.IsEnabled}" />
+                                            <TextBlock Grid.Column="1" Text="НАПРЯМУЮ" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" IsVisible="{Binding !Proxy.IsEnabled}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Протокол" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Proxy.SelectedKind}" FontSize="11" FontWeight="Medium" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="Игровой клиент" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Text="Прямое UDP" FontSize="10.5" Foreground="{DynamicResource TextDim}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </Border>
 
-                        <ItemsControl Grid.Row="1" ItemsSource="{Binding ContentDecompile.Filters}" Margin="10,0,10,7"
-                                      IsVisible="{Binding !ContentDecompile.FolderMode}">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ToolFilterChipViewModel">
-                                    <ToggleButton Classes="chip" Padding="6,3" Margin="0,0,4,4" FontSize="10"
-                                                  IsChecked="{Binding IsChecked, Mode=TwoWay}"
-                                                  Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectFilterCommand}"
-                                                  CommandParameter="{Binding Id}" Content="{Binding Label}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Border Classes="panel">
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="eyebrow" Text="СПРАВКА" />
+                                <TextBlock Classes="sectionTitle" Text="Как это работает" />
+                                <TextBlock Classes="subtitle"
+                                           Text="HTTP-прокси подходит для большинства сервисов. SOCKS5 используйте, если провайдер выдаёт именно его. Логин и пароль нужны только при авторизации." />
+                                <TextBlock Classes="subtitle"
+                                           Text="Прокси используется при загрузке сборок и ассетов лаунчером; подключение самой игры к серверу идёт напрямую." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
 
-                        <TextBlock Grid.Row="2" Text="{Binding ContentDecompile.FilesSummary}" FontSize="9" Foreground="{DynamicResource TextDim}" Margin="10,0,10,7" />
-
-                        <Border Grid.Row="3" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" ClipToBounds="True">
-                          <Panel>
-                            <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.DiffMode}" Margin="10,8">
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="{DynamicResource tools.diffTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Text="{Binding ContentDecompile.SelectedVersion.Title}" FontSize="11" VerticalAlignment="Center" />
-                                        <TextBlock Text="⇄" FontSize="12" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding ContentDecompile.Versions}" SelectedItem="{Binding ContentDecompile.DiffOtherVersion}" MinWidth="160" FontSize="10">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:VersionItemViewModel">
-                                                    <TextBlock Text="{Binding Title}" FontSize="10" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                        <Button Classes="primary" Padding="10,5" Command="{Binding ContentDecompile.RunDiffCommand}" IsEnabled="{Binding !ContentDecompile.IsDiffLoading}">
-                                            <TextBlock Text="{DynamicResource tools.runDiff}" FontSize="10" />
-                                        </Button>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding ContentDecompile.DiffSummary}" FontSize="10" Foreground="{DynamicResource TextSecondary}"
-                                               IsVisible="{Binding ContentDecompile.DiffSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Grid ColumnDefinitions="320,*" IsVisible="{Binding IsCredentialsToolSelected}">
+                <Border Classes="panel" Padding="0" ClipToBounds="True" Margin="0,0,12,0">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="*,Auto" Margin="14,12,14,10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="eyebrow" Text="ХРАНИЛИЩЕ ПРОФИЛЕЙ" />
+                                <TextBlock Classes="sectionTitle" Text="Аккаунты SS14" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary" Padding="9,5" Command="{Binding Credentials.LoadAccountsCommand}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                    <TextBlock Text="Обновить" FontSize="11" />
                                 </StackPanel>
-                                <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
-                                    <ItemsControl ItemsSource="{Binding ContentDecompile.DiffEntries}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:DiffEntryViewModel">
-                                                <Border Classes="rowCard" Padding="8,4">
-                                                    <Grid ColumnDefinitions="26,*">
-                                                        <Border Width="18" Height="18" CornerRadius="4" Background="{DynamicResource Inset}" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                            <TextBlock Text="{Binding KindLabel}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                        </Border>
-                                                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Path}" FontSize="10" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
-                                                            <TextBlock Text="{Binding SizeDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                                <TextBlock Grid.Row="1" Text="{DynamicResource tools.diffEmpty}" FontSize="10" Foreground="{DynamicResource TextDim}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           IsVisible="{Binding !ContentDecompile.DiffEntries.Count}" />
-                            </Grid>
+                            </Button>
+                        </Grid>
 
-                            <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.PrototypesMode}" Margin="10,8">
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="{DynamicResource tools.prototypes}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
-                                    <TextBlock Text="{Binding ContentDecompile.PrototypesSummary}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBox Text="{Binding ContentDecompile.PrototypeQuery}" Watermark="{DynamicResource tools.prototypesSearch}" Height="26" FontSize="11" Padding="8,4" MinWidth="220"
-                                                 AutomationProperties.Name="Поиск по прототипам" />
-                                        <Button Classes="primary" Padding="10,5" Command="{Binding ContentDecompile.SearchPrototypesCommand}" IsEnabled="{Binding !ContentDecompile.IsPrototypeSearchRunning}">
-                                            <TextBlock Text="{DynamicResource tools.prototypesSearchBtn}" FontSize="10" />
-                                        </Button>
-                                    </StackPanel>
-                                </StackPanel>
-                                <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
-                                    <ItemsControl ItemsSource="{Binding ContentDecompile.PrototypeMatches}">
+                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0">
+                            <Panel>
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding Credentials.Accounts.Count}">
+                                    <ItemsControl ItemsSource="{Binding Credentials.Accounts}">
                                         <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:PrototypeMatchViewModel">
-                                                <Button Classes="rowSelect" Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.OpenPrototypeMatchCommand}"
+                                            <DataTemplate x:DataType="vm:AccountItemViewModel">
+                                                <Button Classes="rowSelect"
+                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).Credentials.SelectAccountCommand}"
                                                         CommandParameter="{Binding}">
-                                                    <Border Classes="rowCard" Padding="8,4">
-                                                        <StackPanel Spacing="1">
-                                                            <TextBlock Text="{Binding Path}" FontSize="10" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
-                                                            <TextBlock Text="{Binding MatchedLine}" FontSize="9" Foreground="{DynamicResource TextDim}" FontFamily="Consolas,monospace" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                                        </StackPanel>
+                                                    <Border Classes="rowCard" Classes.selected="{Binding Account.IsActive}" Padding="14,9">
+                                                        <Grid ColumnDefinitions="30,*,Auto">
+                                                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Number}" FontSize="11.5" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="2">
+                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                    <TextBlock Text="{Binding Account.Username}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                                    <Border Background="{DynamicResource GoodBg}" BorderBrush="{DynamicResource GoodBorder}" BorderThickness="1"
+                                                                            CornerRadius="999" Padding="5,1" IsVisible="{Binding Account.IsActive}" VerticalAlignment="Center">
+                                                                        <TextBlock Text="АКТИВЕН" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource Good}" />
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <TextBlock Text="{Binding Account.TokenStatusDisplay}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                                            </StackPanel>
+                                                            <ui:VectorIcon Grid.Column="2" Kind="right" Width="12" Height="12" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                                        </Grid>
                                                     </Border>
                                                 </Button>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
-                                <TextBlock Grid.Row="1" Text="{DynamicResource tools.prototypesNone}" FontSize="10" Foreground="{DynamicResource TextDim}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           IsVisible="{Binding !ContentDecompile.PrototypeMatches.Count}" />
-                            </Grid>
 
-                            <Grid RowDefinitions="Auto,*" IsVisible="{Binding ContentDecompile.LintMode}" Margin="10,8">
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="{DynamicResource tools.lintRun}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
-                                    <ProgressBar IsIndeterminate="True" Height="2" Width="120" HorizontalAlignment="Left" IsVisible="{Binding ContentDecompile.IsLintRunning}" />
-                                    <TextBlock Text="{Binding ContentDecompile.LintSummary}" FontSize="10" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                               IsVisible="{Binding ContentDecompile.LintSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <StackPanel IsVisible="{Binding !Credentials.Accounts.Count}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="20">
+                                    <ui:VectorIcon Kind="user" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                                    <TextBlock Classes="subtitle" Text="Нет сохранённых аккаунтов. Войдите в аккаунт на странице «Аккаунты»." TextAlignment="Center" TextWrapping="Wrap" MaxWidth="240" />
                                 </StackPanel>
-                                <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
-                                    <ItemsControl ItemsSource="{Binding ContentDecompile.LintReport}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:LintReportEntry">
-                                                <Border Classes="rowCard" Padding="8,4" Classes.lintOk="{Binding Found}" Classes.lintMiss="{Binding !Found}">
-                                                    <Grid ColumnDefinitions="24,*">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                            <ui:VectorIcon Kind="check" Width="11" Height="11" Foreground="{DynamicResource Good}" />
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" Margin="4,0,0,0" Spacing="1">
-                                                            <TextBlock FontSize="10" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1">
-                                                                <TextBlock.Text>
-                                                                    <MultiBinding StringFormat="{}{0} [{1}] → {2}">
-                                                                        <Binding Path="ModName" />
-                                                                        <Binding Path="Hook" />
-                                                                        <Binding Path="Target" />
-                                                                    </MultiBinding>
-                                                                </TextBlock.Text>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </Grid>
-
-                            <Panel IsVisible="{Binding !ContentDecompile.DiffMode}">
-                            <Panel IsVisible="{Binding !ContentDecompile.PrototypesMode}">
-                            <Panel IsVisible="{Binding !ContentDecompile.LintMode}">
-                            <Panel>
-                                <Grid ColumnDefinitions="*,320">
-                                    <Panel>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !ContentDecompile.FolderMode}">
-                                            <ItemsControl ItemsSource="{Binding ContentDecompile.FilteredFiles}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <VirtualizingStackPanel />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:FileItemViewModel">
-                                                        <Button Classes="rowSelect"
-                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectFileCommand}"
-                                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="10,5">
-                                                                <Grid ColumnDefinitions="*,Auto">
-                                                                    <StackPanel Spacing="1">
-                                                                        <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
-                                                                        <TextBlock Text="{Binding Directory}" FontSize="9" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                                                    </StackPanel>
-                                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                                                        <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,1">
-                                                                            <TextBlock Text="{Binding Compression}" FontSize="8" Foreground="{DynamicResource TextDim}" />
-                                                                        </Border>
-                                                                        <TextBlock Text="{Binding SizeDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
-                                                                    </StackPanel>
-                                                                </Grid>
-                                                            </Border>
-                                                        </Button>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </ScrollViewer>
-                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding ContentDecompile.FolderMode}">
-                                            <ItemsControl ItemsSource="{Binding ContentDecompile.CurrentFolderFiles}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <VirtualizingStackPanel />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:FileItemViewModel">
-                                                        <Button Classes="rowSelect"
-                                                                Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).ContentDecompile.SelectFileCommand}"
-                                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="10,5">
-                                                                <Grid ColumnDefinitions="*,Auto">
-                                                                    <StackPanel Spacing="1">
-                                                                        <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Path}" />
-                                                                    </StackPanel>
-                                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                                                        <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,1">
-                                                                            <TextBlock Text="{Binding Compression}" FontSize="8" Foreground="{DynamicResource TextDim}" />
-                                                                        </Border>
-                                                                        <TextBlock Text="{Binding SizeDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
-                                                                    </StackPanel>
-                                                                </Grid>
-                                                            </Border>
-                                                        </Button>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </ScrollViewer>
-                                        <StackPanel IsVisible="{Binding ContentDecompile.IsLoadingFiles}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-                                            <ProgressBar IsIndeterminate="True" Width="100" Height="2" />
-                                            <TextBlock Text="{DynamicResource tools.loading}" FontSize="10" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
-                                        </StackPanel>
-                                    </Panel>
-
-                                    <Border x:Name="PreviewHost" Grid.Column="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1,0,0,0" Padding="10">
-                                        <Grid RowDefinitions="Auto,*,Auto">
-                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                                                <TextBlock Text="{DynamicResource tools.preview}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="1" Classes="secondary" Padding="6,3"
-                                                        IsEnabled="{Binding ContentDecompile.SelectedFile, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                        Click="ExportFile_Click" ToolTip.Tip="{DynamicResource tools.exportFile}">
-                                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                                        <ui:VectorIcon Kind="copy" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
-                                                        <TextBlock Text="{DynamicResource tools.exportFile}" FontSize="9" />
-                                                    </StackPanel>
-                                                </Button>
-                                            </Grid>
-
-                                            <Border Grid.Row="1" Background="{DynamicResource Field}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-                                                <Panel>
-                                                    <StackPanel IsVisible="{Binding ContentDecompile.IsRsiMode}" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <ComboBox ItemsSource="{Binding ContentDecompile.RsiStates}" SelectedItem="{Binding ContentDecompile.SelectedRsiState}" MinWidth="170" FontSize="10" HorizontalAlignment="Center">
-                                                            <ComboBox.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:RsiStateViewModel">
-                                                                    <TextBlock Text="{Binding Name}" FontSize="10" />
-                                                                </DataTemplate>
-                                                            </ComboBox.ItemTemplate>
-                                                        </ComboBox>
-                                                        <Panel HorizontalAlignment="Center">
-                                                            <Border Background="{DynamicResource InsetHover}" CornerRadius="4" Padding="8">
-                                                                <Image Source="{Binding ContentDecompile.SelectedRsiState.CurrentFrame}"
-                                                                       Width="{Binding ContentDecompile.RsiPreviewWidth}"
-                                                                       Height="{Binding ContentDecompile.RsiPreviewHeight}"
-                                                                       Stretch="Uniform" />
-                                                            </Border>
-                                                        </Panel>
-                                                        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-                                                            <TextBlock Text="{DynamicResource tools.rsiScale}" FontSize="9" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
-                                                            <ToggleButton Classes="chip" Padding="5,2" FontSize="9" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="1" Content="1x" />
-                                                            <ToggleButton Classes="chip" Padding="5,2" FontSize="9" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="2" Content="2x" />
-                                                            <ToggleButton Classes="chip" Padding="5,2" FontSize="9" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="4" Content="4x" />
-                                                            <ToggleButton Classes="chip" Padding="5,2" FontSize="9" Command="{Binding ContentDecompile.SetRsiScaleCommand}" CommandParameter="8" Content="8x" />
-                                                        </StackPanel>
-                                                        <TextBlock Text="{Binding ContentDecompile.SelectedRsiState.FrameLabel, FallbackValue=''}" FontSize="9" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
-                                                    </StackPanel>
-                                                    <StackPanel IsVisible="{Binding ContentDecompile.IsSoundFile}" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <ui:VectorIcon Kind="signal" Width="28" Height="28" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" />
-                                                        <Button Classes="primary" Padding="14,8" Command="{Binding ContentDecompile.PlaySoundCommand}" IsVisible="{Binding !ContentDecompile.IsSoundPlaying}">
-                                                            <TextBlock Text="{DynamicResource tools.playSound}" FontSize="11" />
-                                                        </Button>
-                                                        <Button Classes="secondary" Padding="14,8" Command="{Binding ContentDecompile.StopSoundCommand}" IsVisible="{Binding ContentDecompile.IsSoundPlaying}">
-                                                            <TextBlock Text="{DynamicResource tools.stopSound}" FontSize="11" />
-                                                        </Button>
-                                                    </StackPanel>
-                                                    <ScrollViewer HorizontalScrollBarVisibility="Auto">
-                                                        <TextBlock Text="{Binding ContentDecompile.PreviewText}" FontFamily="Consolas,monospace" FontSize="10.5" LineHeight="15"
-                                                                   TextWrapping="NoWrap" Margin="8" IsVisible="{Binding ContentDecompile.PreviewText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                                    </ScrollViewer>
-                                                    <Image Source="{Binding ContentDecompile.PreviewImage}" MaxWidth="300" MaxHeight="300" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10" />
-                                                    <StackPanel IsVisible="{Binding ContentDecompile.HasNoPreview}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
-                                                        <ui:VectorIcon Kind="info" Width="18" Height="18" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" />
-                                                        <TextBlock Text="{DynamicResource tools.noPreview}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="220" />
-                                                    </StackPanel>
-                                                    <ProgressBar IsVisible="{Binding ContentDecompile.IsPreviewLoading}" IsIndeterminate="True" Width="90" Height="2" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                                </Panel>
-                                            </Border>
-
-                                            <StackPanel Grid.Row="2" Spacing="5" Margin="0,8,0,0" IsVisible="{Binding ContentDecompile.IsExporting}">
-                                                <ProgressBar Value="{Binding ContentDecompile.ExportProgress}" Maximum="100" Height="3" />
-                                                <TextBlock Text="{Binding ContentDecompile.ExportStatus}" FontSize="9" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Row="2" Text="{Binding ContentDecompile.ExportStatus}" FontSize="9" Foreground="{DynamicResource TextSecondary}"
-                                                       Margin="0,8,0,0" IsVisible="{Binding !ContentDecompile.IsExporting}" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-                                </Grid>
                             </Panel>
-                            </Panel>
-                            </Panel>
-                            </Panel>
-                        </Panel>
-                    </Border>
-                </Grid>
-            </Border>
-          </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
 
-            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsProxyToolSelected}" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left" Margin="0,4,0,20">
-                    <Border Classes="card">
-                        <StackPanel Spacing="14">
+                <Border Grid.Column="1" Classes="panel" VerticalAlignment="Top">
+                    <Panel>
+                        <StackPanel Spacing="14" IsVisible="{Binding Credentials.SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
                             <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="3" Margin="0,0,12,0">
-                                    <TextBlock Classes="sectionTitle" Text="Прокси для загрузки" />
-                                    <TextBlock Classes="subtitle" Text="Используется для скачивания движка и контента сервера, если прямой доступ заблокирован." />
+                                <StackPanel Spacing="3">
+                                    <TextBlock Classes="eyebrow" Text="ИНСПЕКТОР СЕССИИ" />
+                                    <TextBlock Classes="pageTitle" FontSize="20" Text="{Binding Credentials.SelectedAccount.Account.Username}" />
                                 </StackPanel>
-                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding Proxy.IsEnabled, Mode=TwoWay}"
-                                              VerticalAlignment="Center" AutomationProperties.Name="Включить прокси" />
-                            </Grid>
-
-                            <StackPanel Spacing="6">
-                                <TextBlock Classes="label" Text="Готовые прокси — нажми, чтобы подставить (публичные, только для загрузки)" />
-                                <ItemsControl ItemsSource="{Binding Proxy.Presets}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:ProxyPreset">
-                                            <Button Classes="ghost" Padding="8,4" Margin="0,0,6,6"
-                                                    Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).Proxy.ApplyPresetCommand}"
-                                                    CommandParameter="{Binding}">
-                                                <TextBlock Text="{Binding Name}" FontSize="10" />
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-
-                            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                                <TextBlock Classes="label" Text="Тип" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding Proxy.ProxyKinds}" SelectedItem="{Binding Proxy.SelectedKind}"
-                                          HorizontalAlignment="Left" MinWidth="160" FontSize="11" />
-
-                                <TextBlock Grid.Row="1" Classes="label" Text="Хост / IP" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Proxy.Host}" Watermark="127.0.0.1 или proxy.example.com"
-                                         FontSize="11" Margin="0,8,0,0" />
-
-                                <TextBlock Grid.Row="2" Classes="label" Text="Порт" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Proxy.Port}" Watermark="8080" Width="120"
-                                         HorizontalAlignment="Left" FontSize="11" Margin="0,8,0,0" />
-
-                                <TextBlock Grid.Row="3" Classes="label" Text="Логин" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Proxy.Username}" Watermark="Необязательно"
-                                         FontSize="11" Margin="0,8,0,0" />
-
-                                <TextBlock Grid.Row="4" Classes="label" Text="Пароль" VerticalAlignment="Center" Margin="0,8,0,0" />
-                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Proxy.Password}" PasswordChar="●" Watermark="Необязательно"
-                                         FontSize="11" Margin="0,8,0,0" />
-                            </Grid>
-
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Classes="primary" Padding="14,7" Command="{Binding Proxy.ApplyCommand}"
-                                        IsEnabled="{Binding !Proxy.IsBusy}">
-                                    <TextBlock Text="Применить" FontSize="11" />
-                                </Button>
-                                <Button Classes="secondary" Padding="14,7" Command="{Binding Proxy.TestCommand}"
-                                        IsEnabled="{Binding !Proxy.IsBusy}">
-                                    <TextBlock Text="Проверить" FontSize="11" />
-                                </Button>
-                                <Button Classes="ghost" Padding="14,7" Command="{Binding Proxy.ClearCommand}"
-                                        IsEnabled="{Binding !Proxy.IsBusy}">
-                                    <TextBlock Text="Сбросить" FontSize="11" />
-                                </Button>
-                            </StackPanel>
-
-                            <Border Classes="notice" Classes.error="{Binding Proxy.HasError}" Classes.success="{Binding !Proxy.HasError}"
-                                    IsVisible="{Binding Proxy.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                <TextBlock Text="{Binding Proxy.StatusMessage}" FontSize="11" TextWrapping="Wrap" />
-                            </Border>
-
-                            <TextBlock Classes="subtitle"
-                                       Text="Если контент не качается с российского IP: включи прокси, нажми «Применить» и заново подключись к серверу. Прокси применяется к загрузкам лаунчера, сама игра идёт напрямую." />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Classes="card">
-                        <StackPanel Spacing="6">
-                            <TextBlock Classes="sectionTitle" Text="Как это работает" />
-                            <TextBlock Classes="subtitle"
-                                       Text="HTTP-прокси подходит для большинства прокси-сервисов. SOCKS5 — если провайдер выдаёт именно его. Логин и пароль нужны только для прокси с авторизацией." />
-                            <TextBlock Classes="subtitle"
-                                       Text="Публичные прокси часто умирают и могут логировать трафик. Для стабильной загрузки лучше использовать свой VPS или доверенный сервис." />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
-
-            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsCredentialsToolSelected}" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="12" MaxWidth="640" HorizontalAlignment="Left" Margin="0,4,0,20">
-                    <Border Classes="card">
-                        <StackPanel Spacing="14">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="3" Margin="0,0,12,0">
-                                    <TextBlock Classes="sectionTitle" Text="Учётные данные аккаунтов" />
-                                    <TextBlock Classes="subtitle" Text="Сохранённые пароли и токены авторизации для аккаунтов SS14." />
-                                </StackPanel>
-                                <Button Grid.Column="1" Classes="secondary" Padding="10,5" Command="{Binding Credentials.LoadAccountsCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                                        <TextBlock Text="Обновить" FontSize="10" />
+                                <Border Grid.Column="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,6" VerticalAlignment="Center">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenStatusDisplay}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenExpires, StringFormat='Истекает: {0:dd.MM.yyyy HH:mm}'}" FontSize="10" Foreground="{DynamicResource TextDim}" />
                                     </StackPanel>
-                                </Button>
+                                </Border>
                             </Grid>
 
-                            <ItemsControl ItemsSource="{Binding Credentials.Accounts}" IsVisible="{Binding Credentials.Accounts.Count}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:AccountItemViewModel">
-                                        <Border Classes="rowCard" Padding="10,7" Margin="0,0,0,4">
-                                            <Grid ColumnDefinitions="30,*,Auto,Auto,Auto">
-                                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentTintBg}" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Number}" FontSize="11" FontWeight="Bold"
-                                                               Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
-                                                    <TextBlock Text="{Binding Account.Username}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Account.TokenStatusDisplay}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                                                </StackPanel>
-                                                <Button Grid.Column="2" Classes="ghost" Padding="6,4"
-                                                        Command="{Binding $parent[UserControl].((vm:ToolsViewModel)DataContext).Credentials.SelectAccountCommand}"
-                                                        CommandParameter="{Binding}">
-                                                    <ui:VectorIcon Kind="info" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" />
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <StackPanel IsVisible="{Binding !Credentials.Accounts.Count}" HorizontalAlignment="Center" Spacing="8" Margin="12">
-                                <ui:VectorIcon Kind="user" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
-                                <TextBlock Classes="subtitle" Text="Нет сохранённых аккаунтов. Войдите в аккаунт на странице «Аккаунты»." TextAlignment="Center" TextWrapping="Wrap" MaxWidth="300" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Classes="card" IsVisible="{Binding Credentials.SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
-                        <StackPanel Spacing="14">
-                            <TextBlock Classes="sectionTitle" Text="{Binding Credentials.SelectedAccount.Account.Username, StringFormat='Аккаунт: {0}'}" />
-
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="label" Text="Статус токена" />
-                                <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenStatusDisplay}" FontSize="13" FontWeight="Medium" />
-                                <TextBlock Text="{Binding Credentials.SelectedAccount.Account.TokenExpires, StringFormat='Истекает: {0:dd.MM.yyyy HH:mm}'}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="6">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="label" Text="Токен авторизации" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3"
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Classes="eyebrow" Text="ТОКЕН АВТОРИЗАЦИИ" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3" Margin="0,0,4,0"
                                             Command="{Binding Credentials.ToggleTokenVisibilityCommand}">
-                                        <TextBlock Text="Показать / Скрыть" FontSize="10" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <ui:VectorIcon Kind="eye" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Показать / Скрыть" FontSize="10.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="ghost" Padding="8,3" Click="CopyCredentialsToken_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Копировать" FontSize="10.5" />
+                                        </StackPanel>
                                     </Button>
                                 </Grid>
-                                <Border Background="{DynamicResource TextBoxBg}" CornerRadius="6" Padding="10">
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                     <Panel>
-                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.Token}" FontSize="10" FontFamily="Consolas"
+                                        <TextBlock Classes="code" Text="{Binding Credentials.SelectedAccount.Account.Token}" FontSize="10.5"
                                                    TextWrapping="Wrap" IsVisible="{Binding Credentials.ShowToken}" />
-                                        <TextBlock Text="••••••••••••••••" FontSize="13" FontFamily="Consolas"
+                                        <TextBlock Text="••••••••••••••••••••••••••••••••" FontSize="13" Foreground="{DynamicResource TextDim}"
                                                    IsVisible="{Binding !Credentials.ShowToken}" />
                                     </Panel>
                                 </Border>
                             </StackPanel>
 
                             <StackPanel Spacing="6">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Classes="label" Text="Сохранённый пароль" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3"
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Classes="eyebrow" Text="СОХРАНЁННЫЙ ПАРОЛЬ" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="ghost" Padding="8,3" Margin="0,0,4,0"
                                             Command="{Binding Credentials.TogglePasswordVisibilityCommand}">
-                                        <TextBlock Text="Показать / Скрыть" FontSize="10" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <ui:VectorIcon Kind="eye" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Показать / Скрыть" FontSize="10.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="2" Classes="ghost" Padding="8,3" Click="CopyCredentialsPassword_Click">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Копировать" FontSize="10.5" />
+                                        </StackPanel>
                                     </Button>
                                 </Grid>
-                                <Border Background="{DynamicResource TextBoxBg}" CornerRadius="6" Padding="10">
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                     <Panel>
-                                        <TextBlock Text="{Binding Credentials.SelectedAccount.Account.SavedPassword}" FontSize="10" FontFamily="Consolas"
+                                        <TextBlock Classes="code" Text="{Binding Credentials.SelectedAccount.Account.SavedPassword}" FontSize="10.5"
                                                    TextWrapping="Wrap" IsVisible="{Binding Credentials.ShowPassword}" />
-                                        <TextBlock Text="••••••••••••••••" FontSize="13" FontFamily="Consolas"
+                                        <TextBlock Text="••••••••••••••••" FontSize="13" Foreground="{DynamicResource TextDim}"
                                                    IsVisible="{Binding !Credentials.ShowPassword}" />
                                     </Panel>
                                 </Border>
-                                <TextBlock Text="Пароль сохраняется только при ручном входе через форму «Аккаунты». Авто-импортированные аккаунты работают через токен." FontSize="9" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                <TextBlock Text="Пароль сохраняется только при ручном входе через форму «Аккаунты». Авто-импортированные аккаунты работают через токен." FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+
+                        <StackPanel IsVisible="{Binding Credentials.SelectedAccount, Converter={x:Static ObjectConverters.IsNull}}"
+                                    VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="28">
+                            <ui:VectorIcon Kind="key" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                            <TextBlock Classes="subtitle" Text="Выберите аккаунт слева, чтобы посмотреть токен и данные авторизации." TextAlignment="Center" />
+                        </StackPanel>
+                    </Panel>
+                </Border>
+            </Grid>
         </Panel>
     </Grid>
 </UserControl>

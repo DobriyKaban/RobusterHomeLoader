@@ -65,14 +65,54 @@ internal class Program
         if (cleanName.Equals("openal", StringComparison.OrdinalIgnoreCase) || cleanName.Equals("libopenal", StringComparison.OrdinalIgnoreCase))
             candidates.Add("OpenAL32.dll");
 
-        foreach (var candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        if (!OperatingSystem.IsWindows())
+        {
+            var bare = withoutLib ?? cleanName;
+            foreach (var name in new[] { $"lib{bare}.so", $"lib{bare}.so.1", $"{bare}.so", $"{bare}.so.1", $"lib{bare}.dylib", $"{bare}.dylib" })
+                candidates.Add(name);
+        }
+
+        var distinct = candidates.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var candidate in distinct)
         {
             var fullPath = Path.Combine(ourDir, candidate);
             if (File.Exists(fullPath) && NativeLibrary.TryLoad(fullPath, out var handle))
                 return handle;
         }
 
+        foreach (var candidate in distinct)
+        {
+            if (_fileApi == null || !_fileApi.TryOpen(candidate, out var stream)) continue;
+            var extracted = ExtractNative(stream, candidate);
+            if (extracted != null && NativeLibrary.TryLoad(extracted, out var handle))
+                return handle;
+        }
+
         return IntPtr.Zero;
+    }
+
+    private static string? ExtractNative(Stream stream, string candidate)
+    {
+        try
+        {
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            var bytes = buffer.ToArray();
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..16];
+            var dir = Path.Combine(Path.GetTempPath(), "robuster-native", hash);
+            Directory.CreateDirectory(dir);
+            var target = Path.Combine(dir, Path.GetFileName(candidate));
+            if (!File.Exists(target)) File.WriteAllBytes(target, bytes);
+            return target;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            stream.Dispose();
+        }
     }
 
     private Assembly? LoadContextOnResolving(AssemblyLoadContext context, AssemblyName name)

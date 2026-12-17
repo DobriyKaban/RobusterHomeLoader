@@ -4,33 +4,30 @@
              xmlns:ui="clr-namespace:Robuster.App.Controls"
              x:Class="Robuster.App.Views.ResourcePacksView" x:DataType="vm:ResourcePacksViewModel">
     <Grid RowDefinitions="Auto,*,Auto">
-        <!-- Compact Header Bar -->
-        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Classes="pageTitle" Text="Ресурс-паки" VerticalAlignment="Center" />
-                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
-                        CornerRadius="5" Padding="8,3" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{StaticResource TextSecondary}" />
-                </Border>
-            </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <Button Classes="secondary" Command="{Binding OpenPacksFolderCommand}">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="7" Padding="10,5" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+            </Border>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="secondary" Padding="9,5" Command="{Binding OpenPacksFolderCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ui:VectorIcon Kind="folder" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
+                        <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
                         <TextBlock Text="Папка" FontSize="11" />
                     </StackPanel>
                 </Button>
-                <Button Classes="ghost" Command="{Binding RefreshPacksCommand}">
+                <Button Classes="ghost" Padding="7,5" Command="{Binding RefreshPacksCommand}" ToolTip.Tip="Обновить список ресурс-паков">
                     <ui:VectorIcon Kind="refresh" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
                 </Button>
             </StackPanel>
         </Grid>
-        <Border Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+
+        <Border Grid.Row="1" Classes="panel" Padding="0" ClipToBounds="True">
             <Grid RowDefinitions="Auto,*">
                 <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="14,8" IsVisible="{Binding Packs.Count}">
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Text="Порядок наложения" FontSize="11" Foreground="{StaticResource TextSecondary}" />
-                        <TextBlock Grid.Column="1" Text="Верхний пак имеет приоритет" FontSize="10" Foreground="{StaticResource TextDim}" />
+                        <TextBlock Classes="eyebrow" Text="ПОРЯДОК НАЛОЖЕНИЯ" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Classes="faint" Text="Верхний пак имеет приоритет" FontSize="10.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
                     </Grid>
                 </Border>
                 <Panel Grid.Row="1">
@@ -38,33 +35,33 @@
                         <ItemsControl ItemsSource="{Binding Packs}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ResourcePackItemViewModel">
-                                    <Border Classes="rowCard">
-                                        <Grid ColumnDefinitions="30,54,*,74,70">
-                                            <TextBlock Text="{Binding Position}" FontSize="13" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" />
-                                            <Border Grid.Column="1" Classes="iconTile" Width="48" Height="48" VerticalAlignment="Top" ClipToBounds="True">
+                                    <Border Classes="rowCard" Padding="14,10">
+                                        <Grid ColumnDefinitions="28,48,*,72,72">
+                                            <TextBlock Classes="num" Text="{Binding Position}" FontSize="12.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                            <Border Grid.Column="1" Classes="iconTile" Width="44" Height="44" VerticalAlignment="Center" ClipToBounds="True">
                                                 <Panel>
-                                                    <ui:VectorIcon Kind="layers" Width="26" Height="26" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <ui:VectorIcon Kind="layers" Width="22" Height="22" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     <Image Source="{Binding Icon}" Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
                                                 </Panel>
                                             </Border>
-                                            <StackPanel Grid.Column="2" Spacing="7" Margin="16,0,20,0">
-                                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding MetadataDisplay}" FontSize="11" Foreground="{StaticResource TextDim}" IsVisible="{Binding HasMetadata}" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding DisplayDescription}" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="19" />
+                                            <StackPanel Grid.Column="2" Spacing="3" Margin="14,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding MetadataDisplay}" FontSize="10.5" Foreground="{DynamicResource TextDim}" IsVisible="{Binding HasMetadata}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding DisplayDescription}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="17" />
                                             </StackPanel>
-                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Classes="ghost" Command="{Binding $parent[UserControl].((vm:ResourcePacksViewModel)DataContext).MoveUpCommand}"
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                                <Button Classes="ghost" Padding="6" Command="{Binding $parent[UserControl].((vm:ResourcePacksViewModel)DataContext).MoveUpCommand}"
                                                         CommandParameter="{Binding}" IsEnabled="{Binding CanMoveUp}" ToolTip.Tip="Выше — больший приоритет" AutomationProperties.Name="Поднять ресурс-пак">
-                                                    <ui:VectorIcon Kind="up" Width="17" Height="17" Foreground="{DynamicResource AccentInk}" />
+                                                    <ui:VectorIcon Kind="up" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" />
                                                 </Button>
-                                                <Button Classes="ghost" Command="{Binding $parent[UserControl].((vm:ResourcePacksViewModel)DataContext).MoveDownCommand}"
+                                                <Button Classes="ghost" Padding="6" Command="{Binding $parent[UserControl].((vm:ResourcePacksViewModel)DataContext).MoveDownCommand}"
                                                         CommandParameter="{Binding}" IsEnabled="{Binding CanMoveDown}" ToolTip.Tip="Ниже — меньший приоритет" AutomationProperties.Name="Опустить ресурс-пак">
-                                                    <ui:VectorIcon Kind="down" Width="17" Height="17" Foreground="{DynamicResource AccentInk}" />
+                                                    <ui:VectorIcon Kind="down" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" />
                                                 </Button>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="4" Spacing="7" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <StackPanel Grid.Column="4" Spacing="4" VerticalAlignment="Center" Margin="8,0,0,0">
                                                 <ToggleButton Classes="patchSwitch" IsChecked="{Binding IsEnabled}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="Включить или отключить ресурс-пак" />
-                                                <TextBlock Text="{Binding StateDisplay}" FontSize="10" Foreground="{StaticResource TextDim}" TextAlignment="Center" />
+                                                <TextBlock Text="{Binding StateDisplay}" FontSize="10" Foreground="{DynamicResource TextDim}" TextAlignment="Center" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -72,20 +69,22 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-                    <StackPanel IsVisible="{Binding !Packs.Count}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="410" Spacing="15" Margin="30">
-                        <ui:VectorIcon Kind="layers" Width="48" Height="48" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" />
-                        <TextBlock Text="Другой взгляд на станцию" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+
+                    <StackPanel IsVisible="{Binding !Packs.Count}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="12" Margin="28">
+                        <ui:VectorIcon Kind="layers" Width="42" Height="42" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Другой взгляд на станцию" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
                         <TextBlock Classes="subtitle" Text="Добавьте папку с текстурами или звуками в resourcepacks. Файл meta.json может содержать название, автора и описание пака." TextAlignment="Center" />
-                        <Button Classes="primary" Content="Открыть папку ресурс-паков" Command="{Binding OpenPacksFolderCommand}" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                        <Button Classes="primary" Content="Открыть папку ресурс-паков" Command="{Binding OpenPacksFolderCommand}" HorizontalAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
                 </Panel>
             </Grid>
         </Border>
-        <Border Grid.Row="2" Classes="notice" Margin="0,8,0,0">
-            <Grid ColumnDefinitions="20,*">
-                <ui:VectorIcon Kind="layers" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Top" Margin="0,2,0,0" />
+
+        <Border Grid.Row="2" Classes="notice" Margin="0,10,0,0">
+            <Grid ColumnDefinitions="18,*">
+                <ui:VectorIcon Kind="layers" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Top" Margin="0,2,0,0" />
                 <TextBlock Grid.Column="1" Text="Если несколько паков меняют один файл, приоритет у верхнего в списке (порядок настраивается стрелками)."
-                           FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="8,0,0,0" />
+                           FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="8,0,0,0" />
             </Grid>
         </Border>
     </Grid>

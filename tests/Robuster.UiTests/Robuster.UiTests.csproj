@@ -7,6 +7,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Robuster.App\Robuster.App.csproj" />
     <ProjectReference Include="..\..\src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj" />
+    <ProjectReference Include="..\..\src\Robuster.Addon.Calculator\Robuster.Addon.Calculator.csproj" ReferenceOutputAssembly="false" BuildReference="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\src\Robuster.Addon.Calculator\bin\$(Configuration)\net10.0\Robuster.Addon.Calculator.dll" Link="SampleAddons\Robuster.Addon.Calculator.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless.XUnit" />

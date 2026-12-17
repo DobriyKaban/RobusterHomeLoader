@@ -9,4 +9,9 @@
     <PackageReference Include="Serilog" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Robuster.Tests" />
+    <InternalsVisibleTo Include="Robuster.UiTests" />
+  </ItemGroup>
+
 </Project>

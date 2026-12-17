@@ -5,65 +5,162 @@
              x:Class="Robuster.App.Views.ModsView"
              x:DataType="vm:ModsViewModel"
              DragDrop.AllowDrop="True">
+    <UserControl.Styles>
+        <Style Selector="ToggleButton.modePill">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.modePill /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.modePill:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardHover}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.modePill:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.97)" />
+        </Style>
+        <Style Selector="ToggleButton.modePill:checked /template/ ContentPresenter, ToggleButton.modePill:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+    </UserControl.Styles>
     <Grid ColumnDefinitions="*,*">
-        <!-- Left Column: Compact Patches List -->
-        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*" Margin="0,0,8,0">
-            <!-- Compact Header Bar (merged title + summary + actions) -->
-            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
-                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Classes="pageTitle" Text="Модификации" VerticalAlignment="Center" />
-                    <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
-                            CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Summary}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                    </Border>
-                </StackPanel>
+        <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="0,0,10,0">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="8" Padding="3" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <ToggleButton Classes="modePill" IsChecked="{Binding IsPreloadMode, Mode=OneWay}"
+                                      Command="{Binding SelectPreloadModeCommand}"
+                                      ToolTip.Tip="Патчи подключаются через Robuster.Loader до запуска игры">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="zap" Width="11" Height="11" />
+                                <TextBlock Text="При запуске" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Classes="modePill" IsChecked="{Binding IsRuntimeMode, Mode=OneWay}"
+                                      Command="{Binding SelectRuntimeModeCommand}"
+                                      ToolTip.Tip="Внедрение патчей кнопкой Inject прямо в уже запущенную игру">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="play" Width="11" Height="11" />
+                                <TextBlock Text="Inject в игру" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
 
-                <!-- Master Switch & Folder Actions -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button Classes="secondary" Padding="6,3" Command="{Binding EnableAllModsCommand}" ToolTip.Tip="Активировать все найденные модули">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ui:VectorIcon Kind="zap" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                            <TextBlock Text="Вкл все" FontSize="10" />
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="ghost" Padding="6,3" Command="{Binding DisableAllModsCommand}" ToolTip.Tip="Перевести все модули в режим ожидания (Bypass)">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ui:VectorIcon Kind="power" Width="11" Height="11" Foreground="{StaticResource TextDim}" />
-                            <TextBlock Text="Откл все" FontSize="10" />
-                        </StackPanel>
-                    </Button>
-                    <Border Width="1" Height="12" Background="{DynamicResource BorderSubtle}" Margin="1,0" VerticalAlignment="Center" />
-                    <Button Classes="secondary" Padding="6,3" Command="{Binding OpenModsFolderCommand}" ToolTip.Tip="Открыть каталог модов в Проводнике">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="6,0,0,0">
+                    <Button Classes="secondary" Padding="8,5" Command="{Binding OpenModsFolderCommand}" ToolTip.Tip="Открыть каталог модов в Проводнике">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                            <TextBlock Text="Папка" FontSize="10" />
+                            <TextBlock Text="Папка" FontSize="10.5" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="ghost" Padding="5,3" Command="{Binding RefreshModsCommand}" ToolTip.Tip="Пересканировать каталог патчей">
-                        <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                    <Button Classes="ghost" Padding="6,5" Command="{Binding RefreshModsCommand}" ToolTip.Tip="Пересканировать каталог патчей">
+                        <ui:VectorIcon Kind="refresh" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
                     </Button>
                 </StackPanel>
             </Grid>
 
-            <Button Grid.Row="1" Classes="secondary" IsVisible="{Binding HasConflicts}" Command="{Binding ShowConflictsCommand}"
-                    HorizontalAlignment="Left" Margin="0,0,0,8" Padding="8,4"
-                    Background="{StaticResource DangerBg}" BorderBrush="{StaticResource DangerBorder}"
-                    ToolTip.Tip="Показать конфликтующий патч в инспекторе справа" AutomationProperties.Name="Есть несовместимости">
-                <StackPanel Orientation="Horizontal" Spacing="5">
-                    <ui:VectorIcon Kind="alert" Width="11" Height="11" Foreground="{StaticResource Danger}" />
-                    <TextBlock Text="Есть несовместимости!" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Danger}" />
-                </StackPanel>
-            </Button>
+            <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4">
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="7" Padding="10,5" VerticalAlignment="Center" Margin="0,0,6,4">
+                    <TextBlock Text="{Binding Summary}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                </Border>
 
-            <!-- Discovery Issues Banner -->
-            <Border Grid.Row="2" Classes="notice error" IsVisible="{Binding HasDiscoveryIssues}" Margin="0,0,0,8" Padding="8,5">
+                <Button Classes="secondary" Padding="8,5" Margin="0,0,5,4"
+                        IsVisible="{Binding IsPreloadMode}"
+                        Command="{Binding EnableAllModsCommand}" ToolTip.Tip="Включить все найденные модули">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ui:VectorIcon Kind="zap" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                        <TextBlock Text="Вкл все" FontSize="10.5" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="ghost" Padding="8,5" Margin="0,0,5,4"
+                        IsVisible="{Binding IsPreloadMode}"
+                        Command="{Binding DisableAllModsCommand}" ToolTip.Tip="Выключить все модули">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ui:VectorIcon Kind="power" Width="11" Height="11" Foreground="{DynamicResource TextDim}" />
+                        <TextBlock Text="Выкл все" FontSize="10.5" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="secondary" Margin="0,0,0,4"
+                        IsVisible="{Binding HasConflicts}" Command="{Binding ShowConflictsCommand}"
+                        Padding="9,5"
+                        Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}"
+                        ToolTip.Tip="Показать конфликтующий патч в инспекторе справа" AutomationProperties.Name="Есть несовместимости">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <ui:VectorIcon Kind="alert" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                        <TextBlock Text="Есть несовместимости!" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Danger}" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <Border Grid.Row="2" IsVisible="{Binding IsRuntimeMode}"
+                    Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                    CornerRadius="8" Padding="10,7" Margin="0,0,0,8">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource Good}" IsVisible="{Binding HasRunningGame}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource TextDim}" IsVisible="{Binding !HasRunningGame}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding GameTargetStatus}" FontSize="11" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="ghost" Padding="7,3" Margin="6,0,0,0"
+                                Command="{Binding RefreshProcessesCommand}" ToolTip.Tip="Обновить список запущенных процессов игры">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ui:VectorIcon Kind="refresh" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Найти" FontSize="10" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ComboBox ItemsSource="{Binding RunningProcesses}"
+                              SelectedItem="{Binding SelectedProcess}"
+                              DisplayMemberBinding="{Binding DisplayName}"
+                              IsVisible="{Binding HasMultipleRunningGames}"
+                              HorizontalAlignment="Stretch" MinHeight="28" Height="28" FontSize="11" />
+
+                    <TextBlock Text="{Binding InjectionStatus}"
+                               IsVisible="{Binding InjectionStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               FontSize="10.5" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AccentInk}" />
+
+                    <TextBlock Text="Компоненты инжектора не найдены рядом с лаунчером — выполните build.bat --publish."
+                               IsVisible="{Binding !IsInjectorReady}"
+                               FontSize="10" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Danger}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="3" Classes="notice error" IsVisible="{Binding HasDiscoveryIssues}" Margin="0,0,0,8" Padding="10,6">
                 <ScrollViewer MaxHeight="60" HorizontalScrollBarVisibility="Disabled">
-                    <TextBlock Text="{Binding DiscoveryMessage}" FontSize="10" Foreground="{StaticResource Danger}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DiscoveryMessage}" FontSize="10.5" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
                 </ScrollViewer>
             </Border>
 
-            <!-- Main Compact Card List & Drag-and-Drop Area -->
-            <Border Grid.Row="3" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <Border Grid.Row="4" Classes="panel" Padding="0" ClipToBounds="True">
                 <Panel>
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Mods}">
@@ -74,53 +171,49 @@
                                             Classes.modActive="{Binding IsEnabled}"
                                             Classes.modConflict="{Binding HasConflicts}">
                                         <Grid ColumnDefinitions="*,Auto">
-                                            <!-- Clickable Row Selection Button -->
                                             <Button Classes="rowSelect"
                                                     Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).SelectModCommand}"
                                                     CommandParameter="{Binding}"
                                                     ToolTip.Tip="Кликните для выбора и детального анализа хуков">
                                                 <Grid ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
-                                                    <!-- Left Glowing Active Accent Stripe -->
-                                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource AccentInk}"
-                                                            IsVisible="{Binding IsEnabled}" BoxShadow="0 0 8 1 #708357C3"
-                                                            HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="-10,-8,10,-8" />
+                                                    <Border Width="3" CornerRadius="1.5" Background="{DynamicResource Accent}"
+                                                            IsVisible="{Binding IsEnabled}"
+                                                            HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="-8,-8,10,-8" />
 
-                                                    <!-- Mod Icon -->
-                                                    <Border Grid.Column="1" Classes="iconTile" Width="30" Height="30" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <Border Grid.Column="1" Classes="iconTile" Width="32" Height="32" VerticalAlignment="Center" Margin="0,0,10,0">
                                                         <ui:VectorIcon Kind="mods" Width="15" Height="15" Foreground="{DynamicResource AccentInk}" />
                                                     </Border>
 
-                                                    <!-- Title, Description & Badges Stack -->
                                                     <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                                                        <!-- Title & File Size Row -->
                                                         <Grid ColumnDefinitions="*,Auto">
                                                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="190" VerticalAlignment="Center" />
-                                                                <TextBlock Text="{Binding Version, StringFormat='v{0}'}" FontSize="10" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="175" VerticalAlignment="Center" />
+                                                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                                                    <TextBlock Classes="num" Text="{Binding Version, StringFormat='v{0}'}" FontSize="9.5" />
+                                                                </Border>
                                                             </StackPanel>
-                                                            <TextBlock Grid.Column="1" Text="{Binding FileSizeDisplay}" FontSize="10" Foreground="{StaticResource TextDim}" Margin="4,0,6,0" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Classes="num" Text="{Binding FileSizeDisplay}" FontSize="10" Foreground="{DynamicResource TextDim}" Margin="4,0,6,0" VerticalAlignment="Center" />
                                                         </Grid>
 
-                                                        <!-- Description -->
-                                                        <TextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding DisplayDescription}" Margin="0,1,0,2" />
+                                                        <TextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding DisplayDescription}" Margin="0,1,0,2" />
 
-                                                        <!-- Badges Row -->
                                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                            <!-- Format Pill -->
-                                                            <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="3" Padding="5,1">
+                                                            <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1">
                                                                 <TextBlock Text="{Binding FormatDisplay}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
                                                             </Border>
 
-                                                            <!-- Hook Count Pill -->
-                                                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="3" Padding="5,1" IsVisible="{Binding HasHooks}">
-                                                                <TextBlock Text="{Binding HookCountDisplay}" FontSize="9" Foreground="{StaticResource TextSecondary}" />
+                                                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" IsVisible="{Binding HasHooks}">
+                                                                <TextBlock Text="{Binding HookCountDisplay}" FontSize="9" Foreground="{DynamicResource TextSecondary}" />
                                                             </Border>
 
-                                                            <!-- Conflict Tag Badge -->
-                                                            <Border Background="{StaticResource DangerBg}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1" CornerRadius="3" Padding="5,1" IsVisible="{Binding HasConflicts}">
+                                                            <Border Background="{DynamicResource GoodBg}" BorderBrush="{DynamicResource GoodBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" IsVisible="{Binding IsInjected}">
+                                                                <TextBlock Text="В ИГРЕ" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource Good}" />
+                                                            </Border>
+
+                                                            <Border Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" IsVisible="{Binding HasConflicts}">
                                                                 <StackPanel Orientation="Horizontal" Spacing="3">
-                                                                    <ui:VectorIcon Kind="alert" Width="8" Height="8" Foreground="{StaticResource Danger}" />
-                                                                    <TextBlock Text="КОНФЛИКТ" FontSize="8.5" FontWeight="SemiBold" Foreground="{StaticResource Danger}" />
+                                                                    <ui:VectorIcon Kind="alert" Width="8" Height="8" Foreground="{DynamicResource Danger}" />
+                                                                    <TextBlock Text="КОНФЛИКТ" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource Danger}" />
                                                                 </StackPanel>
                                                             </Border>
                                                         </StackPanel>
@@ -128,19 +221,34 @@
                                                 </Grid>
                                             </Button>
 
-                                            <!-- Right: Cyber Trigger Capsule -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                                <Button Classes="cyberTrigger" Classes.armed="{Binding IsEnabled}"
-                                                        Command="{Binding ToggleEnabledCommand}"
-                                                        ToolTip.Tip="Кликните для переключения статуса Armed / Bypass">
-                                                    <Border Classes="cyberCapsule" Padding="8,4" CornerRadius="5">
-                                                        <Grid ColumnDefinitions="Auto,Auto">
-                                                            <Border Classes="cyberLed" Width="6" Height="6" CornerRadius="3" />
-                                                            <TextBlock Grid.Column="1" Classes="cyberLabel" Text="{Binding StateDisplay}" FontSize="9" Margin="5,0,0,0" />
-                                                        </Grid>
-                                                    </Border>
-                                                </Button>
-                                            </StackPanel>
+                                            <Panel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center"
+                                                            IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).IsPreloadMode}">
+                                                    <TextBlock Text="{Binding StateDisplay}" FontSize="10.5" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Width="30" TextAlignment="Right" />
+                                                    <ToggleButton Classes="patchSwitch"
+                                                                  IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                                  ToolTip.Tip="Включить или выключить патч при запуске"
+                                                                  AutomationProperties.Name="{Binding Name}" />
+                                                </StackPanel>
+
+                                                <Panel IsVisible="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).IsRuntimeMode}">
+                                                    <Button Classes="miniPrimary" Padding="11,5"
+                                                            IsVisible="{Binding !IsInjected}"
+                                                            IsEnabled="{Binding !IsInjecting}"
+                                                            Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).InjectModCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="{Binding InjectButtonLabel}"
+                                                            ToolTip.Tip="Внедрить этот патч в запущенную игру" />
+                                                    <Button Classes="secondary" Padding="11,5"
+                                                            IsVisible="{Binding IsInjected}"
+                                                            IsEnabled="{Binding !IsInjecting}"
+                                                            Command="{Binding $parent[UserControl].((vm:ModsViewModel)DataContext).InjectModCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="{Binding InjectButtonLabel}"
+                                                            ToolTip.Tip="Повторно внедрить или перезагрузить патч в запущенной игре" />
+                                                </Panel>
+                                            </Panel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -148,121 +256,129 @@
                         </ItemsControl>
                     </ScrollViewer>
 
-                    <!-- Empty State with Drag-and-Drop Hint -->
                     <Border IsVisible="{Binding !Mods.Count}" HorizontalAlignment="Center" VerticalAlignment="Center"
                             Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
-                            CornerRadius="10" Padding="20,16" Margin="15" MaxWidth="320">
-                        <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource AccentTintBg}" HorizontalAlignment="Center">
-                                <ui:VectorIcon Kind="upload" Width="16" Height="16" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            CornerRadius="10" Padding="22,18" Margin="16" MaxWidth="320">
+                        <StackPanel Spacing="9" HorizontalAlignment="Center">
+                            <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource AccentTintBg}" HorizontalAlignment="Center">
+                                <ui:VectorIcon Kind="upload" Width="17" Height="17" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="Перетащите DLL или ZIP" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" />
-                            <TextBlock Classes="subtitle" Text="Лаунчер мгновенно установит патчи в каталог mods и проверит совместимость." TextAlignment="Center" FontSize="10" />
-                            <Button Classes="primary" Content="Открыть папку модов" Command="{Binding OpenModsFolderCommand}" HorizontalAlignment="Center" Margin="0,3,0,0" Padding="8,4" />
+                            <TextBlock Text="Перетащите DLL или ZIP" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" />
+                            <TextBlock Classes="subtitle" Text="Лаунчер мгновенно установит патчи в каталог mods и проверит совместимость." TextAlignment="Center" FontSize="11" />
+                            <Button Classes="primary" Content="Открыть папку модов" Command="{Binding OpenModsFolderCommand}" HorizontalAlignment="Center" Margin="0,3,0,0" />
                         </StackPanel>
                     </Border>
                 </Panel>
             </Border>
         </Grid>
 
-        <!-- Right Column: Patch Management & Hook Diagnostics Hub -->
-        <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <Border Grid.Column="1" Classes="panel" Padding="0" ClipToBounds="True">
             <Panel>
-                <!-- Detail View: A Mod is Selected -->
-                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="12,10" IsVisible="{Binding SelectedMod, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <!-- 1. Header Section: Identity, Badges and Master Armed Switch -->
+                <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="14,12" IsVisible="{Binding SelectedMod, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding SelectedMod.Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="260" />
-                                <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedMod.FormatDisplay}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedMod.Name}" FontSize="15.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="250" />
+                                <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedMod.FormatDisplay}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="{Binding SelectedMod.DisplayDescription}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="15" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SelectedMod.DisplayDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="15" MaxLines="2" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
-                        <!-- Big Cyber Capsule Trigger -->
-                        <Button Grid.Column="1" Classes="cyberTrigger" Classes.armed="{Binding SelectedMod.IsEnabled}"
-                                Command="{Binding SelectedMod.ToggleEnabledCommand}"
-                                VerticalAlignment="Top" ToolTip.Tip="Кликните для переключения статуса патча (Armed / Bypass)">
-                            <Border Classes="cyberCapsule" Padding="10,5" CornerRadius="6">
-                                <Grid ColumnDefinitions="Auto,Auto">
-                                    <Border Classes="cyberLed" Width="7" Height="7" CornerRadius="3.5" />
-                                    <TextBlock Grid.Column="1" Classes="cyberLabel" Text="{Binding SelectedMod.StateDisplay}" FontSize="10" Margin="6,0,0,0" />
-                                </Grid>
-                            </Border>
-                        </Button>
+                        <Panel Grid.Column="1" VerticalAlignment="Top" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" IsVisible="{Binding IsPreloadMode}">
+                                <TextBlock Text="{Binding SelectedMod.StateDisplay}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                <ToggleButton Classes="patchSwitch"
+                                              IsChecked="{Binding SelectedMod.IsEnabled, Mode=TwoWay}"
+                                              ToolTip.Tip="Включить или выключить патч при запуске" />
+                            </StackPanel>
+
+                            <Panel IsVisible="{Binding IsRuntimeMode}">
+                                <Button Classes="miniPrimary" Padding="12,6"
+                                        IsVisible="{Binding !SelectedMod.IsInjected}"
+                                        IsEnabled="{Binding !SelectedMod.IsInjecting}"
+                                        Command="{Binding InjectModCommand}"
+                                        CommandParameter="{Binding SelectedMod}"
+                                        Content="{Binding SelectedMod.InjectButtonLabel}"
+                                        ToolTip.Tip="Внедрить выбранный патч в запущенную игру" />
+                                <Button Classes="secondary" Padding="12,6"
+                                        IsVisible="{Binding SelectedMod.IsInjected}"
+                                        IsEnabled="{Binding !SelectedMod.IsInjecting}"
+                                        Command="{Binding InjectModCommand}"
+                                        CommandParameter="{Binding SelectedMod}"
+                                        Content="{Binding SelectedMod.InjectButtonLabel}"
+                                        ToolTip.Tip="Повторно внедрить выбранный патч" />
+                            </Panel>
+                        </Panel>
                     </Grid>
 
-                    <!-- 2. File Metadata & Quick Actions Bar -->
-                    <Border Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,10">
+                    <Border Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,10">
                         <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <ui:VectorIcon Kind="info" Width="10" Height="10" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding SelectedMod.Version, StringFormat='Версия: {0}'}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                        <ui:VectorIcon Kind="info" Width="10" Height="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedMod.Version, StringFormat='Версия: {0}'}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                     </StackPanel>
                                     <Border Width="1" Height="10" Background="{DynamicResource BorderSubtle}" VerticalAlignment="Center" />
                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <ui:VectorIcon Kind="storage" Width="10" Height="10" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding SelectedMod.FileSizeDisplay, StringFormat='Размер: {0}'}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
+                                        <ui:VectorIcon Kind="storage" Width="10" Height="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedMod.FileSizeDisplay, StringFormat='Размер: {0}'}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
                                     </StackPanel>
                                 </StackPanel>
-                                <TextBlock Text="{Binding SelectedMod.SourcePath}" FontSize="9" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedMod.SourcePath}" MaxWidth="250" Margin="0,1,0,0" />
+                                <TextBlock Text="{Binding SelectedMod.SourcePath}" FontSize="9.5" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SelectedMod.SourcePath}" MaxWidth="250" />
                             </StackPanel>
 
-                            <!-- Action Buttons -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                <Button Classes="ghost" Padding="5,4" Command="{Binding CopyModPathCommand}" ToolTip.Tip="Скопировать полный путь к DLL">
+                                <Button Classes="ghost" Padding="6,4" Command="{Binding CopyModPathCommand}" ToolTip.Tip="Скопировать полный путь к DLL">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                                        <TextBlock Text="Путь" FontSize="10" />
+                                        <TextBlock Text="Путь" FontSize="10.5" />
                                     </StackPanel>
                                 </Button>
-                                <Button Classes="ghost" Padding="5,4" Command="{Binding ShowInFolderCommand}" CommandParameter="{Binding SelectedMod}" ToolTip.Tip="Показать файл в Проводнике">
-                                    <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{StaticResource TextSecondary}" />
+                                <Button Classes="ghost" Padding="6,4" Command="{Binding ShowInFolderCommand}" CommandParameter="{Binding SelectedMod}" ToolTip.Tip="Показать файл в Проводнике">
+                                    <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{DynamicResource TextSecondary}" />
                                 </Button>
-                                <Button Classes="dangerGhost" Padding="5,4" Command="{Binding DeleteModCommand}" CommandParameter="{Binding SelectedMod}" ToolTip.Tip="Удалить файл модификации">
-                                    <ui:VectorIcon Kind="trash" Width="12" Height="12" Foreground="{StaticResource Danger}" />
+                                <Button Classes="dangerGhost" Padding="6,4" Command="{Binding DeleteModCommand}" CommandParameter="{Binding SelectedMod}" ToolTip.Tip="Удалить файл модификации">
+                                    <ui:VectorIcon Kind="trash" Width="12" Height="12" Foreground="{DynamicResource Danger}" />
                                 </Button>
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <!-- 3. Conflict Matrix & Diagnostics Box -->
                     <StackPanel Grid.Row="2" Spacing="6" Margin="0,0,0,10">
-                        <!-- Active Conflict Banner -->
-                        <Border Background="{StaticResource DangerBg}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1" CornerRadius="6" Padding="9,7" IsVisible="{Binding SelectedMod.HasConflicts}">
-                            <StackPanel Spacing="5">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                        <ui:VectorIcon Kind="alert" Width="13" Height="13" Foreground="{StaticResource Danger}" VerticalAlignment="Center" />
-                                        <TextBlock Text="Обнаружен конфликт хуков с другими модами!" FontWeight="SemiBold" FontSize="11" Foreground="{StaticResource Danger}" VerticalAlignment="Center" />
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SelectedMod.HasConflicts}">
+                            <TextBlock Classes="eyebrow" Text="КОНФЛИКТЫ СОВМЕСТИМОСТИ" Foreground="{DynamicResource Danger}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="secondary" Padding="9,5" Command="{Binding CopyConflictsReportCommand}" ToolTip.Tip="Скопировать подробный отчет о коллизиях">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="Копировать отчет" FontSize="10.5" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                                        <Button Classes="secondary" Padding="6,3" Command="{Binding CopyConflictsReportCommand}" ToolTip.Tip="Скопировать подробный отчет о коллизиях в буфер обмена">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <ui:VectorIcon Kind="copy" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
-                                                <TextBlock Text="Копировать отчет" FontSize="9" />
-                                            </StackPanel>
-                                        </Button>
-                                        <Button Classes="secondary" Padding="6,3" Command="{Binding AutoResolveConflictsCommand}" ToolTip.Tip="Отключить другие моды, конфликтующие с этим патчем">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <ui:VectorIcon Kind="zap" Width="10" Height="10" Foreground="{StaticResource Danger}" />
-                                                <TextBlock Text="Авто-разрешение" FontSize="9" Foreground="{StaticResource Danger}" />
-                                            </StackPanel>
-                                        </Button>
+                                </Button>
+                                <Button Classes="secondary" Padding="9,5" Command="{Binding AutoResolveConflictsCommand}" ToolTip.Tip="Отключить другие моды, конфликтующие с этим патчем">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                        <ui:VectorIcon Kind="zap" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                                        <TextBlock Text="Авто-разрешение" FontSize="10.5" Foreground="{DynamicResource Danger}" />
                                     </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}" BorderThickness="1" CornerRadius="8" Padding="10,8" IsVisible="{Binding SelectedMod.HasConflicts}">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <ui:VectorIcon Kind="alert" Width="13" Height="13" Foreground="{DynamicResource Danger}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                    <TextBlock Grid.Column="1" Text="Обнаружен конфликт хуков с другими модами!" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </Grid>
-                                <!-- Specific collision details list -->
                                 <ItemsControl ItemsSource="{Binding SelectedMod.ConflictDetails}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" Spacing="4" Margin="14,1,0,1">
-                                                <TextBlock Text="•" FontSize="10" Foreground="{StaticResource Danger}" />
-                                                <TextBlock Text="{Binding}" FontSize="10" Foreground="{StaticResource Danger}" FontWeight="Medium" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" Margin="14,1,0,1">
+                                                <TextBlock Text="•" FontSize="10" Foreground="{DynamicResource Danger}" />
+                                                <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource Danger}" FontWeight="Medium" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -270,75 +386,66 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Clean Compatible Status -->
-                        <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="8,5" IsVisible="{Binding !SelectedMod.HasConflicts}">
-                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <ui:VectorIcon Kind="check" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                                <TextBlock Text="Все точки перехвата совместимы (коллизий с активными модами нет)" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                            </StackPanel>
+                        <Border Background="{DynamicResource GoodBg}" BorderBrush="{DynamicResource GoodBorder}" BorderThickness="1" CornerRadius="8" Padding="9,6" IsVisible="{Binding !SelectedMod.HasConflicts}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <ui:VectorIcon Kind="check" Width="12" Height="12" Foreground="{DynamicResource Good}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Grid.Column="1" Text="Все точки перехвата совместимы (коллизий с активными модами нет)" FontSize="10.5" Foreground="{DynamicResource Good}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
                         </Border>
                     </StackPanel>
 
-                    <!-- 4. Harmony Hooks Explorer -->
                     <Grid Grid.Row="3" RowDefinitions="Auto,*">
-                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,0,0,6">
-                            <Button Classes="ghost" Padding="3,2" Command="{Binding ToggleHooksCommand}"
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,0,0,7">
+                            <Button Classes="ghost" Padding="4,3" Command="{Binding ToggleHooksCommand}"
                                     ToolTip.Tip="Свернуть или развернуть список хуков" AutomationProperties.Name="Свернуть список хуков">
                                 <ui:VectorIcon Kind="{Binding HooksChevron}" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
                             </Button>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <ui:VectorIcon Kind="terminal" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                                <TextBlock Text="Точки перехвата Harmony" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                                <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedMod.Hooks.Count, StringFormat='Всего: {0}'}" FontSize="9" Foreground="{DynamicResource TextDim}" />
+                                <TextBlock Text="Точки перехвата" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedMod.Hooks.Count}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
                                 </Border>
                             </StackPanel>
 
-                            <TextBox Grid.Column="2" Classes="search" Text="{Binding HookSearchQuery}" Watermark="Поиск хука по имени..." Height="24" FontSize="10" Margin="10,0" Padding="6,2" VerticalAlignment="Center"
+                            <TextBox Grid.Column="2" Text="{Binding HookSearchQuery}" Watermark="Поиск хука…" MinHeight="26" Height="26" FontSize="10.5" Margin="8,0" Padding="7,3" VerticalAlignment="Center"
                                      IsVisible="{Binding IsHooksExpanded}" />
 
-                            <ToggleButton Grid.Column="3" Classes="chip" Padding="6,3" FontSize="9" IsChecked="{Binding ShowOnlyConflictingHooks}"
+                            <ToggleButton Grid.Column="3" Classes="chip" Padding="7,3" FontSize="9.5" IsChecked="{Binding ShowOnlyConflictingHooks}"
                                           ToolTip.Tip="Показать только конфликтные точки перехвата" AutomationProperties.Name="Только конфликтные хуки">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <ui:VectorIcon Kind="alert" Width="9" Height="9" Foreground="{DynamicResource Danger}" />
-                                    <TextBlock Text="Только конфликтные" />
+                                    <TextBlock Text="Конфликты" />
                                 </StackPanel>
                             </ToggleButton>
 
-                            <Button Grid.Column="4" Classes="ghost" Padding="5,3" Command="{Binding CopyAllHooksCommand}" ToolTip.Tip="Скопировать полный список хуков в буфер обмена" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <ui:VectorIcon Kind="copy" Width="10" Height="10" Foreground="{DynamicResource AccentInk}" />
-                                    <TextBlock Text="Копировать хуки" FontSize="9" />
-                                </StackPanel>
+                            <Button Grid.Column="4" Classes="ghost" Padding="6,4" Margin="4,0,0,0" Command="{Binding CopyAllHooksCommand}" ToolTip.Tip="Скопировать полный список хуков" VerticalAlignment="Center">
+                                <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
                             </Button>
                         </Grid>
 
-                        <Border x:Name="HooksPanel" Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="6,4">
+                        <Border x:Name="HooksPanel" Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="7,5">
                             <Panel>
                                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                                     <ItemsControl ItemsSource="{Binding FilteredSelectedHooks}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:HookDisplayItem">
-                                                <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="4,3">
-                                                    <Grid ColumnDefinitions="48,*,Auto">
-                                                        <!-- Hook Kind Badge -->
-                                                        <Border Background="{DynamicResource AccentTintBg}" CornerRadius="3" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="4,4">
+                                                    <Grid ColumnDefinitions="50,*,Auto">
+                                                        <Border Background="{DynamicResource AccentTintBg}" CornerRadius="4" Padding="4,1" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding HookKind}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
                                                         </Border>
 
-                                                        <!-- Target Type & Method -->
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="6,0,0,0" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding TargetType}" FontSize="10" Foreground="{StaticResource TextPrimary}" FontWeight="Medium" />
-                                                            <TextBlock Text="→" FontSize="10" Foreground="{StaticResource TextDim}" />
-                                                            <TextBlock Text="{Binding TargetMethod}" FontSize="10" Foreground="{DynamicResource Brass}" FontWeight="SemiBold" />
-                                                            <!-- Warning Badge on colliding hook -->
-                                                            <Border Background="{StaticResource DangerBg}" BorderBrush="{StaticResource DangerBorder}" BorderThickness="1" CornerRadius="3" Padding="3,0" Margin="4,0,0,0" IsVisible="{Binding IsConflicting}" VerticalAlignment="Center">
-                                                                <TextBlock Text="КОНФЛИКТ" FontSize="7" FontWeight="Bold" Foreground="{StaticResource Danger}" />
+                                                            <TextBlock Text="{Binding TargetType}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" FontWeight="Medium" />
+                                                            <TextBlock Text="→" FontSize="10.5" Foreground="{DynamicResource TextDim}" />
+                                                            <TextBlock Text="{Binding TargetMethod}" FontSize="10.5" Foreground="{DynamicResource AccentInk}" FontWeight="SemiBold" />
+                                                            <Border Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}" BorderThickness="1" CornerRadius="3" Padding="4,0" Margin="4,0,0,0" IsVisible="{Binding IsConflicting}" VerticalAlignment="Center">
+                                                                <TextBlock Text="КОНФЛИКТ" FontSize="7.5" FontWeight="Bold" Foreground="{DynamicResource Danger}" />
                                                             </Border>
                                                         </StackPanel>
 
-                                                        <!-- Patch Class inside Assembly -->
-                                                        <TextBlock Grid.Column="2" Text="{Binding PatchClass}" FontSize="9" Foreground="{StaticResource TextDim}" MaxWidth="150" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PatchClass}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding PatchClass}" FontSize="9.5" Foreground="{DynamicResource TextDim}" MaxWidth="140" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PatchClass}" VerticalAlignment="Center" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -346,21 +453,20 @@
                                     </ItemsControl>
                                 </ScrollViewer>
 
-                                <TextBlock Text="Хуки не найдены по запросу." FontSize="10" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasFilteredHooks}" />
+                                <TextBlock Text="Хуки не найдены по запросу." FontSize="10.5" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasFilteredHooks}" />
                             </Panel>
                         </Border>
                     </Grid>
                 </Grid>
 
-                <!-- Placeholder: No Mod Selected -->
                 <Border IsVisible="{Binding SelectedMod, Converter={x:Static ObjectConverters.IsNull}}"
-                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="280">
+                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="290">
                     <StackPanel Spacing="10" HorizontalAlignment="Center">
                         <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" HorizontalAlignment="Center">
-                            <ui:VectorIcon Kind="shield" Width="20" Height="20" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ui:VectorIcon Kind="shield" Width="20" Height="20" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock Text="Патч не выбран" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" />
-                        <TextBlock Text="Выберите модификацию из списка слева для подробного анализа хуков, проверки коллизий и управления файлом." FontSize="11" Foreground="{StaticResource TextDim}" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="Патч не выбран" FontSize="14.5" FontWeight="SemiBold" TextAlignment="Center" />
+                        <TextBlock Text="Выберите модификацию из списка слева для анализа хуков, проверки совместимости и управления файлом." FontSize="11.5" Foreground="{DynamicResource TextDim}" TextAlignment="Center" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
             </Panel>

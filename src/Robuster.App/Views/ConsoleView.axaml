@@ -1,0 +1,187 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:log="clr-namespace:Robuster.App.Logging"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.ConsoleView" x:DataType="vm:ConsoleViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.logStream">
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaint}" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="Margin" Value="0,1,8,0" />
+        </Style>
+        <Style Selector="TextBlock.logStream.warn">
+            <Setter Property="Foreground" Value="{DynamicResource Warn}" />
+        </Style>
+        <Style Selector="TextBlock.logStream.severe">
+            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+        </Style>
+        <Style Selector="TextBlock.logStream.debug">
+            <Setter Property="Foreground" Value="{DynamicResource AccentInk}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="eyebrow" Text="ПОД КАПОТОМ" />
+                <TextBlock Classes="pageTitle" Text="Консоль" />
+                <TextBlock Classes="subtitle" Text="Живой журнал лаунчера, фильтры событий и состояние подсистем." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                <Border Classes="pill" Padding="10,5">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource Good}" VerticalAlignment="Center" IsVisible="{Binding IsGameRunning}" />
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" VerticalAlignment="Center" IsVisible="{Binding !IsGameRunning}" />
+                        <TextBlock Classes="tech" FontSize="10" Text="ИГРА ИДЁТ" IsVisible="{Binding IsGameRunning}" />
+                        <TextBlock Classes="tech" FontSize="10" Text="ЛАУНЧЕР ГОТОВ" IsVisible="{Binding !IsGameRunning}" />
+                    </StackPanel>
+                </Border>
+                <Button Classes="secondary" Padding="10,6" Command="{Binding OpenLogsFolderCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ui:VectorIcon Kind="folder" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                        <TextBlock Text="Папка логов" FontSize="11" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,248">
+            <Border Grid.Column="0" Classes="panel" Padding="0" Margin="0,0,10,0" ClipToBounds="True">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,10,10,8">
+                        <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource Inset}"
+                                BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" VerticalAlignment="Center">
+                            <ui:VectorIcon Kind="terminal" Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Accent}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="9,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="LIVE OUTPUT" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="0.8" VerticalAlignment="Center" />
+                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}"
+                                    BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                <TextBlock Classes="code" FontSize="9.5" Text="~/robuster/logs" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock Classes="tech" FontSize="10" Text="Скопировано" Foreground="{DynamicResource AccentInk}"
+                                       IsVisible="{Binding ShowCopyConfirmation}" VerticalAlignment="Center" />
+                            <TextBlock Classes="tech" FontSize="10.5" Text="{Binding LogCountLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                            <Button Classes="ghost" Padding="6" ToolTip.Tip="Скопировать журнал" Command="{Binding CopyLogsCommand}"
+                                    IsEnabled="{Binding HasLogs}">
+                                <ui:VectorIcon Kind="copy" Width="12" Height="12" />
+                            </Button>
+                            <Button Classes="ghost" Padding="6" ToolTip.Tip="Очистить вывод" Command="{Binding ClearLogsCommand}">
+                                <ui:VectorIcon Kind="trash" Width="12" Height="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="12,0,12,9">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ToggleButton Classes="chip" Content="всё" IsChecked="{Binding IsAllFilter, Mode=OneWay}"
+                                          Command="{Binding SetFilterCommand}" CommandParameter="all" />
+                            <ToggleButton Classes="chip" Content="info" IsChecked="{Binding IsInfoFilter, Mode=OneWay}"
+                                          Command="{Binding SetFilterCommand}" CommandParameter="info" />
+                            <ToggleButton Classes="chip" Content="warn / err" IsChecked="{Binding IsWarnFilter, Mode=OneWay}"
+                                          Command="{Binding SetFilterCommand}" CommandParameter="warn" />
+                            <ToggleButton Classes="chip" Content="debug" IsChecked="{Binding IsDebugFilter, Mode=OneWay}"
+                                          Command="{Binding SetFilterCommand}" CommandParameter="debug" />
+                            <ToggleButton Classes="chip" Content="только ошибки" IsChecked="{Binding OnlyErrors, Mode=TwoWay}" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Width="190" MinHeight="28" Height="28" Padding="8,4" FontSize="11"
+                                 Watermark="Фильтр по тексту…" Text="{Binding SearchQuery}" />
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}"
+                            BorderThickness="0,1,0,1">
+                        <ScrollViewer x:Name="LogScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding VisibleLogs}" Margin="12,9,12,14">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="log:LauncherLogEntry">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="0,2">
+                                            <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextFaint}" Text="{Binding TimeLabel}"
+                                                       Margin="0,1,9,0" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="1" Classes="logStream"
+                                                       Classes.warn="{Binding IsWarning}"
+                                                       Classes.severe="{Binding IsSevere}"
+                                                       Classes.debug="{Binding IsDebug}"
+                                                       Text="{Binding StreamLabel}" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="2" Classes="faint" FontSize="10" Foreground="{DynamicResource TextDim}"
+                                                       Text="{Binding Source, StringFormat='[{0}]'}" Margin="0,1,8,0" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Message}" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                       LineHeight="17" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Row="2" Padding="18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            IsVisible="{Binding !HasLogs}">
+                        <StackPanel Spacing="6" HorizontalAlignment="Center">
+                            <ui:VectorIcon Kind="terminal" Width="20" Height="20" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFaint}" />
+                            <TextBlock Classes="subtitle" Text="Записей пока нет" HorizontalAlignment="Center" />
+                            <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextDim}"
+                                       Text="События запуска, авторизации и модов появятся здесь." HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="12,8">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource Good}" VerticalAlignment="Center" />
+                            <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextDim}" Text="Сессия активна" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="code" FontSize="9.5" Text="UTF-8 · SERILOG" VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" Spacing="10">
+                <Border Classes="panel" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="eyebrow" Text="ПОДСИСТЕМЫ" />
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="SQLite хранилище" />
+                                <TextBlock Grid.Column="1" Classes="code" FontSize="9.5" Text="CONNECTED"
+                                           Foreground="{DynamicResource Good}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="Прокси" />
+                                <TextBlock Grid.Column="1" Classes="tech" FontSize="10" Text="{Binding ProxySummary}"
+                                           Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="Активные патчи" />
+                                <TextBlock Grid.Column="1" Classes="num" FontSize="10.5" Text="{Binding ActiveModCount}"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Text="Активные аддоны" />
+                                <TextBlock Grid.Column="1" Classes="num" FontSize="10.5" Text="{Binding ActiveAddonCount}"
+                                           Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="panel" Padding="14,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="eyebrow" Text="ПОДСКАЗКА" />
+                        <TextBlock Classes="faint" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" LineHeight="16"
+                                   Text="При ошибке запуска выберите фильтр «warn / err» и скопируйте журнал — в нём сохраняются причины и исключения." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
+

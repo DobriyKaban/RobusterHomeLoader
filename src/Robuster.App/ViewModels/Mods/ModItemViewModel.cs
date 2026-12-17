@@ -23,10 +23,14 @@ public partial class ModItemViewModel : ObservableObject
     [ObservableProperty] private HashSet<string> _conflictingHookKeys = [];
     [ObservableProperty] private string _fileSizeDisplay = "";
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(InjectButtonLabel))] private bool _isInjected;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(InjectButtonLabel))] private bool _isInjecting;
 
     public IRobusterMod SourceMod { get; init; } = null!;
     public Action? OnStateChanged { get; set; }
-    public string StateDisplay => IsEnabled ? "ARMED" : "BYPASS";
+    public string StateDisplay => IsEnabled ? "Вкл" : "Выкл";
+    public bool IsSubverterMod => string.Equals(FormatDisplay, "Subverter", StringComparison.OrdinalIgnoreCase);
+    public string InjectButtonLabel => IsInjecting ? "Инжект..." : IsInjected ? "Re-inject" : "Inject";
     public string DisplayDescription => string.IsNullOrWhiteSpace(Description) ? "Модуль готов к инжекции в клиент Robust." : Description;
     public bool HasHooks => Hooks.Count > 0;
     public string HookCountDisplay => $"{Hooks.Count} хук{(Hooks.Count == 1 ? "" : (Hooks.Count is >= 2 and <= 4 ? "а" : "ов"))}";

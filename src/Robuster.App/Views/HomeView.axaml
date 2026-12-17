@@ -4,304 +4,313 @@
              xmlns:ui="clr-namespace:Robuster.App.Controls"
              x:Class="Robuster.App.Views.HomeView" x:DataType="vm:HomeViewModel">
     <Grid RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
-            <TextBlock Classes="pageTitle" Text="{DynamicResource home.title}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="subtitle" Text="{DynamicResource home.subtitle}"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" />
-            <Button Grid.Column="2" Classes="secondary" Padding="7,4" Command="{Binding LoadFavoritesCommand}"
-                    IsEnabled="{Binding !IsLoading}" AutomationProperties.Name="Обновить главную">
-                <StackPanel Orientation="Horizontal" Spacing="5">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="eyebrow" Text="СЕССИЯ / СТАНЦИЯ" />
+                <TextBlock Classes="pageTitle" Text="{DynamicResource home.title}" />
+                <TextBlock Classes="subtitle" Text="{DynamicResource home.subtitle}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="secondary" Padding="10,6" VerticalAlignment="Bottom"
+                    Command="{Binding LoadFavoritesCommand}" IsEnabled="{Binding !IsLoading}"
+                    AutomationProperties.Name="Обновить главную">
+                <StackPanel Orientation="Horizontal" Spacing="6">
                     <ui:VectorIcon Kind="refresh" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                    <TextBlock Text="{DynamicResource home.refresh}" FontSize="11" />
+                    <TextBlock Text="{DynamicResource home.refresh}" FontSize="11.5" />
                 </StackPanel>
             </Button>
         </Grid>
 
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <Grid ColumnDefinitions="*,300" VerticalAlignment="Top">
-                <StackPanel Margin="0,0,16,0" Spacing="12">
-                <Border Classes="card">
-                    <Grid RowDefinitions="Auto,*">
-                        <StackPanel Spacing="4" Margin="0,0,0,10">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ui:VectorIcon Kind="star-filled" Width="14" Height="14" Foreground="{DynamicResource Brass}" VerticalAlignment="Center" />
-                                <TextBlock Classes="sectionTitle" Text="{DynamicResource home.favorites}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <TextBlock Classes="subtitle" Text="{DynamicResource home.favoritesHint}" />
-                        </StackPanel>
+            <StackPanel Spacing="12" Margin="0,0,0,8">
+                <Grid ColumnDefinitions="1.32*,*" VerticalAlignment="Top">
+                    <StackPanel Margin="0,0,10,0" Spacing="10">
+                        <Border Classes="panel" Padding="14,12">
+                            <Grid RowDefinitions="Auto,*">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="sectionTitle" Text="{DynamicResource home.favorites}" />
+                                        <TextBlock Classes="subtitle" FontSize="11" Text="{DynamicResource home.favoritesHint}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="ghost" Content="Все серверы" VerticalAlignment="Center"
+                                            Command="{Binding GoToServersCommand}" />
+                                </Grid>
 
-                        <Border Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}"
-                                BorderThickness="1" CornerRadius="8" ClipToBounds="True" MinHeight="140">
-                            <Panel>
-                                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                                    <ItemsControl ItemsSource="{Binding FavoriteServers}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:ServerItemViewModel">
-                                                <Border Classes="rowCard" Padding="8,5" PointerPressed="ServerRow_PointerPressed">
-                                                    <Grid ColumnDefinitions="24,*,58,26,26">
-                                                        <Button Classes="starButton" Padding="2" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RemoveFavoriteCommand}"
-                                                                CommandParameter="{Binding}" ToolTip.Tip="Убрать из избранного" AutomationProperties.Name="Убрать из избранного">
-                                                            <ui:VectorIcon Kind="{Binding FavoriteIcon}" Width="13" Height="13" Foreground="{Binding FavoriteBrush}" />
-                                                        </Button>
+                                <Border Grid.Row="1" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}"
+                                        BorderThickness="1" CornerRadius="8" ClipToBounds="True" MinHeight="150">
+                                    <Panel>
+                                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                            <ItemsControl ItemsSource="{Binding FavoriteServers}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:ServerItemViewModel">
+                                                        <Border Classes="rowCard" Padding="8,6" PointerPressed="ServerRow_PointerPressed">
+                                                            <Grid ColumnDefinitions="24,*,62,28,28">
+                                                                <Button Classes="starButton" Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RemoveFavoriteCommand}"
+                                                                        CommandParameter="{Binding}" ToolTip.Tip="Убрать из избранного" AutomationProperties.Name="Убрать из избранного">
+                                                                    <ui:VectorIcon Kind="{Binding FavoriteIcon}" Width="13" Height="13" Foreground="{Binding FavoriteBrush}" />
+                                                                </Button>
 
-                                                        <Button Grid.Column="1" Classes="rowSelect" Margin="6,0,6,0"
-                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
-                                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                                            <StackPanel Spacing="4">
-                                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Name}" />
-                                                                    <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="3" Padding="4,0" VerticalAlignment="Center" IsVisible="{Binding IsCustom}">
-                                                                        <TextBlock Text="СВОЙ" FontSize="8" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
-                                                                    </Border>
-                                                                </StackPanel>
-                                                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                                                    <ItemsControl ItemsSource="{Binding BadgeTags}">
-                                                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                                                        <ItemsControl.ItemTemplate>
-                                                                            <DataTemplate>
-                                                                                <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,1" Margin="0,0,4,0">
-                                                                                    <TextBlock Text="{Binding}" FontSize="9" Foreground="{StaticResource TextSecondary}" />
-                                                                                </Border>
-                                                                            </DataTemplate>
-                                                                        </ItemsControl.ItemTemplate>
-                                                                    </ItemsControl>
-                                                                    <TextBlock Grid.Column="1" Text="{Binding DisplayMap}" FontSize="10" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="6,0,8,0" VerticalAlignment="Center" />
-                                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                                        <ui:VectorIcon Kind="clock" Width="10" Height="10" Foreground="{StaticResource TextDim}" />
-                                                                        <TextBlock Text="{Binding RoundDurationDisplay}" FontSize="10" Foreground="{StaticResource TextDim}" />
+                                                                <Button Grid.Column="1" Classes="rowSelect" Margin="6,0,6,0"
+                                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
+                                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                                                    <StackPanel Spacing="3">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Name}" />
+                                                                            <Border Background="{DynamicResource AccentTintBg}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center" IsVisible="{Binding IsCustom}">
+                                                                                <TextBlock Text="СВОЙ" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" />
+                                                                            </Border>
+                                                                        </StackPanel>
+                                                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                                                            <ItemsControl ItemsSource="{Binding BadgeTags}">
+                                                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                                                <ItemsControl.ItemTemplate>
+                                                                                    <DataTemplate>
+                                                                                        <Border Background="{DynamicResource Card}" CornerRadius="4" Padding="5,1" Margin="0,0,4,0">
+                                                                                            <TextBlock Text="{Binding}" FontSize="9" Foreground="{DynamicResource TextSecondary}" />
+                                                                                        </Border>
+                                                                                    </DataTemplate>
+                                                                                </ItemsControl.ItemTemplate>
+                                                                            </ItemsControl>
+                                                                            <TextBlock Grid.Column="1" Text="{Binding DisplayMap}" FontSize="10" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="6,0,8,0" VerticalAlignment="Center" />
+                                                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                                                <ui:VectorIcon Kind="clock" Width="10" Height="10" Foreground="{DynamicResource TextDim}" />
+                                                                                <TextBlock Text="{Binding RoundDurationDisplay}" FontSize="10" Foreground="{DynamicResource TextDim}" />
+                                                                            </StackPanel>
+                                                                        </Grid>
                                                                     </StackPanel>
-                                                                </Grid>
+                                                                </Button>
+
+                                                                <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                                    <TextBlock Classes="num" Text="{Binding PlayerCountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PlayerCapacityBrush}" TextAlignment="Right" />
+                                                                    <ProgressBar Value="{Binding CapacityPercent}" Maximum="100" Height="3" MinWidth="0" Foreground="{Binding PlayerCapacityBrush}" />
+                                                                </StackPanel>
+
+                                                                <Button Grid.Column="3" x:Name="InfoButton" Classes="ghost" Padding="4" VerticalAlignment="Center"
+                                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).ToggleServerDetailsCommand}"
+                                                                        CommandParameter="{Binding}" ToolTip.Tip="Подробности о сервере" AutomationProperties.Name="Подробности о сервере">
+                                                                    <ui:VectorIcon Kind="info" Width="13" Height="13" Foreground="{DynamicResource TextSecondary}" />
+                                                                </Button>
+                                                                <Button Grid.Column="4" Classes="ghost" Padding="4" VerticalAlignment="Center"
+                                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
+                                                                        CommandParameter="{Binding}" ToolTip.Tip="Подключиться" AutomationProperties.Name="Подключиться к серверу"
+                                                                        IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
+                                                                    <ui:VectorIcon Kind="play" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
+                                                                </Button>
+
+                                                                <Popup Grid.ColumnSpan="5" IsOpen="{Binding IsDetailsOpen}" PlacementTarget="{Binding #InfoButton}"
+                                                                       Placement="Bottom" PlacementAnchor="Right" PlacementGravity="Right"
+                                                                       VerticalOffset="4" HorizontalOffset="-320">
+                                                                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
+                                                                            CornerRadius="10" Padding="14" Width="320" BoxShadow="0 12 32 0 #A0000000">
+                                                                        <StackPanel Spacing="8">
+                                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                                                <Button Grid.Column="1" Classes="ghost" Padding="4"
+                                                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).ToggleServerDetailsCommand}"
+                                                                                        CommandParameter="{Binding}" ToolTip.Tip="Закрыть">
+                                                                                    <ui:VectorIcon Kind="close" Width="10" Height="10" Foreground="{DynamicResource TextSecondary}" />
+                                                                                </Button>
+                                                                            </Grid>
+                                                                            <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                                                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+                                                                            <TextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" MaxHeight="88" TextTrimming="CharacterEllipsis" />
+                                                                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                                                                                <StackPanel Spacing="2">
+                                                                                    <TextBlock Classes="eyebrow" Text="ИГРОКИ" FontSize="9" />
+                                                                                    <TextBlock Classes="num" Text="{Binding PlayerCountDisplay}" FontSize="12" FontWeight="SemiBold" />
+                                                                                </StackPanel>
+                                                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                                                    <TextBlock Classes="eyebrow" Text="РАУНД" FontSize="9" />
+                                                                                    <TextBlock Classes="num" Text="{Binding RoundDurationDisplay}" FontSize="12" FontWeight="SemiBold" />
+                                                                                </StackPanel>
+                                                                                <StackPanel Grid.Row="1" Spacing="2" Margin="0,6,0,0">
+                                                                                    <TextBlock Classes="eyebrow" Text="КАРТА" FontSize="9" />
+                                                                                    <TextBlock Text="{Binding DisplayMap}" FontSize="11" TextWrapping="Wrap" />
+                                                                                </StackPanel>
+                                                                                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,6,0,0">
+                                                                                    <TextBlock Classes="eyebrow" Text="РЕЖИМ" FontSize="9" />
+                                                                                    <TextBlock Text="{Binding DisplayGameMode}" FontSize="11" TextWrapping="Wrap" />
+                                                                                </StackPanel>
+                                                                            </Grid>
+                                                                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+                                                                            <TextBlock Text="{Binding DisplayEngine}" FontSize="10" Foreground="{DynamicResource TextDim}" />
+                                                                            <TextBlock Text="{Binding DisplayAuth}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                                                            <Button Classes="primary" Padding="10,6" HorizontalAlignment="Stretch"
+                                                                                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
+                                                                                    CommandParameter="{Binding}"
+                                                                                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
+                                                                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                                                                    <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                                                                    <TextBlock Text="{DynamicResource home.connect}" FontSize="11" />
+                                                                                </StackPanel>
+                                                                            </Button>
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </Popup>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+
+                                        <StackPanel IsVisible="{Binding ShowLoadingState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16">
+                                            <ui:VectorIcon Kind="star" Width="26" Height="26" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource home.loading}" FontSize="12" HorizontalAlignment="Center" />
+                                            <ProgressBar IsIndeterminate="True" Width="110" Height="3" HorizontalAlignment="Center" />
+                                        </StackPanel>
+
+                                        <StackPanel IsVisible="{Binding ShowEmptyState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="18" MaxWidth="320">
+                                            <ui:VectorIcon Kind="star" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource home.emptyTitle}" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource home.emptyText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" />
+                                            <Button Classes="secondary" Content="{DynamicResource home.openServers}" Command="{Binding GoToServersCommand}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                        </StackPanel>
+
+                                        <Border IsVisible="{Binding HasError}" Classes="notice error" Margin="10" VerticalAlignment="Center">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="{Binding LoadError}" FontSize="11" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+                                                <Button Classes="secondary" Content="{DynamicResource home.retry}" Command="{Binding LoadFavoritesCommand}" HorizontalAlignment="Left" FontSize="11" Padding="8,4" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Panel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="panel" Padding="14,12">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <ui:VectorIcon Kind="clock" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource home.history}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                                    <Panel>
+                                        <ItemsControl ItemsSource="{Binding RecentServers}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                                    <Border Classes="rowCard" Padding="8,5">
+                                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                                            <Button Classes="rowSelect"
+                                                                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayHistoryCommand}"
+                                                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding DisplayName}">
+                                                                <StackPanel Spacing="1">
+                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Address}" />
+                                                                    <TextBlock Text="{Binding TimeAgoDisplay}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Address}" FontSize="10" Foreground="{DynamicResource TextDim}"
+                                                                       VerticalAlignment="Center" Margin="6,0,8,0" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                                                            <Button Grid.Column="2" Classes="ghost" Padding="5" VerticalAlignment="Center"
+                                                                    Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayHistoryCommand}"
+                                                                    CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.play}" AutomationProperties.Name="Подключиться из истории"
+                                                                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
+                                                                <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                                                            </Button>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{DynamicResource home.historyEmpty}" FontSize="10.5" Foreground="{DynamicResource TextDim}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="14"
+                                                   IsVisible="{Binding !RecentServers.Count}" />
+                                    </Panel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <Border Classes="panel" Padding="14,12">
+                            <StackPanel Spacing="10">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <ui:VectorIcon Kind="connect" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource home.quickconnect}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBox Text="{Binding QuickConnect.ServerAddress}" Watermark="ss14://station.example:1212"
+                                         AutomationProperties.Name="Адрес сервера на главной" />
+                                <Grid ColumnDefinitions="*,*" IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
+                                    <Button Classes="secondary" Command="{Binding QuickConnect.CheckServerCommand}" IsEnabled="{Binding QuickConnect.CanCheck}"
+                                            HorizontalAlignment="Stretch" Margin="0,0,5,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                            <ui:VectorIcon Kind="signal" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="{DynamicResource home.check}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="primary" Command="{Binding QuickConnect.ConnectCommand}" IsEnabled="{Binding QuickConnect.CanConnect}"
+                                            HorizontalAlignment="Stretch" Margin="5,0,0,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                            <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                            <TextBlock Text="{DynamicResource home.play}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Text="{Binding QuickConnect.StatusMessage}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
+                                           TextWrapping="Wrap" IsVisible="{Binding QuickConnect.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <Button Classes="ghost" Content="{DynamicResource home.localhost}" Command="{Binding QuickConnect.UseLocalhostCommand}"
+                                        HorizontalAlignment="Left" FontSize="10.5" Padding="7,4" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="panel" Padding="14,12">
+                            <StackPanel Spacing="9">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <ui:VectorIcon Kind="globe" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="sectionTitle" Text="{DynamicResource home.custom}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Classes="subtitle" FontSize="11" Text="{DynamicResource home.customHint}" />
+                                <StackPanel Spacing="6">
+                                    <TextBox Text="{Binding NewServerName}" Watermark="{DynamicResource home.customName}" FontSize="11.5" MinHeight="30" Padding="9,5"
+                                             AutomationProperties.Name="Название своего сервера" />
+                                    <TextBox Text="{Binding NewServerAddress}" Watermark="{DynamicResource home.customAddress}" FontSize="11.5" MinHeight="30" Padding="9,5"
+                                             AutomationProperties.Name="Адрес своего сервера" />
+                                    <Button Classes="primary" Command="{Binding AddCustomServerCommand}" HorizontalAlignment="Stretch" Padding="8,6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                            <ui:VectorIcon Kind="connect" Width="11" Height="11" Foreground="{DynamicResource OnAccent}" />
+                                            <TextBlock Text="{DynamicResource home.add}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="{Binding CustomServerError}" FontSize="10.5" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"
+                                               IsVisible="{Binding CustomServerError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True"
+                                        IsVisible="{Binding CustomServers.Count}">
+                                    <ItemsControl ItemsSource="{Binding CustomServers}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CustomServerItemViewModel">
+                                                <Border Classes="rowCard" Padding="7,5" PointerPressed="ServerRow_PointerPressed">
+                                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                                        <Button Classes="rowSelect"
+                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayCustomServerCommand}"
+                                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                                            <StackPanel Spacing="1">
+                                                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                                                <TextBlock Text="{Binding Address}" FontSize="9.5" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                                                             </StackPanel>
                                                         </Button>
-
-                                                        <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                            <TextBlock Text="{Binding PlayerCountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PlayerCapacityBrush}" TextAlignment="Right" />
-                                                            <ProgressBar Value="{Binding CapacityPercent}" Maximum="100" Height="2" Foreground="{Binding PlayerCapacityBrush}" />
-                                                        </StackPanel>
-
-                                                        <Button Grid.Column="3" x:Name="InfoButton" Classes="ghost" Padding="4" VerticalAlignment="Center"
-                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).ToggleServerDetailsCommand}"
-                                                                CommandParameter="{Binding}" ToolTip.Tip="Подробности о сервере" AutomationProperties.Name="Подробности о сервере">
-                                                            <ui:VectorIcon Kind="info" Width="13" Height="13" Foreground="{StaticResource TextSecondary}" />
-                                                        </Button>
-                                                        <Button Grid.Column="4" Classes="ghost" Padding="4" VerticalAlignment="Center"
-                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
-                                                                CommandParameter="{Binding}" ToolTip.Tip="Подключиться" AutomationProperties.Name="Подключиться к серверу"
+                                                        <Button Grid.Column="1" Classes="ghost" Padding="4" VerticalAlignment="Center"
+                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayCustomServerCommand}"
+                                                                CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.play}"
                                                                 IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                                            <ui:VectorIcon Kind="play" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
+                                                            <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
                                                         </Button>
-
-                                                        <Popup Grid.ColumnSpan="5" IsOpen="{Binding IsDetailsOpen}" PlacementTarget="{Binding #InfoButton}"
-                                                               Placement="Bottom" PlacementAnchor="Right" PlacementGravity="Right"
-                                                               VerticalOffset="4" HorizontalOffset="-320">
-                                                            <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
-                                                                    CornerRadius="8" Padding="12" Width="320" BoxShadow="0 12 32 0 #A0000000">
-                                                                <StackPanel Spacing="8">
-                                                                    <Grid ColumnDefinitions="*,Auto">
-                                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                                        <Button Grid.Column="1" Classes="ghost" Padding="3,2"
-                                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).ToggleServerDetailsCommand}"
-                                                                                CommandParameter="{Binding}" ToolTip.Tip="Закрыть">
-                                                                            <ui:VectorIcon Kind="close" Width="10" Height="10" Foreground="{StaticResource TextSecondary}" />
-                                                                        </Button>
-                                                                    </Grid>
-                                                                    <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" />
-                                                                    <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                                                    <TextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" MaxHeight="88" TextTrimming="CharacterEllipsis" />
-                                                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                                                                        <StackPanel Spacing="2">
-                                                                            <TextBlock Classes="label" Text="Игроки" FontSize="9" />
-                                                                            <TextBlock Text="{Binding PlayerCountDisplay}" FontSize="12" FontWeight="SemiBold" />
-                                                                        </StackPanel>
-                                                                        <StackPanel Grid.Column="1" Spacing="2">
-                                                                            <TextBlock Classes="label" Text="Раунд" FontSize="9" />
-                                                                            <TextBlock Text="{Binding RoundDurationDisplay}" FontSize="12" FontWeight="SemiBold" />
-                                                                        </StackPanel>
-                                                                        <StackPanel Grid.Row="1" Spacing="2" Margin="0,6,0,0">
-                                                                            <TextBlock Classes="label" Text="Карта" FontSize="9" />
-                                                                            <TextBlock Text="{Binding DisplayMap}" FontSize="11" TextWrapping="Wrap" />
-                                                                        </StackPanel>
-                                                                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,6,0,0">
-                                                                            <TextBlock Classes="label" Text="Режим" FontSize="9" />
-                                                                            <TextBlock Text="{Binding DisplayGameMode}" FontSize="11" TextWrapping="Wrap" />
-                                                                        </StackPanel>
-                                                                    </Grid>
-                                                                    <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                                                    <TextBlock Text="{Binding DisplayEngine}" FontSize="10" Foreground="{StaticResource TextDim}" />
-                                                                    <TextBlock Text="{Binding DisplayAuth}" FontSize="10" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" />
-                                                                    <Button Classes="primary" Padding="10,6" HorizontalAlignment="Stretch"
-                                                                            Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayFavoriteCommand}"
-                                                                            CommandParameter="{Binding}"
-                                                                            IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                                                            <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="White" />
-                                                                            <TextBlock Text="{DynamicResource home.connect}" FontSize="11" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                </StackPanel>
-                                                            </Border>
-                                                        </Popup>
+                                                        <Button Grid.Column="2" Classes="dangerGhost" Padding="4" VerticalAlignment="Center"
+                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RemoveCustomServerCommand}"
+                                                                CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.customRemove}">
+                                                            <ui:VectorIcon Kind="close" Width="10" Height="10" Foreground="{DynamicResource Danger}" />
+                                                        </Button>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                </ScrollViewer>
-
-                                <StackPanel IsVisible="{Binding ShowLoadingState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16">
-                                    <ui:VectorIcon Kind="star" Width="26" Height="26" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource home.loading}" FontSize="12" HorizontalAlignment="Center" />
-                                    <ProgressBar IsIndeterminate="True" Width="110" Height="2" HorizontalAlignment="Center" />
-                                </StackPanel>
-
-                                <StackPanel IsVisible="{Binding ShowEmptyState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="18" MaxWidth="300">
-                                    <ui:VectorIcon Kind="star" Width="30" Height="30" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource home.emptyTitle}" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource home.emptyText}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" />
-                                    <Button Classes="secondary" Content="{DynamicResource home.openServers}" Command="{Binding GoToServersCommand}" HorizontalAlignment="Center" Margin="0,3,0,0" />
-                                </StackPanel>
-
-                                <Border IsVisible="{Binding HasError}" Classes="notice error" Margin="10" VerticalAlignment="Center">
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Text="{Binding LoadError}" FontSize="11" Foreground="{StaticResource Danger}" TextWrapping="Wrap" />
-                                        <Button Classes="secondary" Content="{DynamicResource home.retry}" Command="{Binding LoadFavoritesCommand}" HorizontalAlignment="Left" FontSize="11" Padding="8,4" />
-                                    </StackPanel>
                                 </Border>
-                            </Panel>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <Border Classes="card">
-                    <StackPanel Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ui:VectorIcon Kind="clock" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                            <TextBlock Classes="sectionTitle" Text="{DynamicResource home.history}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-                            <Panel>
-                                <ItemsControl ItemsSource="{Binding RecentServers}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:HistoryItemViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                                <Button Classes="rowSelect" Margin="6,2"
-                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayHistoryCommand}"
-                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding DisplayName}">
-                                                    <StackPanel Spacing="1">
-                                                        <TextBlock Text="{Binding DisplayName}" FontSize="11" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Address}" />
-                                                        <TextBlock Text="{Binding TimeAgoDisplay}" FontSize="9" Foreground="{DynamicResource TextDim}" />
-                                                    </StackPanel>
-                                                </Button>
-                                                <TextBlock Grid.Column="1" Text="{Binding Address}" FontSize="9" Foreground="{DynamicResource TextDim}"
-                                                           VerticalAlignment="Center" Margin="4,0,8,0" TextTrimming="CharacterEllipsis" MaxWidth="150" />
-                                                <Button Grid.Column="2" Classes="ghost" Padding="4" VerticalAlignment="Center"
-                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayHistoryCommand}"
-                                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.play}" AutomationProperties.Name="Подключиться из истории"
-                                                        IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                                    <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                                                </Button>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Text="{DynamicResource home.historyEmpty}" FontSize="10" Foreground="{DynamicResource TextDim}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12"
-                                           IsVisible="{Binding !RecentServers.Count}" />
-                            </Panel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
-                </Border>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Spacing="12">
-                    <Border Classes="card">
-                        <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ui:VectorIcon Kind="connect" Width="14" Height="14" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                                <TextBlock Classes="sectionTitle" Text="{DynamicResource home.quickconnect}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <TextBox Text="{Binding QuickConnect.ServerAddress}" Watermark="ss14://station.example:1212"
-                                     AutomationProperties.Name="Адрес сервера на главной" />
-                            <Grid ColumnDefinitions="*,*" IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                <Button Classes="secondary" Command="{Binding QuickConnect.CheckServerCommand}" IsEnabled="{Binding QuickConnect.CanCheck}"
-                                        HorizontalAlignment="Stretch" Margin="0,0,5,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                        <ui:VectorIcon Kind="signal" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                                        <TextBlock Text="{DynamicResource home.check}" FontSize="11" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Grid.Column="1" Classes="primary" Command="{Binding QuickConnect.ConnectCommand}" IsEnabled="{Binding QuickConnect.CanConnect}"
-                                        HorizontalAlignment="Stretch" Margin="5,0,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                        <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="White" />
-                                        <TextBlock Text="{DynamicResource home.play}" FontSize="11" />
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
-                            <TextBlock Text="{Binding QuickConnect.StatusMessage}" FontSize="10" Foreground="{DynamicResource TextSecondary}"
-                                       TextWrapping="Wrap" IsVisible="{Binding QuickConnect.StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            <Button Classes="ghost" Content="{DynamicResource home.localhost}" Command="{Binding QuickConnect.UseLocalhostCommand}"
-                                    HorizontalAlignment="Left" FontSize="10" Padding="7,4" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Classes="card">
-                        <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <ui:VectorIcon Kind="globe" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
-                                <TextBlock Classes="sectionTitle" Text="{DynamicResource home.custom}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <TextBlock Classes="subtitle" Text="{DynamicResource home.customHint}" />
-                            <StackPanel Spacing="6">
-                                <TextBox Text="{Binding NewServerName}" Watermark="{DynamicResource home.customName}" FontSize="11" Height="26" Padding="8,4"
-                                         AutomationProperties.Name="Название своего сервера" />
-                                <TextBox Text="{Binding NewServerAddress}" Watermark="{DynamicResource home.customAddress}" FontSize="11" Height="26" Padding="8,4"
-                                         AutomationProperties.Name="Адрес своего сервера" />
-                                <Button Classes="primary" Command="{Binding AddCustomServerCommand}" HorizontalAlignment="Stretch" Padding="8,5">
-                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                        <ui:VectorIcon Kind="connect" Width="11" Height="11" Foreground="White" />
-                                        <TextBlock Text="{DynamicResource home.add}" FontSize="11" />
-                                    </StackPanel>
-                                </Button>
-                                <TextBlock Text="{Binding CustomServerError}" FontSize="10" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"
-                                           IsVisible="{Binding CustomServerError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                            </StackPanel>
-                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" ClipToBounds="True"
-                                    IsVisible="{Binding CustomServers.Count}">
-                                <ItemsControl ItemsSource="{Binding CustomServers}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:CustomServerItemViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto" PointerPressed="ServerRow_PointerPressed">
-                                                <Button Classes="rowSelect" Margin="6,2"
-                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayCustomServerCommand}"
-                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                                    <StackPanel Spacing="1">
-                                                        <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Medium" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                                        <TextBlock Text="{Binding Address}" FontSize="9" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" />
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button Grid.Column="1" Classes="ghost" Padding="4" VerticalAlignment="Center"
-                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PlayCustomServerCommand}"
-                                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.play}"
-                                                        IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                                    <ui:VectorIcon Kind="play" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                                                </Button>
-                                                <Button Grid.Column="2" Classes="dangerGhost" Padding="4" VerticalAlignment="Center"
-                                                        Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RemoveCustomServerCommand}"
-                                                        CommandParameter="{Binding}" ToolTip.Tip="{DynamicResource home.customRemove}">
-                                                    <ui:VectorIcon Kind="close" Width="10" Height="10" Foreground="{DynamicResource Danger}" />
-                                                </Button>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </Grid>
+                </Grid>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>
-

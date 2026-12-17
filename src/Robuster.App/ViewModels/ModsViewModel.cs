@@ -6,14 +6,22 @@ using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
 using Robuster.Core.Paths;
 using Robuster.Core.Storage;
+using Robuster.Engine;
 using Robuster.Modding;
 
 namespace Robuster.App.ViewModels;
+
+public enum PatchInjectionMode
+{
+    Preload,
+    Runtime
+}
 
 public partial class ModsViewModel : ViewModelBase
 {
     private readonly ModManager _modManager;
     private readonly ConfigRepository? _config;
+    private readonly RuntimeInjectorService _injector;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))] private ObservableCollection<ModItemViewModel> _mods = [];
     [ObservableProperty] private ModItemViewModel? _selectedMod;
     [ObservableProperty] private string _modsDirectory = LauncherPaths.DirMods;
@@ -25,6 +33,23 @@ public partial class ModsViewModel : ViewModelBase
     [ObservableProperty] private string _hookSearchQuery = "";
     [ObservableProperty] private bool _isHooksExpanded = true;
     [ObservableProperty] private bool _showOnlyConflictingHooks;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPreloadMode), nameof(IsRuntimeMode), nameof(ModeHintText), nameof(Summary))] private PatchInjectionMode _injectionMode;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasMultipleRunningGames))] private ObservableCollection<InjectableProcessInfo> _runningProcesses = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasRunningGame), nameof(GameTargetStatus), nameof(Summary))] private InjectableProcessInfo? _selectedProcess;
+    [ObservableProperty] private string? _injectionStatus;
+    [ObservableProperty] private bool _hasInjectionError;
+
+    public bool IsPreloadMode => InjectionMode == PatchInjectionMode.Preload;
+    public bool IsRuntimeMode => InjectionMode == PatchInjectionMode.Runtime;
+    public bool IsInjectorReady => _injector.IsInjectorAvailable;
+    public bool HasRunningGame => SelectedProcess != null;
+    public bool HasMultipleRunningGames => RunningProcesses.Count > 1;
+    public string GameTargetStatus => SelectedProcess != null
+        ? $"Игра активна: {SelectedProcess.DisplayName}"
+        : "Запущенная игра не найдена — сначала запустите клиент";
+    public string ModeHintText => IsPreloadMode
+        ? "При запуске: включённые патчи внедряются через Robuster.Loader до входа в игру."
+        : "Inject в игру: патчи не грузятся при старте — жмите Inject рядом с модом после входа в клиент.";
 
     partial void OnShowOnlyConflictingHooksChanged(bool value)
     {
@@ -48,9 +73,108 @@ public partial class ModsViewModel : ViewModelBase
         SelectedMod = conflicting[(index + 1) % conflicting.Count];
     }
 
-    public string Summary => Mods.Count == 0
-        ? "Патчи ещё не установлены"
-        : $"Всего: {Mods.Count}  |  Активно: {Mods.Count(mod => mod.IsEnabled)}{(HasConflicts ? "  |  ⚠️ Обнаружен конфликт хуков!" : "  |  ✓ Совместимы")}";
+    partial void OnInjectionModeChanged(PatchInjectionMode value)
+    {
+        ModEnabledState.SaveInjectionMode(_config, value == PatchInjectionMode.Runtime);
+        if (value == PatchInjectionMode.Runtime)
+            RefreshProcesses();
+        else
+        {
+            InjectionStatus = null;
+            HasInjectionError = false;
+        }
+        RecomputeConflicts();
+    }
+
+    [RelayCommand]
+    public void SelectPreloadMode() => InjectionMode = PatchInjectionMode.Preload;
+
+    [RelayCommand]
+    public void SelectRuntimeMode() => InjectionMode = PatchInjectionMode.Runtime;
+
+    [RelayCommand]
+    public void RefreshProcesses()
+    {
+        var previousPid = SelectedProcess?.Pid;
+        var found = _injector.FindRunningTargets();
+        RunningProcesses = new ObservableCollection<InjectableProcessInfo>(found);
+        SelectedProcess = found.FirstOrDefault(p => p.Pid == previousPid) ?? found.FirstOrDefault();
+        OnPropertyChanged(nameof(HasMultipleRunningGames));
+        OnPropertyChanged(nameof(HasRunningGame));
+        OnPropertyChanged(nameof(GameTargetStatus));
+        OnPropertyChanged(nameof(IsInjectorReady));
+        OnPropertyChanged(nameof(Summary));
+
+        if (!HasRunningGame)
+        {
+            foreach (var mod in Mods)
+                mod.IsInjected = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task InjectModAsync(ModItemViewModel? mod)
+    {
+        mod ??= SelectedMod;
+        if (mod == null || mod.IsInjecting) return;
+
+        RefreshProcesses();
+        if (SelectedProcess == null)
+        {
+            HasInjectionError = true;
+            InjectionStatus = "Сначала запустите игру, затем нажмите Inject.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(mod.SourcePath) || !File.Exists(mod.SourcePath))
+        {
+            HasInjectionError = true;
+            InjectionStatus = $"Файл патча «{mod.Name}» не найден.";
+            return;
+        }
+
+        mod.IsInjecting = true;
+        HasInjectionError = false;
+        InjectionStatus = $"Внедряем «{mod.Name}» в PID {SelectedProcess.Pid}...";
+
+        try
+        {
+            var result = await _injector.InjectAsync(SelectedProcess.Pid, mod.SourcePath);
+            HasInjectionError = !result.Success;
+            InjectionStatus = result.Message;
+            if (result.Success)
+            {
+                mod.IsInjected = true;
+                RecomputeConflicts();
+            }
+        }
+        catch (Exception ex)
+        {
+            HasInjectionError = true;
+            InjectionStatus = $"Ошибка инжекта: {ex.Message}";
+        }
+        finally
+        {
+            mod.IsInjecting = false;
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public string Summary
+    {
+        get
+        {
+            if (Mods.Count == 0)
+                return "Патчи ещё не установлены";
+            if (IsRuntimeMode)
+            {
+                var injectedCount = Mods.Count(mod => mod.IsInjected);
+                var targetState = HasRunningGame ? $"PID {SelectedProcess!.Pid}" : "Ожидание игры";
+                return $"Всего: {Mods.Count}  |  В игре: {injectedCount}  |  {targetState}";
+            }
+            return $"Всего: {Mods.Count}  |  Активно: {Mods.Count(mod => mod.IsEnabled)}{(HasConflicts ? "  |  Конфликт хуков!" : "  |  Совместимы")}";
+        }
+    }
 
     partial void OnHookSearchQueryChanged(string value)
     {
@@ -86,12 +210,21 @@ public partial class ModsViewModel : ViewModelBase
     private IEnumerable<HookDisplayItem> FilterHooks(IEnumerable<HookDisplayItem> hooks) =>
         ShowOnlyConflictingHooks ? hooks.Where(h => h.IsConflicting) : hooks;
 
-    public ModsViewModel(ModManager modManager, string? modsDirectory = null, ConfigRepository? config = null)
+    public ModsViewModel(
+        ModManager modManager,
+        string? modsDirectory = null,
+        ConfigRepository? config = null,
+        RuntimeInjectorService? injector = null)
     {
         _modManager = modManager;
         _config = config;
+        _injector = injector ?? new RuntimeInjectorService();
         ModsDirectory = modsDirectory ?? LauncherPaths.DirMods;
+        _injectionMode = ModEnabledState.IsRuntimeInjectionMode(_config)
+            ? PatchInjectionMode.Runtime
+            : PatchInjectionMode.Preload;
         RefreshMods();
+        RefreshProcesses();
     }
 
     [RelayCommand]
@@ -106,6 +239,9 @@ public partial class ModsViewModel : ViewModelBase
         var hasCurrentState = Mods.Count > 0;
         var previousStates = hasCurrentState
             ? Mods.GroupBy(mod => mod.Id).ToDictionary(group => group.Key, group => group.First().IsEnabled)
+            : null;
+        var previousInjected = hasCurrentState
+            ? Mods.GroupBy(mod => mod.Id).ToDictionary(group => group.Key, group => group.First().IsInjected)
             : null;
         var savedStates = !hasCurrentState && _config != null ? ModEnabledState.Load(_config) : null;
         var previousSelectedId = SelectedMod?.Id;
@@ -130,6 +266,7 @@ public partial class ModsViewModel : ViewModelBase
                 Version = mod.Version,
                 Description = mod.Description,
                 IsEnabled = mod.IsEnabled,
+                IsInjected = previousInjected?.GetValueOrDefault(mod.Id, false) ?? false,
                 SourcePath = catalog?.AssemblyPath ?? "",
                 Hooks = catalog?.Hooks ?? [],
                 FileSizeDisplay = FormatSize(catalog?.AssemblyPath),
@@ -175,7 +312,7 @@ public partial class ModsViewModel : ViewModelBase
             mod.ConflictingHookKeys.Clear();
         }
 
-        foreach (var mod in Mods.Where(m => m.IsEnabled))
+        foreach (var mod in Mods.Where(m => IsRuntimeMode ? m.IsInjected : m.IsEnabled))
         {
             foreach (var hook in mod.Hooks)
             {
@@ -302,12 +439,7 @@ public partial class ModsViewModel : ViewModelBase
         {
             if (File.Exists(mod.SourcePath))
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{mod.SourcePath}\"",
-                    UseShellExecute = true
-                });
+                ShellOpen.RevealInFolder(mod.SourcePath);
                 return;
             }
         }
@@ -361,6 +493,6 @@ public partial class ModsViewModel : ViewModelBase
     public void OpenModsFolder()
     {
         Directory.CreateDirectory(ModsDirectory);
-        Process.Start(new ProcessStartInfo { FileName = ModsDirectory, UseShellExecute = true });
+        ShellOpen.Open(ModsDirectory);
     }
 }

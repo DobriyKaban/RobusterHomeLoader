@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Robuster.App.Services;
 using Robuster.Core.Paths;
 using Robuster.Modding;
 
@@ -123,6 +124,6 @@ public partial class ResourcePacksViewModel : ViewModelBase
     public void OpenPacksFolder()
     {
         Directory.CreateDirectory(PacksDirectory);
-        Process.Start(new ProcessStartInfo { FileName = PacksDirectory, UseShellExecute = true });
+        ShellOpen.Open(PacksDirectory);
     }
 }

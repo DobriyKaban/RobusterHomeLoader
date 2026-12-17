@@ -5,115 +5,124 @@
              x:Class="Robuster.App.Views.ServersView" x:DataType="vm:ServersViewModel">
     <UserControl.Styles>
         <Style Selector="StackPanel.stationDetails">
-            <Setter Property="Margin" Value="10,6,10,8" />
-            <Setter Property="Spacing" Value="6" />
+            <Setter Property="Margin" Value="14,12,14,12" />
+            <Setter Property="Spacing" Value="9" />
         </Style>
         <Style Selector="TextBlock.stationName">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="16" />
         </Style>
         <Style Selector="GridSplitter.vGrip">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="CornerRadius" Value="2" />
-            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="Margin" Value="2,0" />
         </Style>
         <Style Selector="GridSplitter.vGrip:pointerover">
-            <Setter Property="Background" Value="#309D75D7" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBorder}" />
         </Style>
         <Style Selector="GridSplitter.vGrip:dragging">
-            <Setter Property="Background" Value="#669D75D7" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
         </Style>
         <Style Selector="Window.compact StackPanel.stationDetails">
-            <Setter Property="Margin" Value="8,5,8,5" />
-            <Setter Property="Spacing" Value="5" />
+            <Setter Property="Margin" Value="11,9,11,9" />
+            <Setter Property="Spacing" Value="7" />
         </Style>
         <Style Selector="Window.compact TextBlock.stationName">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="14" />
         </Style>
         <Style Selector="Window.compact GridSplitter.vGrip">
             <Setter Property="Width" Value="4" />
-            <Setter Property="Margin" Value="0" />
+            <Setter Property="Margin" Value="1,0" />
         </Style>
     </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Classes="pageTitle" Text="Серверы" VerticalAlignment="Center" />
-                <TextBlock Classes="subtitle" Text="{Binding TelemetrySummary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="11" />
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="eyebrow" Text="ХАБ / РЕЕСТР" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="pageTitle" Text="Серверы" VerticalAlignment="Center" />
+                    <TextBlock Classes="subtitle" Text="{Binding TelemetrySummary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
             </StackPanel>
-            <Button Grid.Column="1" Classes="secondary" Padding="7,4" Command="{Binding ForceReloadServersCommand}"
-                    IsEnabled="{Binding !IsLoading}" VerticalAlignment="Center" AutomationProperties.Name="Обновить список серверов">
-                <StackPanel Orientation="Horizontal" Spacing="5">
+            <Button Grid.Column="1" Classes="secondary" Padding="10,6" Command="{Binding ForceReloadServersCommand}"
+                    IsEnabled="{Binding !IsLoading}" VerticalAlignment="Bottom" AutomationProperties.Name="Обновить список серверов">
+                <StackPanel Orientation="Horizontal" Spacing="6">
                     <ui:VectorIcon Kind="refresh" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                    <TextBlock Text="Обновить" FontSize="11" />
+                    <TextBlock Text="Обновить" FontSize="11.5" />
                 </StackPanel>
             </Button>
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,5,340">
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,6,330">
             <Grid Grid.Column="0" RowDefinitions="Auto,Auto,Auto,*">
-                <Grid Grid.Row="0" Grid.ColumnSpan="1" Margin="0,0,0,6">
-                    <TextBox x:Name="ServerSearch" Text="{Binding SearchQuery}" Watermark="Название сервера, карта или адрес" Padding="30,5,30,5" Height="30" FontSize="12"
-                             AutomationProperties.Name="Поиск серверов" />
-                    <ui:VectorIcon Kind="search" Width="14" Height="14" Foreground="{StaticResource TextDim}"
-                                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False" />
-                    <Button Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Padding="3"
-                            Command="{Binding ClearSearchCommand}" IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                            ToolTip.Tip="Очистить поиск" AutomationProperties.Name="Очистить поиск">
-                        <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{StaticResource TextSecondary}" />
-                    </Button>
-                </Grid>
-                <Grid Grid.Row="1" Margin="0,0,0,6">
-                    <ToggleButton x:Name="FilterToggle" Classes="chip" Padding="6,3" HorizontalAlignment="Left"
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                    <Panel Margin="0,0,8,0">
+                        <TextBox x:Name="ServerSearch" Text="{Binding SearchQuery}" Watermark="Название сервера, карта, режим или адрес"
+                                 Padding="32,6,30,6" MinHeight="34" Height="34" FontSize="12"
+                                 AutomationProperties.Name="Поиск серверов" />
+                        <ui:VectorIcon Kind="search" Width="14" Height="14" Foreground="{DynamicResource TextDim}"
+                                       HorizontalAlignment="Left" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False" />
+                        <Button Classes="ghost" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Padding="4"
+                                Command="{Binding ResetFiltersCommand}" IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                ToolTip.Tip="Очистить поиск" AutomationProperties.Name="Очистить поиск">
+                            <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                        </Button>
+                    </Panel>
+                    <ToggleButton x:Name="FilterToggle" Grid.Column="1" Classes="chip" Padding="10,6" VerticalAlignment="Center"
                                   AutomationProperties.Name="Фильтры серверов" ToolTip.Tip="Настроить фильтры списка">
-                        <StackPanel Orientation="Horizontal" Spacing="5">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
                             <ui:VectorIcon Kind="filter" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
                             <TextBlock Text="Фильтры" FontSize="11" />
                         </StackPanel>
                     </ToggleButton>
-                    <Popup IsOpen="{Binding #FilterToggle.IsChecked, Mode=TwoWay}"
-                           Placement="Bottom" PlacementTarget="{Binding #FilterToggle}" VerticalOffset="4"
-                           IsLightDismissEnabled="True">
-                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
-                                CornerRadius="8" Padding="12" Width="280"
-                                BoxShadow="0 10 30 0 #73000000">
-                            <StackPanel Spacing="10">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="Фильтры серверов" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <Button Classes="ghost" Padding="5,2" HorizontalAlignment="Right"
-                                            Command="{Binding ResetFiltersCommand}" IsVisible="{Binding HasFilters}"
-                                            ToolTip.Tip="Сбросить все фильтры">
-                                        <TextBlock Text="Сбросить" FontSize="10" Foreground="{DynamicResource AccentInk}" />
-                                    </Button>
-                                </Grid>
-                                <ItemsControl ItemsSource="{Binding FilterChips}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:FilterChipViewModel">
-                                            <ToggleButton Classes="chip" Padding="6,3" Margin="0,0,4,4" IsChecked="{Binding IsChecked}" Content="{Binding Label}" FontSize="10" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <ToggleButton Classes="chip" Padding="6,3" HorizontalAlignment="Left" IsChecked="{Binding ShowOnlyFavorites}" AutomationProperties.Name="Только избранные серверы">
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <ui:VectorIcon Kind="star" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
-                                        <TextBlock Text="Только избранные" FontSize="10" />
-                                    </StackPanel>
-                                </ToggleButton>
-                            </StackPanel>
-                        </Border>
-                    </Popup>
                 </Grid>
-                <Border Grid.Row="2" Classes="notice error" IsVisible="{Binding HasLoadError}" Margin="0,0,0,6">
-                    <Grid ColumnDefinitions="16,*">
-                        <ui:VectorIcon Kind="alert" Width="13" Height="13" Foreground="{StaticResource Danger}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                        <TextBlock Grid.Column="1" Text="{Binding LoadError}" TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource Danger}" Margin="6,0,0,0" />
+
+                <Popup Grid.Row="0" IsOpen="{Binding #FilterToggle.IsChecked, Mode=TwoWay}"
+                       Placement="Bottom" PlacementTarget="{Binding #FilterToggle}" VerticalOffset="6"
+                       IsLightDismissEnabled="True">
+                    <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
+                            CornerRadius="10" Padding="14" Width="280" BoxShadow="0 12 32 0 #80000000">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Фильтры серверов" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Button Classes="ghost" Padding="5,2" HorizontalAlignment="Right"
+                                        Command="{Binding ResetFiltersCommand}" IsVisible="{Binding HasFilters}"
+                                        ToolTip.Tip="Сбросить все фильтры">
+                                    <TextBlock Text="Сбросить" FontSize="10.5" Foreground="{DynamicResource AccentInk}" />
+                                </Button>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding FilterChips}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FilterChipViewModel">
+                                        <ToggleButton Classes="chip" Padding="9,4" Margin="0,0,5,5" IsChecked="{Binding IsChecked}" Content="{Binding Label}" FontSize="10.5" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ToggleButton Classes="chip" Padding="9,4" HorizontalAlignment="Left" IsChecked="{Binding ShowOnlyFavorites}"
+                                          AutomationProperties.Name="Только избранные серверы">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <ui:VectorIcon Kind="star" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                    <TextBlock Text="Только избранные" FontSize="10.5" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <Border Grid.Row="2" Classes="notice error" IsVisible="{Binding HasLoadError}" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="18,*">
+                        <ui:VectorIcon Kind="alert" Width="14" Height="14" Foreground="{DynamicResource Danger}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding LoadError}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Danger}" Margin="8,0,0,0" />
                     </Grid>
                 </Border>
-                <Border Grid.Row="3" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+
+                <Border Grid.Row="3" Classes="panel" Padding="0" ClipToBounds="True">
                     <Grid RowDefinitions="Auto,*">
-                        <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="10,6">
+                        <Border BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="12,8">
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="{Binding ResultsSummary}" FontSize="10" Foreground="{StaticResource TextSecondary}" />
-                                <TextBlock Grid.Column="1" Text="Игроки" FontSize="10" Foreground="{StaticResource TextDim}" Margin="0,0,30,0" />
+                                <TextBlock Classes="eyebrow" Text="{Binding ResultsSummary}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="eyebrow" Text="ЭКИПАЖ" Margin="0,0,34,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <Panel Grid.Row="1">
@@ -126,41 +135,45 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ServerItemViewModel">
-                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="8,5"
+                                            <Border Classes="rowCard" Classes.selected="{Binding IsSelected}" Padding="8,6"
                                                     PointerPressed="ServerRow_PointerPressed">
-                                                <Grid ColumnDefinitions="24,*,58,26" HorizontalAlignment="Stretch">
-                                                    <Button Classes="starButton" Padding="2" HorizontalAlignment="Center" Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ToggleFavoriteCommand}"
-                                                            CommandParameter="{Binding}" VerticalAlignment="Center" ToolTip.Tip="В избранное / убрать из избранного" AutomationProperties.Name="Избранное">
+                                                <Grid ColumnDefinitions="26,*,64,28" HorizontalAlignment="Stretch">
+                                                    <Button Classes="starButton" Padding="3" HorizontalAlignment="Center"
+                                                            Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).ToggleFavoriteCommand}"
+                                                            CommandParameter="{Binding}" VerticalAlignment="Center"
+                                                            ToolTip.Tip="В избранное / убрать из избранного" AutomationProperties.Name="Избранное">
                                                         <ui:VectorIcon Kind="{Binding FavoriteIcon}" Width="13" Height="13" Foreground="{Binding FavoriteBrush}" />
                                                     </Button>
-                                                    <Button Grid.Column="1" Classes="rowSelect" Margin="6,0,6,0" Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).SelectServerCommand}"
+                                                    <Button Grid.Column="1" Classes="rowSelect" Margin="6,0,8,0"
+                                                            Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).SelectServerCommand}"
                                                             CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
-                                                        <StackPanel Spacing="4">
+                                                        <StackPanel Spacing="3">
                                                             <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Name}" />
                                                             <Grid ColumnDefinitions="Auto,*,Auto">
                                                                 <ItemsControl ItemsSource="{Binding BadgeTags}">
                                                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate>
-                                                                            <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,1" Margin="0,0,4,0">
-                                                                                <TextBlock Text="{Binding}" FontSize="9" Foreground="{StaticResource TextSecondary}" />
+                                                                            <Border Background="{DynamicResource Inset}" CornerRadius="4" Padding="5,1" Margin="0,0,4,0">
+                                                                                <TextBlock Text="{Binding}" FontSize="9" Foreground="{DynamicResource TextSecondary}" />
                                                                             </Border>
                                                                         </DataTemplate>
                                                                     </ItemsControl.ItemTemplate>
                                                                 </ItemsControl>
-                                                                <TextBlock Grid.Column="1" Text="{Binding DisplayMap}" FontSize="10" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="6,0,8,0" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding DisplayMap}" FontSize="10" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" MaxLines="1" Margin="6,0,8,0" VerticalAlignment="Center" />
                                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                                                    <ui:VectorIcon Kind="clock" Width="10" Height="10" Foreground="{StaticResource TextDim}" />
-                                                                    <TextBlock Text="{Binding RoundDurationDisplay}" FontSize="10" Foreground="{StaticResource TextDim}" />
+                                                                    <ui:VectorIcon Kind="clock" Width="10" Height="10" Foreground="{DynamicResource TextDim}" />
+                                                                    <TextBlock Text="{Binding RoundDurationDisplay}" FontSize="10" Foreground="{DynamicResource TextDim}" />
                                                                 </StackPanel>
                                                             </Grid>
                                                         </StackPanel>
                                                     </Button>
                                                     <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
-                                                        <TextBlock Text="{Binding PlayerCountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PlayerCapacityBrush}" TextAlignment="Right" />
-                                                        <ProgressBar Value="{Binding CapacityPercent}" Maximum="100" Height="2" Foreground="{Binding PlayerCapacityBrush}" />
+                                                        <TextBlock Classes="num" Text="{Binding PlayerCountDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PlayerCapacityBrush}" TextAlignment="Right" />
+                                                        <ProgressBar Value="{Binding CapacityPercent}" Maximum="100" Height="3" MinWidth="0" Foreground="{Binding PlayerCapacityBrush}" />
                                                     </StackPanel>
-                                                    <Button Grid.Column="3" Classes="ghost" Padding="4" Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).PlayServerCommand}"
+                                                    <Button Grid.Column="3" Classes="ghost" Padding="4"
+                                                            Command="{Binding $parent[UserControl].((vm:ServersViewModel)DataContext).PlayServerCommand}"
                                                             CommandParameter="{Binding}" VerticalAlignment="Center" ToolTip.Tip="Подключиться" AutomationProperties.Name="Подключиться к серверу"
                                                             IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
                                                         <ui:VectorIcon Kind="play" Width="13" Height="13" Foreground="{DynamicResource AccentInk}" />
@@ -171,15 +184,17 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
+
                             <StackPanel IsVisible="{Binding ShowLoadingState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16">
                                 <ui:VectorIcon Kind="server" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
                                 <TextBlock Text="Загружаем серверы…" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                <ProgressBar IsIndeterminate="True" Width="120" Height="2" HorizontalAlignment="Center" />
+                                <ProgressBar IsIndeterminate="True" Width="120" Height="3" HorizontalAlignment="Center" />
                             </StackPanel>
+
                             <StackPanel IsVisible="{Binding ShowEmptyState}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="18">
                                 <ui:VectorIcon Kind="search" Width="28" Height="28" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding EmptyTitle}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding EmptyDescription}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="240" />
+                                <TextBlock Text="{Binding EmptyDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="240" />
                                 <Button Classes="secondary" Content="Сбросить фильтры" Command="{Binding ResetFiltersCommand}" IsVisible="{Binding HasFilters}" HorizontalAlignment="Center" />
                                 <Button Classes="secondary" Content="Повторить загрузку" Command="{Binding ForceReloadServersCommand}" IsVisible="{Binding HasLoadError}" HorizontalAlignment="Center" />
                             </StackPanel>
@@ -187,79 +202,91 @@
                     </Grid>
                 </Border>
             </Grid>
-            <GridSplitter Grid.Column="1" Width="5" Classes="vGrip" VerticalAlignment="Stretch" HorizontalAlignment="Center" />
-            <Border Grid.Column="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+
+            <GridSplitter Grid.Column="1" Width="6" Classes="vGrip" VerticalAlignment="Stretch" HorizontalAlignment="Center" />
+
+            <Border Grid.Column="2" Classes="panel" Padding="0" ClipToBounds="True">
                 <Panel>
                     <Grid x:Name="DetailsPanel" RowDefinitions="*,Auto" IsVisible="{Binding SelectedServer, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel>
-                                <StackPanel Classes="stationDetails">
-                                    <StackPanel Spacing="5">
-                                        <TextBlock Classes="stationName" Text="{Binding SelectedServer.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding SelectedServer.ConnectionStatus}" FontSize="10" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" />
-                                    </StackPanel>
+                            <StackPanel Classes="stationDetails">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="eyebrow" Text="ПАСПОРТ СТАНЦИИ" />
+                                    <TextBlock Classes="stationName" Text="{Binding SelectedServer.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedServer.ConnectionStatus}" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="9,6">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Text="{Binding SelectedServer.Address}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedServer.Address}" />
-                                        <Button Grid.Column="1" Classes="ghost" Padding="3" Command="{Binding CopyAddressCommand}" CommandParameter="{Binding SelectedServer.Address}" ToolTip.Tip="Скопировать адрес" AutomationProperties.Name="Скопировать адрес">
+                                        <TextBlock Classes="num" Text="{Binding SelectedServer.Address}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding SelectedServer.Address}" />
+                                        <Button Grid.Column="1" Classes="ghost" Padding="4" Command="{Binding CopyAddressCommand}" CommandParameter="{Binding SelectedServer.Address}"
+                                                ToolTip.Tip="Скопировать адрес" AutomationProperties.Name="Скопировать адрес">
                                             <ui:VectorIcon Kind="copy" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
                                         </Button>
                                     </Grid>
-                                    <TextBlock Text="{Binding CopyFeedbackText}" IsVisible="{Binding ShowCopyFeedback}" Foreground="{StaticResource Good}" FontSize="10" />
-                                    <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                                        <StackPanel Spacing="3" Margin="0,0,6,10">
-                                            <TextBlock Classes="label" Text="Игроки" FontSize="9" />
-                                            <TextBlock Text="{Binding SelectedServer.PlayerCountDisplay}" FontSize="14" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,0,10">
-                                            <TextBlock Classes="label" Text="Раунд" FontSize="9" />
-                                            <TextBlock Text="{Binding SelectedServer.RoundDurationDisplay}" FontSize="13" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Spacing="3" Margin="0,0,6,0">
-                                            <TextBlock Classes="label" Text="Карта" FontSize="9" />
-                                            <TextBlock Text="{Binding SelectedServer.DisplayMap}" FontSize="11" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="3">
-                                            <TextBlock Classes="label" Text="Режим" FontSize="9" />
-                                            <TextBlock Text="{Binding SelectedServer.DisplayGameMode}" FontSize="11" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Grid>
-                                    <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                    <StackPanel Spacing="6">
-                                        <TextBlock Text="О сервере" FontSize="12" FontWeight="SemiBold" />
-                                        <SelectableTextBlock Text="{Binding SelectedServer.DisplayDescription}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="16" />
+                                </Border>
+                                <TextBlock Text="{Binding CopyFeedbackText}" IsVisible="{Binding ShowCopyFeedback}" Foreground="{DynamicResource Good}" FontSize="10.5" />
+
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                                    <StackPanel Spacing="3" Margin="0,0,6,10">
+                                        <TextBlock Classes="eyebrow" Text="ИГРОКИ" FontSize="9" />
+                                        <TextBlock Classes="num" Text="{Binding SelectedServer.PlayerCountDisplay}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
                                     </StackPanel>
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{Binding SelectedServer.DisplayAuth}" FontSize="10" Foreground="{StaticResource TextDim}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding SelectedServer.DisplayEngine}" FontSize="10" Foreground="{StaticResource TextDim}" />
+                                    <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,0,10">
+                                        <TextBlock Classes="eyebrow" Text="РАУНД" FontSize="9" />
+                                        <TextBlock Classes="num" Text="{Binding SelectedServer.RoundDurationDisplay}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
                                     </StackPanel>
-                                    <ItemsControl ItemsSource="{Binding SelectedServer.Tags}">
-                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Background="{DynamicResource Inset}" CornerRadius="3" Padding="4,2" Margin="0,0,4,4">
-                                                    <TextBlock Text="{Binding}" FontSize="9" Foreground="{StaticResource TextDim}" />
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <StackPanel Grid.Row="1" Spacing="3" Margin="0,0,6,0">
+                                        <TextBlock Classes="eyebrow" Text="КАРТА" FontSize="9" />
+                                        <TextBlock Text="{Binding SelectedServer.DisplayMap}" FontSize="11.5" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="3">
+                                        <TextBlock Classes="eyebrow" Text="РЕЖИМ" FontSize="9" />
+                                        <TextBlock Text="{Binding SelectedServer.DisplayGameMode}" FontSize="11.5" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                                <StackPanel Spacing="5">
+                                    <TextBlock Classes="eyebrow" Text="О СЕРВЕРЕ" />
+                                    <SelectableTextBlock Text="{Binding SelectedServer.DisplayDescription}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="17" />
                                 </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{Binding SelectedServer.DisplayAuth}" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedServer.DisplayEngine}" FontSize="10.5" Foreground="{DynamicResource TextDim}" />
+                                </StackPanel>
+
+                                <ItemsControl ItemsSource="{Binding SelectedServer.Tags}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="5" Padding="6,2" Margin="0,0,4,4">
+                                                <TextBlock Text="{Binding}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </ScrollViewer>
-                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="10,8">
-                            <Button Classes="primary" Padding="10,6" Command="{Binding PlayServerCommand}" CommandParameter="{Binding SelectedServer}"
+
+                        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="12,10">
+                            <Button Classes="primary" Padding="12,8" Command="{Binding PlayServerCommand}" CommandParameter="{Binding SelectedServer}"
                                     HorizontalAlignment="Stretch" IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanLaunch}">
-                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                    <ui:VectorIcon Kind="play" Width="13" Height="13" Foreground="White" />
-                                    <TextBlock Text="Подключиться" FontSize="12" />
+                                <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                                    <ui:VectorIcon Kind="play" Width="13" Height="13" Foreground="{DynamicResource OnAccent}" />
+                                    <TextBlock Text="Подключиться" FontSize="12.5" />
                                 </StackPanel>
                             </Button>
                         </Border>
                     </Grid>
-                    <StackPanel IsVisible="{Binding SelectedServer, Converter={x:Static ObjectConverters.IsNull}}" VerticalAlignment="Center" Margin="14" Spacing="8">
+
+                    <StackPanel IsVisible="{Binding SelectedServer, Converter={x:Static ObjectConverters.IsNull}}" VerticalAlignment="Center" Margin="18" Spacing="9">
                         <ui:VectorIcon Kind="station" Width="120" Height="50" Foreground="{DynamicResource AccentInk}" />
-                        <TextBlock Text="Ваша следующая смена" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock Text="Выберите сервер слева, чтобы узнать о станции и подключиться." FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="16" />
+                        <TextBlock Text="Ваша следующая смена" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="Выберите сервер слева, чтобы открыть паспорт станции и подключиться." FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="16" />
                     </StackPanel>
                 </Panel>
             </Border>

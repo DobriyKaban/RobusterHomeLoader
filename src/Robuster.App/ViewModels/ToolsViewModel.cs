@@ -88,6 +88,22 @@ public partial class FileItemViewModel : ObservableObject
     [ObservableProperty] private bool _isSelected;
 }
 
+public partial class ExplorerEntryViewModel : ObservableObject
+{
+    public required bool IsFolder { get; init; }
+    public bool IsParent { get; init; }
+    public required string Name { get; init; }
+    public string TargetPrefix { get; init; } = "";
+    public FileItemViewModel? FileItem { get; init; }
+    public string IconKind { get; init; } = "storage";
+    public string TypeBadge { get; init; } = "";
+    public string SizeDisplay { get; init; } = "";
+    public string Compression { get; init; } = "";
+    public bool HasCompression => !string.IsNullOrEmpty(Compression);
+    public bool IsFile => !IsFolder;
+    [ObservableProperty] private bool _isSelected;
+}
+
 public partial class ToolFilterChipViewModel : ObservableObject
 {
     public required string Id { get; init; }
@@ -106,6 +122,8 @@ public partial class ToolsViewModel : ViewModelBase
     public ProxySettingsViewModel Proxy { get; }
 
     public CredentialsViewModel Credentials { get; }
+
+    public IReadOnlyList<Extensibility.AddonCommand> AddonCommands { get; }
 
     public bool IsToolListVisible => SelectedToolId == null;
     public bool IsToolSelected => SelectedToolId != null;
@@ -126,7 +144,8 @@ public partial class ToolsViewModel : ViewModelBase
     };
 
     public ToolsViewModel(Robuster.Modding.ModManager? modManager = null, ProxySettingsService? proxySettings = null,
-                          AccountRepository? accountRepo = null, AuthApiClient? authApi = null)
+                          AccountRepository? accountRepo = null, AuthApiClient? authApi = null,
+                          Extensibility.AddonManager? addons = null)
     {
         Tools =
         [
@@ -134,6 +153,7 @@ public partial class ToolsViewModel : ViewModelBase
             new ToolInfo("proxy", Loc.T("tools.proxy.name"), Loc.T("tools.proxy.desc"), "globe"),
             new ToolInfo("credentials", "Учётные данные", "Пароли, токены и статус аккаунтов SS14.", "key")
         ];
+        AddonCommands = addons?.Commands ?? [];
         ContentDecompile = new ContentDecompileViewModel(modManager);
         Proxy = new ProxySettingsViewModel(proxySettings ?? new ProxySettingsService(new ConfigRepository(new DatabaseService())));
         Credentials = new CredentialsViewModel(accountRepo ?? new AccountRepository(new DatabaseService()), authApi);
@@ -148,6 +168,14 @@ public partial class ToolsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsCredentialsToolSelected));
         OnPropertyChanged(nameof(SelectedToolTitle));
         OnPropertyChanged(nameof(SelectedToolDescription));
+    }
+
+    [RelayCommand]
+    public async Task RunAddonCommandAsync(Extensibility.AddonCommand? command)
+    {
+        if (command == null) return;
+        try { await command.Execute(); }
+        catch (Exception ex) { Log.ForContext<ToolsViewModel>().Error(ex, "Addon command {Id} failed", command.Id); }
     }
 
     [RelayCommand]
@@ -166,14 +194,15 @@ public partial class ToolsViewModel : ViewModelBase
 
 public partial class ContentDecompileViewModel : ViewModelBase
 {
-    private static readonly string[] TextExtensions = [".txt", ".yaml", ".yml", ".json", ".xml", ".md", ".cfg", ".toml", ".ini", ".html", ".js", ".css"];
+    private static readonly string[] TextExtensions = [".txt", ".yaml", ".yml", ".json", ".xml", ".md", ".cfg", ".toml", ".ini", ".html", ".js", ".css", ".ftl", ".glsl", ".vert", ".frag", ".cs", ".lua", ".svg"];
     private static readonly (string Id, string LabelKey, string? Extension)[] ExtensionsFilters =
     [
         ("all", "tools.all", null),
         ("png", "PNG", ".png"),
         ("yaml", "YAML", ".yaml"),
         ("json", "JSON", ".json"),
-        ("ogg", "OGG", ".ogg")
+        ("ogg", "OGG", ".ogg"),
+        ("wav", "WAV", ".wav")
     ];
 
     private readonly ILogger _logger = Log.ForContext<ContentDecompileViewModel>();
@@ -184,6 +213,8 @@ public partial class ContentDecompileViewModel : ViewModelBase
     private bool _reloadingFiles;
     private Dictionary<string, List<string>> _folderIndex = [];
     private Dictionary<string, int> _folderFileCounts = [];
+    private byte[]? _cachedSoundBytes;
+    private string _cachedSoundExtension = ".ogg";
 
     [ObservableProperty] private ObservableCollection<ContentSourceItemViewModel> _sources = [];
     [ObservableProperty] private ContentSourceItemViewModel? _selectedSource;
@@ -201,9 +232,13 @@ public partial class ContentDecompileViewModel : ViewModelBase
     [ObservableProperty] private bool _hasNoPreview;
     [ObservableProperty] private bool _isPreviewLoading;
     [ObservableProperty] private bool _folderMode = true;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(BreadcrumbSegments))] private string _currentFolder = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(BreadcrumbSegments), nameof(HasParentFolder))] private string _currentFolder = "";
     [ObservableProperty] private ObservableCollection<FolderNodeViewModel> _currentFolders = [];
+    [ObservableProperty] private ObservableCollection<FolderNodeViewModel> _rootFolders = [];
     [ObservableProperty] private ObservableCollection<FileItemViewModel> _currentFolderFiles = [];
+    [ObservableProperty] private ObservableCollection<ExplorerEntryViewModel> _explorerEntries = [];
+    [ObservableProperty] private ExplorerEntryViewModel? _selectedExplorerEntry;
+    public bool HasParentFolder => !string.IsNullOrEmpty(CurrentFolder);
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FilesTruncated), nameof(FilesSummary))] private int _totalFilesCount;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FilesTruncated), nameof(FilesSummary))] private int _shownFilesCount;
     public bool FilesTruncated => ShownFilesCount < TotalFilesCount;
@@ -255,13 +290,30 @@ public partial class ContentDecompileViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isSoundFile;
     [ObservableProperty] private bool _isSoundPlaying;
+    [ObservableProperty] private string _soundMetaDisplay = "";
+    [ObservableProperty] private string _soundElapsedLabel = "00:00";
+    [ObservableProperty] private string _soundDurationLabel = "00:00";
+    [ObservableProperty] private double _soundProgressPercent;
+    [ObservableProperty] private double _soundVolume = 0.85;
+    [ObservableProperty] private string? _soundError;
 
     private ContentExplorer Explorer => new(SelectedSource?.Source.Path ?? "");
 
     public ContentDecompileViewModel(Robuster.Modding.ModManager? modManager = null)
     {
         _modManager = modManager;
-        SoundPlayerService.PlaybackStopped += () => IsSoundPlaying = false;
+        SoundPlayerService.PlaybackStopped += () => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            IsSoundPlaying = false;
+            SoundProgressPercent = 0;
+            SoundElapsedLabel = "00:00";
+        });
+        SoundPlayerService.PlaybackProgress += (elapsed, total) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            SoundElapsedLabel = FormatTime(elapsed);
+            SoundDurationLabel = FormatTime(total);
+            SoundProgressPercent = total.TotalSeconds > 0 ? Math.Clamp(elapsed.TotalSeconds / total.TotalSeconds * 100.0, 0, 100) : 0;
+        });
         _rsiTimer = new Avalonia.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(250), Avalonia.Threading.DispatcherPriority.Render, (_, _) => AdvanceRsiFrame());
         foreach (var (id, labelKey, _) in ExtensionsFilters)
         {
@@ -348,7 +400,10 @@ public partial class ContentDecompileViewModel : ViewModelBase
     {
         FilteredFiles = [];
         CurrentFolders = [];
+        RootFolders = [];
         CurrentFolderFiles = [];
+        ExplorerEntries = [];
+        SelectedExplorerEntry = null;
         CurrentFolder = "";
         _folderIndex = [];
         _folderFileCounts = [];
@@ -414,6 +469,20 @@ public partial class ContentDecompileViewModel : ViewModelBase
             _folderIndex[""] = [.. folders.Keys.Select(k => k.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(k => k, StringComparer.OrdinalIgnoreCase)];
             _folderFileCounts = counts;
             _folderFileCounts[""] = paths.Count;
+            var roots = _folderIndex.GetValueOrDefault("") ?? [];
+            RootFolders = new ObservableCollection<FolderNodeViewModel>(
+                roots.Where(child => child.Length > 0)
+                    .OrderBy(child => child, StringComparer.OrdinalIgnoreCase)
+                    .Select(child =>
+                    {
+                        var childPrefix = child + "/";
+                        return new FolderNodeViewModel
+                        {
+                            Name = child,
+                            Prefix = childPrefix,
+                            TotalFiles = _folderFileCounts.GetValueOrDefault(childPrefix)
+                        };
+                    }));
             if (FolderMode) OpenFolder(CurrentFolder);
         }
         catch (Exception ex)
@@ -426,9 +495,15 @@ public partial class ContentDecompileViewModel : ViewModelBase
     public void OpenFolder(string? prefix)
     {
         if (prefix == null) return;
+        FolderMode = true;
         CurrentFolder = prefix;
         SelectedFile = null;
+        SelectedExplorerEntry = null;
         ClearPreview();
+
+        foreach (var root in RootFolders)
+            root.IsSelected = string.Equals(prefix, root.Prefix, StringComparison.OrdinalIgnoreCase) ||
+                              prefix.StartsWith(root.Prefix, StringComparison.OrdinalIgnoreCase);
 
         CurrentFolders = new ObservableCollection<FolderNodeViewModel>(
             (_folderIndex.GetValueOrDefault(prefix) ?? [])
@@ -445,7 +520,103 @@ public partial class ContentDecompileViewModel : ViewModelBase
                     };
                 }));
 
+        RebuildExplorerEntries();
         _ = LoadFolderFilesAsync();
+    }
+
+    [RelayCommand]
+    public void NavigateUp()
+    {
+        if (string.IsNullOrEmpty(CurrentFolder)) return;
+        OpenFolder(GetParentPrefix(CurrentFolder));
+    }
+
+    private static string GetParentPrefix(string folderPrefix)
+    {
+        var trimmed = folderPrefix.TrimEnd('/');
+        var lastSlash = trimmed.LastIndexOf('/');
+        return lastSlash < 0 ? "" : trimmed[..(lastSlash + 1)];
+    }
+
+    private void RebuildExplorerEntries()
+    {
+        var entries = new List<ExplorerEntryViewModel>();
+        if (!string.IsNullOrEmpty(CurrentFolder))
+        {
+            var parent = GetParentPrefix(CurrentFolder);
+            var parentLabel = string.IsNullOrEmpty(parent) ? "Content" : parent.TrimEnd('/').Split('/').Last();
+            entries.Add(new ExplorerEntryViewModel
+            {
+                IsFolder = true,
+                IsParent = true,
+                Name = $".. ({parentLabel})",
+                TargetPrefix = parent,
+                IconKind = "left",
+                TypeBadge = "ВВЕРХ"
+            });
+        }
+
+        foreach (var folder in CurrentFolders)
+        {
+            var isRsi = folder.Name.EndsWith(".rsi", StringComparison.OrdinalIgnoreCase);
+            entries.Add(new ExplorerEntryViewModel
+            {
+                IsFolder = true,
+                Name = folder.Name,
+                TargetPrefix = folder.Prefix,
+                IconKind = isRsi ? "brush" : "folder",
+                TypeBadge = isRsi ? "RSI" : "ПАПКА",
+                SizeDisplay = $"{folder.TotalFiles} ф."
+            });
+        }
+
+        foreach (var file in CurrentFolderFiles)
+        {
+            var ext = System.IO.Path.GetExtension(file.Name).TrimStart('.').ToUpperInvariant();
+            entries.Add(new ExplorerEntryViewModel
+            {
+                IsFolder = false,
+                Name = file.Name,
+                FileItem = file,
+                IconKind = ResolveFileIcon(file.Name),
+                TypeBadge = string.IsNullOrEmpty(ext) ? "FILE" : ext,
+                SizeDisplay = file.SizeDisplay,
+                Compression = file.Compression,
+                IsSelected = SelectedFile != null && file.Path == SelectedFile.Path
+            });
+        }
+
+        ExplorerEntries = new ObservableCollection<ExplorerEntryViewModel>(entries);
+    }
+
+    private static string ResolveFileIcon(string name)
+    {
+        var ext = System.IO.Path.GetExtension(name).ToLowerInvariant();
+        return ext switch
+        {
+            ".ogg" or ".wav" => "signal",
+            ".png" or ".jpg" or ".jpeg" => "brush",
+            ".yml" or ".yaml" or ".json" or ".ftl" or ".xml" => "mods",
+            ".dll" or ".cs" or ".lua" or ".glsl" => "terminal",
+            _ => "storage"
+        };
+    }
+
+    [RelayCommand]
+    public void OpenExplorerEntry(ExplorerEntryViewModel? entry)
+    {
+        if (entry == null) return;
+        if (entry.IsFolder)
+        {
+            OpenFolder(entry.TargetPrefix);
+            return;
+        }
+        if (entry.FileItem != null)
+        {
+            SelectedExplorerEntry = entry;
+            foreach (var item in ExplorerEntries) item.IsSelected = item == entry;
+            SelectFile(entry.FileItem);
+        }
     }
 
     private async Task LoadFolderFilesAsync()
@@ -461,6 +632,14 @@ public partial class ContentDecompileViewModel : ViewModelBase
                 page.Files.Select(file => new FileItemViewModel { Info = file }));
             TotalFilesCount = page.TotalCount;
             ShownFilesCount = page.Files.Count;
+            RebuildExplorerEntries();
+            if (folder.EndsWith(".rsi/", StringComparison.OrdinalIgnoreCase))
+            {
+                var meta = CurrentFolderFiles.FirstOrDefault(f =>
+                    f.Name.Equals("meta.json", StringComparison.OrdinalIgnoreCase) ||
+                    f.Name.Equals("meta.yml", StringComparison.OrdinalIgnoreCase));
+                if (meta != null) SelectFile(meta);
+            }
         }
         catch (Exception ex)
         {
@@ -566,7 +745,10 @@ public partial class ContentDecompileViewModel : ViewModelBase
     [RelayCommand]
     public void SelectFile(FileItemViewModel? file)
     {
-        if (file != null) SelectedFile = file;
+        if (file == null) return;
+        foreach (var item in FilteredFiles) item.IsSelected = item.Path == file.Path;
+        foreach (var entry in ExplorerEntries) entry.IsSelected = !entry.IsFolder && entry.FileItem?.Path == file.Path;
+        SelectedFile = file;
     }
 
     partial void OnSelectedFileChanged(FileItemViewModel? value)
@@ -588,9 +770,25 @@ public partial class ContentDecompileViewModel : ViewModelBase
                 return;
             }
 
-            if (extension == ".ogg")
+            if (extension == ".ogg" || extension == ".wav")
             {
+                var audioBytes = await Task.Run(() => Explorer.ReadFileAsync(versionId, file.Path));
+                if (SelectedFile?.Path != file.Path) return;
+                _cachedSoundBytes = audioBytes;
+                _cachedSoundExtension = extension;
                 IsSoundFile = true;
+                var meta = SoundPlayerService.Inspect(audioBytes, extension);
+                if (meta != null)
+                {
+                    SoundDurationLabel = FormatTime(meta.Duration);
+                    var chLabel = meta.Channels == 1 ? "Mono" : "Stereo";
+                    SoundMetaDisplay = $"{meta.Codec} • {meta.SampleRate} Гц • {chLabel}";
+                }
+                else
+                {
+                    SoundDurationLabel = "--:--";
+                    SoundMetaDisplay = extension.TrimStart('.').ToUpperInvariant();
+                }
                 return;
             }
 
@@ -786,19 +984,41 @@ public partial class ContentDecompileViewModel : ViewModelBase
             RsiScale = Math.Clamp(parsed, 1, 8);
     }
 
+    partial void OnSoundVolumeChanged(double value) => SoundPlayerService.SetVolume((float)value);
+
+    private static string FormatTime(TimeSpan ts)
+    {
+        if (ts < TimeSpan.Zero) ts = TimeSpan.Zero;
+        return $"{(int)ts.TotalMinutes:00}:{ts.Seconds:00}";
+    }
+
     [RelayCommand]
     public async Task PlaySoundAsync()
     {
         if (SelectedFile == null || SelectedVersion == null) return;
         try
         {
-            var data = await Task.Run(() => Explorer.ReadFileAsync(SelectedVersion.Info.Id, SelectedFile.Path));
-            SoundPlayerService.Play(data);
+            SoundError = null;
+            var ext = System.IO.Path.GetExtension(SelectedFile.Path).ToLowerInvariant();
+            var data = _cachedSoundBytes ?? await Task.Run(() => Explorer.ReadFileAsync(SelectedVersion.Info.Id, SelectedFile.Path));
+            _cachedSoundBytes = data;
+            _cachedSoundExtension = string.IsNullOrEmpty(ext) ? _cachedSoundExtension : ext;
+            SoundPlayerService.SetVolume((float)SoundVolume);
+            var meta = SoundPlayerService.Play(data, _cachedSoundExtension);
+            if (meta != null)
+            {
+                SoundDurationLabel = FormatTime(meta.Duration);
+                var chLabel = meta.Channels == 1 ? "Mono" : "Stereo";
+                SoundMetaDisplay = $"{meta.Codec} • {meta.SampleRate} Гц • {chLabel}";
+            }
             IsSoundPlaying = SoundPlayerService.IsPlaying;
+            if (!IsSoundPlaying)
+                SoundError = "Устройство воспроизведения недоступно или формат не поддерживается.";
         }
         catch (Exception ex)
         {
             _logger.Error(ex, "Failed to play sound {Path}", SelectedFile.Path);
+            SoundError = ex.Message;
         }
     }
 
@@ -1019,6 +1239,12 @@ public partial class ContentDecompileViewModel : ViewModelBase
         PreviewImage = null;
         HasNoPreview = false;
         IsSoundFile = false;
+        _cachedSoundBytes = null;
+        SoundMetaDisplay = "";
+        SoundElapsedLabel = "00:00";
+        SoundDurationLabel = "00:00";
+        SoundProgressPercent = 0;
+        SoundError = null;
         oldImage?.Dispose();
         StopSound();
         ClearRsi();
@@ -1093,6 +1319,10 @@ public partial class CredentialsViewModel : ViewModelBase
             .ToDictionary(entry => entry.UserId, entry => entry.Number);
         Accounts = new ObservableCollection<AccountItemViewModel>(
             accounts.Select(a => new AccountItemViewModel { Number = numbers.GetValueOrDefault(a.UserId, 0), Account = a }));
+        var selectedId = SelectedAccount?.Account.UserId;
+        SelectedAccount = Accounts.FirstOrDefault(a => a.Account.UserId == selectedId)
+                          ?? Accounts.FirstOrDefault(a => a.Account.IsActive)
+                          ?? Accounts.FirstOrDefault();
     }
 
     [RelayCommand]

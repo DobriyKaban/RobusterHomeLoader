@@ -7,7 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Robuster Home — Space Station 14"
         Icon="avares://Robuster.App/Assets/Robuster.ico"
-        Width="1280" Height="820" MinWidth="940" MinHeight="580"
+        Width="1280" Height="820" MinWidth="960" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="NoChrome"
@@ -16,39 +16,110 @@
         Background="Transparent">
     <Window.Styles>
         <Style Selector="Button.navItem">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource RailMuted}" />
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="Foreground" Value="{DynamicResource RailMuted}" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="36" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="8,5" />
-            <Setter Property="Margin" Value="1,0" />
-            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="12,0,10,0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="12.5" />
             <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.navItem:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource RailText}" />
+        </Style>
+        <Style Selector="Button.navItem:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.985)" />
+        </Style>
+        <Style Selector="Button.navItem /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Button.navItem:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource RailHover}" />
         </Style>
+        <Style Selector="Button.navItem:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RailHover}" />
+        </Style>
+        <Style Selector="Button.navItem:focus /template/ ContentPresenter, Button.navItem:focus-visible /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TransparentRail}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtle}" />
+        </Style>
         <Style Selector="Button.navItem.selected">
+            <Setter Property="Foreground" Value="{DynamicResource RailText}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.navItem.selected /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource RailSelected}" />
-            <Setter Property="Foreground" Value="{StaticResource RailText}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorder}" />
-            <Setter Property="FontWeight" Value="Medium" />
         </Style>
-        <Style Selector="Button.navItem.selected:pointerover /template/ ContentPresenter">
+        <Style Selector="Button.navItem.selected:pointerover /template/ ContentPresenter, Button.navItem.selected:pressed /template/ ContentPresenter, Button.navItem.selected:focus /template/ ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource RailSelected}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentDimBorder}" />
         </Style>
-        <Style Selector="Border.navDot">
-            <Setter Property="Opacity" Value="0" />
+        <Style Selector="Button.navItem TextBlock">
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
         </Style>
-        <Style Selector="Border.navDot.active">
-            <Setter Property="Opacity" Value="1" />
+
+        <Style Selector="Button.winBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Foreground" Value="{DynamicResource RailMuted}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.winBtn /template/ ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.14" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.winBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RailHover}" />
+        </Style>
+        <Style Selector="Button.winBtn:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource RailText}" />
+        </Style>
+        <Style Selector="Button.winClose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBg}" />
+        </Style>
+        <Style Selector="Button.winClose:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+        </Style>
+
+        <Style Selector="Border.navIndicator">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Ellipse.pulseDot">
             <Style.Animations>
-                <Animation Duration="0:0:0.35" FillMode="Forward" Easing="{StaticResource SmoothEase}">
+                <Animation Duration="0:0:2.2" IterationCount="INFINITE">
                     <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="Opacity" Value="0.45" />
                     </KeyFrame>
                     <KeyFrame Cue="100%">
                         <Setter Property="Opacity" Value="1" />
@@ -56,190 +127,260 @@
                 </Animation>
             </Style.Animations>
         </Style>
-        <Style Selector="Button.accountButton">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="8,3" />
-            <Setter Property="FontWeight" Value="Normal" />
+
+        <Style Selector="TransitioningContentControl.pageHost">
+            <Setter Property="Margin" Value="18,14,18,14" />
         </Style>
-        <Style Selector="Button.accountButton:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource RailHover}" />
-        </Style>
-        <Style Selector="Button.winBtn">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="CornerRadius" Value="7" />
-            <Setter Property="Foreground" Value="{StaticResource RailMuted}" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.winBtn:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource RailHover}" />
-        </Style>
-        <Style Selector="Button.winBtn:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource RailText}" />
-        </Style>
-        <Style Selector="Button.winClose:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource DangerBg}" />
-        </Style>
-        <Style Selector="Button.winClose:pointerover">
-            <Setter Property="Foreground" Value="{StaticResource Danger}" />
-        </Style>
-        <Style Selector="Border.winDivider">
-            <Setter Property="Width" Value="1" />
-            <Setter Property="Height" Value="16" />
-            <Setter Property="Background" Value="{DynamicResource RailBorder}" />
-            <Setter Property="Margin" Value="8,0,4,0" />
-        </Style>
-        <Style Selector="ContentControl.pageHost, TransitioningContentControl.pageHost">
-            <Setter Property="Margin" Value="18,4,18,4" />
-        </Style>
-        <Style Selector="Border.headerBar">
-            <Setter Property="Padding" Value="18,3,12,2" />
-        </Style>
-        <Style Selector="Border.bottomNavigation">
-            <Setter Property="Margin" Value="18,2,18,6" />
-            <Setter Property="Padding" Value="3" />
-        </Style>
-        <Style Selector="Window.compact ContentControl.pageHost">
-            <Setter Property="Margin" Value="12,3,12,3" />
-        </Style>
-        <Style Selector="Window.compact Border.headerBar">
-            <Setter Property="Padding" Value="12,2,10,2" />
-        </Style>
-        <Style Selector="Window.compact Button.navItem">
-            <Setter Property="Padding" Value="5,3" />
-        </Style>
-        <Style Selector="Window.compact Border.bottomNavigation">
-            <Setter Property="Margin" Value="12,2,12,5" />
-            <Setter Property="Padding" Value="2" />
+        <Style Selector="Window.compact TransitioningContentControl.pageHost">
+            <Setter Property="Margin" Value="12,10,12,10" />
         </Style>
     </Window.Styles>
+
     <Border CornerRadius="10" ClipToBounds="True" Margin="8"
             Background="{DynamicResource BgBase}"
             BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1"
-            BoxShadow="0 10 30 0 #59000000">
+            BoxShadow="0 12 36 0 #66000000">
         <Panel>
-        <ui:AmbientBackdrop IsHitTestVisible="False" />
-        <Grid x:Name="RootLayout" RowDefinitions="Auto,*,Auto,Auto">
-            <Border Grid.Row="0" Classes="headerBar" x:Name="TitleZone"
-                    Background="Transparent"
-                    PointerPressed="TitleZone_PointerPressed"
-                    DoubleTapped="TitleZone_DoubleTapped">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <ui:VectorIcon Kind="brand" Width="22" Height="22" Foreground="{DynamicResource AccentInk}" />
-                        <TextBlock Text="robuster" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Border Width="1" Height="16" Background="{DynamicResource BorderDefault}" Margin="4,0" />
-                        <TextBlock Text="Space Station 14" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
-                        <Border Width="5" Height="5" CornerRadius="2.5" Background="{DynamicResource AccentInk}" BoxShadow="0 0 10 2 #708357C3" VerticalAlignment="Center" Margin="3,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Vertical" HorizontalAlignment="Right" Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Top">
-                            <Border Classes="winDivider" />
-                            <Button Classes="winBtn" x:Name="BtnMinimize" Click="Minimize_Click" ToolTip.Tip="Свернуть" AutomationProperties.Name="Свернуть">
-                                <ui:VectorIcon Kind="min" Width="14" Height="14" Foreground="{Binding $parent[Button].Foreground}" />
-                            </Button>
-                            <Button Classes="winBtn" x:Name="BtnMaximize" Click="Maximize_Click" ToolTip.Tip="Развернуть" AutomationProperties.Name="Развернуть">
-                                <ui:VectorIcon x:Name="MaxIcon" Kind="max" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
-                            </Button>
-                            <Button Classes="winBtn winClose" x:Name="BtnClose" Click="Close_Click" ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть">
-                                <ui:VectorIcon Kind="close" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
-                            </Button>
-                        </StackPanel>
-                        <Button Classes="accountButton" Padding="7,2" Margin="0,1,2,0" HorizontalAlignment="Right"
-                                Command="{Binding GoToAccountCommand}" AutomationProperties.Name="Управление аккаунтами">
-                            <Grid ColumnDefinitions="24,Auto,12">
-                                <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource RailSelected}" BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1">
-                                    <TextBlock Text="{Binding AccountInitial}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ui:AmbientBackdrop IsHitTestVisible="False" />
+            <Grid x:Name="RootLayout">
+                <DockPanel x:Name="ContentDock">
+                    <Border x:Name="NavPanel" DockPanel.Dock="Left" Width="224"
+                            Background="{DynamicResource Rail}"
+                            BorderBrush="{DynamicResource RailBorder}" BorderThickness="0,0,1,0">
+                        <Grid x:Name="SidebarGrid" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="11,12,11,9">
+                            <Grid x:Name="SidebarHeader" Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
+                                  Margin="4,0,4,12" Background="Transparent"
+                                  PointerPressed="TitleZone_PointerPressed" DoubleTapped="TitleZone_DoubleTapped">
+                                <ui:VectorIcon Kind="brand" Width="20" Height="20" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Classes="logo" Text="Robuster" Margin="9,0,0,0" VerticalAlignment="Center" />
+                                <Border Grid.Column="2" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}"
+                                        BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                                    <TextBlock Classes="code" FontSize="9.5" Text="{Binding LauncherVersionLabel}" />
                                 </Border>
-                                <StackPanel Grid.Column="1" Margin="8,0,6,0" VerticalAlignment="Center" Spacing="0" MaxWidth="180">
-                                    <TextBlock Text="{Binding ActiveAccountDisplay}" FontSize="11" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding AccountRoleDisplay}" Foreground="{DynamicResource TextDim}" FontSize="9" />
-                                </StackPanel>
-                                <ui:VectorIcon Grid.Column="2" Kind="down" Width="10" Height="10" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
                             </Grid>
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <TransitioningContentControl x:Name="PageHost" Grid.Row="1" Classes="pageHost" Content="{Binding CurrentPage}"
-                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                <TransitioningContentControl.PageTransition>
-                    <ui:PageFadeTransition Duration="0:0:0.22" />
-                </TransitioningContentControl.PageTransition>
-                <TransitioningContentControl.DataTemplates>
-                    <DataTemplate DataType="vm:HomeViewModel"><views:HomeView /></DataTemplate>
-                    <DataTemplate DataType="vm:ServersViewModel"><views:ServersView /></DataTemplate>
-                    <DataTemplate DataType="vm:DirectConnectViewModel"><views:DirectConnectView /></DataTemplate>
-                    <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
-                    <DataTemplate DataType="vm:ModsViewModel"><views:ModsView /></DataTemplate>
-                    <DataTemplate DataType="vm:ToolsViewModel"><views:ToolsView /></DataTemplate>
-                    <DataTemplate DataType="vm:ResourcePacksViewModel"><views:ResourcePacksView /></DataTemplate>
-                    <DataTemplate DataType="vm:SettingsViewModel"><views:SettingsView /></DataTemplate>
-                </TransitioningContentControl.DataTemplates>
-            </TransitioningContentControl>
-            <Border Grid.Row="2" Padding="18,1">
-                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto">
-                    <ui:VectorIcon Kind="{Binding StatusIcon}" Width="13" Height="13" Foreground="{Binding StatusBrush}" Margin="0,0,8,0" />
-                    <TextBlock Grid.Column="1" Text="{Binding StatusText}" Foreground="{StaticResource TextDim}" FontSize="11"
-                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding StatusText}" />
-                    <Button Grid.Column="2" Classes="ghost" Padding="8,2" Margin="12,0,0,0" Command="{Binding CancelLaunchCommand}"
-                            IsVisible="{Binding IsBusy}" AutomationProperties.Name="Отменить подключение" ToolTip.Tip="Отменить подключение">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ui:VectorIcon Kind="close" Width="12" Height="12" Foreground="{DynamicResource Danger}" />
-                            <TextBlock Text="Отменить" FontSize="11" Foreground="{DynamicResource Danger}" />
-                        </StackPanel>
-                    </Button>
-                    <Button Grid.Column="3" Classes="ghost" Padding="8,2" Margin="12,0,0,0" Command="{Binding LaunchServerCommand}"
-                            CommandParameter="{Binding LastServerAddress}" IsEnabled="{Binding CanLaunch}"
-                            IsVisible="{Binding LastServerAddress, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <ui:VectorIcon Kind="connect" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
-                            <TextBlock Text="Подключиться снова" FontSize="11" />
-                        </StackPanel>
-                    </Button>
-                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="4" IsVisible="{Binding IsBusy}" Margin="0,4,0,0" Height="2"
-                                 Minimum="0" Maximum="1" Value="{Binding DownloadProgress}" IsIndeterminate="{Binding IsProgressIndeterminate}" />
-                </Grid>
-            </Border>
-            <Border Grid.Row="3" Classes="bottomNavigation" Background="{DynamicResource Card}"
-                    BorderBrush="{DynamicResource BorderDefault}" BorderThickness="1" CornerRadius="8"
-                    MaxWidth="960" HorizontalAlignment="Stretch" BoxShadow="0 0 20 0 #166C4596">
-                <ItemsControl ItemsSource="{Binding NavigationItems}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:NavigationItemViewModel">
-                            <Button Classes="navItem" Classes.selected="{Binding IsSelected}"
-                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavigationItemCommand}"
-                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
-                                <Grid RowDefinitions="Auto,Auto">
+
+                            <StackPanel x:Name="SidebarStationCard" Grid.Row="1" Spacing="5" Margin="0,0,0,12">
+                                <TextBlock Classes="eyebrow" Text="СТАНЦИЯ" Margin="4,0,0,0" />
+                                <Button Classes="sidebarCard" Command="{Binding GoToServersCommand}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Panel Width="28" Height="28">
+                                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource Inset}"
+                                                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                                                <ui:VectorIcon Kind="server" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource Accent}" />
+                                            </Border>
+                                            <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                     Fill="{DynamicResource Good}" IsVisible="{Binding IsGameRunning}" />
+                                            <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                     Fill="{DynamicResource Accent}" IsVisible="{Binding !IsGameRunning}" />
+                                        </Panel>
+                                        <StackPanel Grid.Column="1" Margin="9,0,6,0" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{Binding ActiveStationName}" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="faint" FontSize="9.5" Text="{Binding ActiveStationSub}"
+                                                       Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <ui:VectorIcon Grid.Column="2" Kind="down" Width="10" Height="10" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFaint}" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+
+                            <TextBlock x:Name="SidebarNavLabel" Grid.Row="2" Classes="eyebrow" Text="ЛАУНЧЕР" Margin="4,0,0,6" />
+
+                            <Panel Grid.Row="3" VerticalAlignment="Top">
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                     <Panel>
-                                        <ui:VectorIcon Kind="{Binding IconName}" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}" HorizontalAlignment="Center" />
-                                        <Border Classes="navDot" Classes.active="{Binding IsSelected}"
-                                                Width="3.5" Height="3.5" CornerRadius="1.75" Background="{DynamicResource AccentInk}"
-                                                HorizontalAlignment="Center" BoxShadow="0 0 8 2 #805F3896">
-                                            <Border.RenderTransform>
-                                                <TranslateTransform X="11" Y="-3" />
-                                            </Border.RenderTransform>
-                                        </Border>
+                                        <ItemsControl x:Name="NavItems" ItemsSource="{Binding NavigationItems}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="1" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:NavigationItemViewModel">
+                                                    <Button Classes="navItem" Classes.selected="{Binding IsSelected}"
+                                                            Margin="0,0,0,2"
+                                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectNavigationItemCommand}"
+                                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+                                                            PointerPressed="NavItem_PointerPressed" DragDrop.AllowDrop="True">
+                                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                                            <ui:VectorIcon Kind="{Binding IconName}" Width="15" Height="15"
+                                                                           Foreground="{Binding $parent[Button].Foreground}" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding NavigationLabel}"
+                                                                       Margin="10,0,6,0" VerticalAlignment="Center"
+                                                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                                            <Border Grid.Column="2" Background="{DynamicResource Accent}"
+                                                                    CornerRadius="6" Padding="6,2" MinWidth="22" VerticalAlignment="Center"
+                                                                    IsVisible="{Binding HasBadge}">
+                                                                <TextBlock Text="{Binding BadgeText}" FontSize="9.5" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Border x:Name="NavIndicator" Classes="navIndicator"
+                                                Width="3" Height="18" CornerRadius="2"
+                                                Background="{DynamicResource Accent}"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                Margin="1,9,0,0" IsHitTestVisible="False" />
                                     </Panel>
-                                    <TextBlock Grid.Row="1" Text="{Binding NavigationLabel}" FontSize="10" TextAlignment="Center" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                </ScrollViewer>
+                            </Panel>
+
+                            <Border x:Name="SidebarStatusCard" Grid.Row="4" Classes="panel" CornerRadius="10" Padding="10,9" Margin="0,10,0,8">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" VerticalAlignment="Center"
+                                                 Classes.pulseDot="{Binding IsBusy}" />
+                                        <TextBlock Grid.Column="1" Classes="eyebrow" Text="ЗАГРУЗКА И СТАТУС" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Classes="num" FontSize="10" Text="{Binding DownloadProgressLabel}"
+                                                   IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="Medium"
+                                               Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxLines="2"
+                                               TextWrapping="Wrap" />
+                                    <ProgressBar Height="4" Minimum="0" Maximum="100" Value="{Binding DownloadProgressPercent}"
+                                                 IsIndeterminate="{Binding IsProgressIndeterminate}" IsVisible="{Binding IsBusy}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="SidebarAccountCard" Grid.Row="5" Classes="sidebarCard accountButton" Margin="0,0,0,9"
+                                    Command="{Binding GoToAccountCommand}" AutomationProperties.Name="Управление аккаунтами">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentTintBg}"
+                                            BorderBrush="{DynamicResource AccentSoftBorder}" BorderThickness="1">
+                                        <TextBlock Text="{Binding AccountInitial}" FontWeight="SemiBold" FontSize="12"
+                                                   Foreground="{DynamicResource AccentInk}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="9,0,6,0" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding ActiveAccountDisplay}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="faint" FontSize="9.5" Text="{Binding AccountRoleDisplay}"
+                                                   Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Ellipse Grid.Column="2" Width="6" Height="6" Fill="{DynamicResource Good}" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Border>
-        </Grid>
-        <views:AssistantOverlay DataContext="{Binding Assistant}" />
-        <views:ImageEditorOverlay x:Name="ImageEditor" />
+
+                            <Grid x:Name="SidebarFooter" Grid.Row="6" ColumnDefinitions="*,Auto" Margin="4,0">
+                                <TextBlock Classes="code" FontSize="9.5" Text="{Binding LauncherVersionLabel, StringFormat='ROBUSTER {0}'}" />
+                                <TextBlock Grid.Column="1" Classes="code" FontSize="9.5" Text="{Binding PlatformTag}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Grid RowDefinitions="46,*,28">
+                        <Border Grid.Row="0" x:Name="TitleZone" Background="{DynamicResource BgBase}"
+                                BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1"
+                                PointerPressed="TitleZone_PointerPressed" DoubleTapped="TitleZone_DoubleTapped">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="18,0,10,0">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Classes="eyebrow" Text="ЛАУНЧЕР" VerticalAlignment="Center" />
+                                    <TextBlock Classes="faint" FontSize="11" Foreground="{DynamicResource TextFaint}" Text="/" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding PageTitleDisplay}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource BorderSubtle}"
+                                            BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center" Margin="4,0,0,0">
+                                        <TextBlock Classes="code" FontSize="9.5" Text="{Binding SectionCode}" />
+                                    </Border>
+                                </StackPanel>
+
+                                <Button Grid.Column="1" Classes="ghost accountButton" Padding="8,4" Margin="0,0,8,0"
+                                        Command="{Binding GoToAccountCommand}" IsVisible="{Binding IsHorizontalNavMode}"
+                                        AutomationProperties.Name="Аккаунт в шапке">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource AccentTintBg}">
+                                            <TextBlock Text="{Binding AccountInitial}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="{Binding ActiveAccountDisplay}" FontSize="11" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Border Grid.Column="2" Classes="pill" Padding="10,4" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Ellipse Classes="pulseDot" Width="6" Height="6" Fill="{Binding StatusBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Classes="tech" FontSize="10.5" Text="{Binding ShellStatusSummary}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <Button Classes="winBtn" x:Name="BtnMinimize" Click="Minimize_Click" ToolTip.Tip="Свернуть" AutomationProperties.Name="Свернуть">
+                                        <ui:VectorIcon Kind="min" Width="13" Height="13" Foreground="{Binding $parent[Button].Foreground}" />
+                                    </Button>
+                                    <Button Classes="winBtn" x:Name="BtnMaximize" Click="Maximize_Click" ToolTip.Tip="Развернуть" AutomationProperties.Name="Развернуть">
+                                        <ui:VectorIcon x:Name="MaxIcon" Kind="max" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                    </Button>
+                                    <Button Classes="winBtn winClose" x:Name="BtnClose" Click="Close_Click" ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть">
+                                        <ui:VectorIcon Kind="close" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" ClipToBounds="True">
+                            <Ellipse x:Name="GlowEllipse" Width="760" Height="340" Fill="{DynamicResource GlowBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-165,0,0"
+                                     IsHitTestVisible="False" />
+                            <TransitioningContentControl x:Name="PageHost" Classes="pageHost" Content="{Binding CurrentPage}"
+                                                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <TransitioningContentControl.PageTransition>
+                                    <ui:PageFadeTransition Duration="0:0:0.24" />
+                                </TransitioningContentControl.PageTransition>
+                                <TransitioningContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:HomeViewModel"><views:HomeView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ServersViewModel"><views:ServersView /></DataTemplate>
+                                    <DataTemplate DataType="vm:DirectConnectViewModel"><views:DirectConnectView /></DataTemplate>
+                                    <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ModsHubViewModel"><views:ModsHubView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ModsViewModel"><views:ModsView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ToolsViewModel"><views:ToolsView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ConsoleViewModel"><views:ConsoleView /></DataTemplate>
+                                    <DataTemplate DataType="vm:ResourcePacksViewModel"><views:ResourcePacksView /></DataTemplate>
+                                    <DataTemplate DataType="vm:SettingsViewModel"><views:SettingsView /></DataTemplate>
+                                </TransitioningContentControl.DataTemplates>
+                            </TransitioningContentControl>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource BorderSubtle}"
+                                BorderThickness="0,1,0,0">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="16,0">
+                                <ui:VectorIcon Kind="{Binding StatusIcon}" Width="12" Height="12" Foreground="{Binding StatusBrush}"
+                                               Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding StatusText}" Foreground="{DynamicResource TextDim}" FontSize="10.5"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding StatusText}" />
+                                <ProgressBar Grid.Column="2" Width="110" Height="3" Margin="10,0" VerticalAlignment="Center"
+                                             IsVisible="{Binding IsBusy}" Minimum="0" Maximum="1"
+                                             Value="{Binding DownloadProgress}" IsIndeterminate="{Binding IsProgressIndeterminate}" />
+                                <Button Grid.Column="3" Classes="ghost" Padding="7,2" Margin="4,0,0,0"
+                                        Command="{Binding CancelLaunchCommand}" IsVisible="{Binding IsBusy}"
+                                        AutomationProperties.Name="Отменить подключение" ToolTip.Tip="Отменить подключение">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <ui:VectorIcon Kind="close" Width="10" Height="10" Foreground="{DynamicResource Danger}" />
+                                        <TextBlock Text="Отменить" FontSize="10" Foreground="{DynamicResource Danger}" />
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <Button Classes="ghost" Padding="7,2" Command="{Binding LaunchServerCommand}"
+                                            CommandParameter="{Binding LastServerAddress}" IsEnabled="{Binding CanLaunch}"
+                                            IsVisible="{Binding HasLastServer}">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <ui:VectorIcon Kind="connect" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                            <TextBlock Text="Подключиться снова" FontSize="10" />
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Classes="code" FontSize="9.5" Text="SS14" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+            <views:AssistantOverlay DataContext="{Binding Assistant}" />
+            <views:ImageEditorOverlay x:Name="ImageEditor" />
         </Panel>
     </Border>
 </Window>
