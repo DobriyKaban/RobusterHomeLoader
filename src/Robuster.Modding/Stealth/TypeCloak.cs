@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Robuster.Modding.Stealth;
 
@@ -17,15 +18,24 @@ public static class TypeCloak
         "Mono.Cecil"
     ];
 
+    private sealed class CachedAssemblyTypes(long version, Type[] types)
+    {
+        public long Version { get; } = version;
+        public Type[] Types { get; } = types;
+    }
+
     private static readonly ConcurrentDictionary<Type, byte> CloakedTypes = new();
+    private static readonly ConcurrentDictionary<Assembly, byte> CloakedAssemblies = new();
     private static readonly ConcurrentDictionary<string, byte> CloakedNamespacePrefixes = new(StringComparer.Ordinal);
-    private static volatile Type[] _cachedVisibleTypes = [];
+    private static readonly ConditionalWeakTable<Assembly, CachedAssemblyTypes> PerAssemblyCache = new();
+    private static long _cacheVersion;
     private static volatile bool _cacheActive;
 
     public static void CloakType(Type? type)
     {
         if (type == null) return;
         CloakedTypes.TryAdd(type, 0);
+        CloakedAssemblies.TryAdd(type.Assembly, 0);
         InvalidateCache();
     }
 
@@ -40,6 +50,7 @@ public static class TypeCloak
     {
         if (assembly == null) return;
 
+        using var _ = StealthManager.ForceHiddenCallerView();
         Type[] types;
         try
         {
@@ -54,22 +65,35 @@ public static class TypeCloak
             return;
         }
 
+        var added = false;
         foreach (var type in types)
         {
             var ns = type.Namespace;
             if (!string.IsNullOrEmpty(onlyNamespacePrefix))
             {
                 if (ns != null && ns.StartsWith(onlyNamespacePrefix, StringComparison.Ordinal))
+                {
                     CloakedTypes.TryAdd(type, 0);
+                    added = true;
+                }
                 continue;
             }
 
             if (ns != null && !IsProtectedNamespace(ns))
+            {
                 CloakedTypes.TryAdd(type, 0);
+                added = true;
+            }
         }
+
+        if (added)
+            CloakedAssemblies.TryAdd(assembly, 0);
 
         InvalidateCache();
     }
+
+    public static bool HasAssemblyRules(Assembly? assembly) =>
+        (assembly != null && CloakedAssemblies.ContainsKey(assembly)) || !CloakedNamespacePrefixes.IsEmpty;
 
     public static bool IsCloaked(Type? type)
     {
@@ -94,14 +118,14 @@ public static class TypeCloak
         InvalidateCache();
     }
 
-    public static void InvalidateCache() => _cachedVisibleTypes = [];
+    public static void InvalidateCache() => Interlocked.Increment(ref _cacheVersion);
 
-    public static bool TryGetCachedTypes(out Type[] types)
+    public static bool TryGetCachedTypes(Assembly? assembly, out Type[] types)
     {
-        var snapshot = _cachedVisibleTypes;
-        if (_cacheActive && snapshot.Length > 0)
+        if (_cacheActive && assembly != null && PerAssemblyCache.TryGetValue(assembly, out var entry) &&
+            entry.Version == Volatile.Read(ref _cacheVersion))
         {
-            types = snapshot;
+            types = entry.Types;
             return true;
         }
 
@@ -109,10 +133,10 @@ public static class TypeCloak
         return false;
     }
 
-    public static void StoreCachedTypes(Type[] types)
+    public static void StoreCachedTypes(Assembly? assembly, Type[] types)
     {
-        if (_cacheActive && types.Length > 0)
-            _cachedVisibleTypes = types;
+        if (_cacheActive && assembly != null)
+            PerAssemblyCache.AddOrUpdate(assembly, new CachedAssemblyTypes(Volatile.Read(ref _cacheVersion), types));
     }
 
     public static IReadOnlyCollection<Type> GetCloakedTypesSnapshot() => CloakedTypes.Keys.ToArray();

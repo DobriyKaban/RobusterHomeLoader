@@ -34,6 +34,8 @@ public partial class App : Application
         Loc.SetLanguage(config.GetValueAsync("ui.language", Loc.Russian).GetAwaiter().GetResult());
         ThemeManager.Init(config);
         ParticleSettings.Init(config);
+        var loggingOptions = GameLoggingOptions.LoadAsync(config).GetAwaiter().GetResult();
+        LauncherRuntimeLogging.Configure(loggingOptions.LogLauncherFile, loggingOptions.LogLauncherVerbose);
         ThemeManager.AttachEventBus(Services.GetRequiredService<EventBus>());
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

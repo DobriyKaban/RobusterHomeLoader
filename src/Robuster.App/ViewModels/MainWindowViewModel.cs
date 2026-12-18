@@ -606,12 +606,24 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             _addonManager.EventBus.Publish(new GameStartingEvent(serverAddress, engineVersion, build.ForkId));
+            var loggingOptions = await GameLoggingOptions.LoadAsync(_configRepo);
             IReadOnlyCollection<IRobusterMod> modsToLaunch = ModEnabledState.IsRuntimeInjectionMode(_configRepo)
                 ? Array.Empty<IRobusterMod>()
                 : _modManager.Mods;
             var process = await _gameLauncher.LaunchGameAsync(
                 engineZip, engineSignature, contentVersion, overlayZip, serverAddress, ActiveAccount,
-                serverInfo, modsToLaunch, _packManager.Packs, request.Environment, token);
+                serverInfo, modsToLaunch, _packManager.Packs, request.Environment, token,
+                loggingOptions,
+                (isError, isLoader, line) =>
+                {
+                    var level = isError
+                        ? Serilog.Events.LogEventLevel.Error
+                        : isLoader
+                            ? Serilog.Events.LogEventLevel.Debug
+                            : Serilog.Events.LogEventLevel.Information;
+                    var source = isLoader ? "loader" : (isError ? "game:err" : "game");
+                    Robuster.App.Logging.LauncherLogFeed.Append(level, source, line);
+                });
             _runtimeInjector.TrackGameProcess(process);
             RefreshCachedModsProcesses();
             RunningGameCount++;

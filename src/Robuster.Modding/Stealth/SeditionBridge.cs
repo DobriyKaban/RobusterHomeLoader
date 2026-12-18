@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Robuster.Modding.Stealth;
 
@@ -12,14 +13,22 @@ public static class SeditionBridge
     private const BindingFlags StaticPublicField = BindingFlags.Public | BindingFlags.Static;
     private const BindingFlags StaticNonPublicMethod = BindingFlags.NonPublic | BindingFlags.Static;
     private static readonly IRobusterLogger Logger = RobusterLog.ForContext(nameof(SeditionBridge));
+    private static readonly ConditionalWeakTable<Assembly, SeditionBindResult> BoundResults = new();
 
     public static SeditionBindResult Bind(Assembly? assembly)
     {
         if (assembly == null) return new SeditionBindResult(null, []);
+        if (BoundResults.TryGetValue(assembly, out var cached))
+            return cached;
 
+        using var _ = StealthManager.ForceHiddenCallerView();
         var seditionType = ResolveSeditionType(assembly);
         if (seditionType == null)
-            return new SeditionBindResult(null, []);
+        {
+            var empty = new SeditionBindResult(null, []);
+            BoundResults.TryAdd(assembly, empty);
+            return empty;
+        }
 
         var bound = new List<string>();
         TryBind(seditionType, "hideDelegate", nameof(HideAssembly), bound);
@@ -37,13 +46,16 @@ public static class SeditionBridge
         if (bound.Count > 0)
             Logger.Information("Bound Sedition contract on {Assembly}: {Fields}", assembly.GetName().Name ?? "?", string.Join(", ", bound));
 
-        return new SeditionBindResult(seditionType, bound);
+        var result = new SeditionBindResult(seditionType, bound);
+        BoundResults.TryAdd(assembly, result);
+        return result;
     }
 
     public static bool TryInvokeSubverterEntry(Assembly? assembly)
     {
         if (assembly == null) return false;
 
+        using var _ = StealthManager.ForceHiddenCallerView();
         Type[] types;
         try
         {
@@ -53,28 +65,78 @@ public static class SeditionBridge
         {
             types = ex.Types.Where(t => t != null).Cast<Type>().ToArray();
         }
-        catch
+        catch (Exception ex)
         {
+            Logger.Error("Failed to inspect types in {Assembly}: {ErrorType}: {Message}", assembly.GetName().Name ?? "unknown", ex.GetType().Name, ex.Message);
             return false;
         }
 
-        foreach (var type in types)
+        var found = FindEntryMethod(types);
+        if (found == null) return false;
+
+        var (entryType, entry) = found.Value;
+        try
         {
-            if (type.IsInterface || type.IsAbstract) continue;
-            var isSubverter = string.Equals(type.Name, "SubverterPatch", StringComparison.OrdinalIgnoreCase) ||
-                              InheritsFromNamedType(type, "SubverterPatch");
-            if (!isSubverter) continue;
-
-            var entry = type.GetMethod("Entry", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, null, Type.EmptyTypes, null);
-            if (entry == null) continue;
-
             entry.Invoke(null, null);
-            Logger.Information("Invoked Subverter Entry on {Type}", type.FullName ?? type.Name);
+            Logger.Information("Invoked entry {Type}.{Method}", entryType.FullName ?? entryType.Name, entry.Name);
             return true;
         }
-
-        return false;
+        catch (Exception ex)
+        {
+            var inner = ex is TargetInvocationException { InnerException: { } cause } ? cause : ex;
+            Logger.Error("Entry {Type}.{Method} failed: {ErrorType}: {Message}", entryType.FullName ?? entryType.Name, entry.Name, inner.GetType().Name, inner.Message);
+            return false;
+        }
     }
+
+    private static (Type Type, MethodInfo Method)? FindEntryMethod(Type[] types)
+    {
+        var candidates = types.Where(t => !t.IsInterface && (!t.IsAbstract || t.IsSealed)).ToArray();
+
+        foreach (var type in candidates)
+        {
+            if (string.Equals(type.Name, "SubverterPatch", StringComparison.OrdinalIgnoreCase) ||
+                InheritsFromNamedType(type, "SubverterPatch"))
+            {
+                var method = FindStaticParameterlessMethod(type, "Entry");
+                if (method != null) return (type, method);
+            }
+        }
+
+        string[] entryTypeNames = ["MarseyEntry", "ModEntry", "PatchEntry"];
+        string[] entryMethodNames = ["Entry", "Initialize"];
+        foreach (var typeName in entryTypeNames)
+        {
+            foreach (var type in candidates)
+            {
+                if (!string.Equals(type.Name, typeName, StringComparison.OrdinalIgnoreCase)) continue;
+                foreach (var methodName in entryMethodNames)
+                {
+                    var method = FindStaticParameterlessMethod(type, methodName);
+                    if (method != null) return (type, method);
+                }
+            }
+        }
+
+        string[] patchMethodNames = ["Entry", "Initialize", "Preload", "Patch", "Postload"];
+        foreach (var type in candidates)
+        {
+            if (string.Equals(type.Name, "MarseyPatch", StringComparison.OrdinalIgnoreCase) ||
+                InheritsFromNamedType(type, "MarseyPatch"))
+            {
+                foreach (var methodName in patchMethodNames)
+                {
+                    var method = FindStaticParameterlessMethod(type, methodName);
+                    if (method != null) return (type, method);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static MethodInfo? FindStaticParameterlessMethod(Type type, string methodName) =>
+        type.GetMethod(methodName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, null, Type.EmptyTypes, null);
 
     private static Type? ResolveSeditionType(Assembly assembly)
     {

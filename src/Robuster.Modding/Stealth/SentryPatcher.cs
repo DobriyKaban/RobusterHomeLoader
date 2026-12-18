@@ -9,8 +9,10 @@ public static class SentryPatcher
     private static readonly IRobusterLogger Logger = RobusterLog.ForContext(nameof(SentryPatcher));
     private static Action? _onEngineInitCallback;
     private static int _engineInitFired;
+    private static int _modLoaderPatched;
     private static int _coreStealthPatched;
     private static int _engineStealthPatched;
+    private static int _clientStealthPatched;
 
     public static void PatchGameControllerEarly(Harmony harmony, Assembly? clientAssembly)
     {
@@ -46,15 +48,21 @@ public static class SentryPatcher
     public static void PatchModLoader(Harmony harmony, Action onInitCallback)
     {
         _onEngineInitCallback = onInitCallback;
+        if (Volatile.Read(ref _modLoaderPatched) != 0)
+            return;
+
         try
         {
-            var epType = AccessTools.TypeByName("Robust.Shared.ContentPack.BaseModLoader");
+            var shared = AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(a => string.Equals(a.GetName().Name, "Robust.Shared", StringComparison.Ordinal));
+            var epType = shared?.GetType("Robust.Shared.ContentPack.BaseModLoader")
+                         ?? AccessTools.TypeByName("Robust.Shared.ContentPack.BaseModLoader");
             var method = AccessTools.Method(epType, "BroadcastRunLevel");
             if (method == null)
-            {
-                Logger.Warning("BaseModLoader.BroadcastRunLevel not found.");
                 return;
-            }
+
+            if (Interlocked.Exchange(ref _modLoaderPatched, 1) != 0)
+                return;
 
             var prefix = typeof(SentryPatcher).GetMethod(nameof(PrefixBroadcastRunLevel), BindingFlags.Static | BindingFlags.NonPublic);
             harmony.Patch(method, prefix: new HarmonyMethod(prefix));
@@ -62,6 +70,7 @@ public static class SentryPatcher
         }
         catch (Exception ex)
         {
+            Interlocked.Exchange(ref _modLoaderPatched, 0);
             Logger.Error(ex, "Failed to install BaseModLoader.BroadcastRunLevel hook.");
         }
     }
@@ -73,6 +82,7 @@ public static class SentryPatcher
 
         try
         {
+            using var _ = StealthManager.ForceHiddenCallerView();
             var runtimeAsmType = typeof(SentryPatcher).Assembly.GetType();
             var runtimeTypeType = typeof(object).GetType();
 
@@ -153,6 +163,7 @@ public static class SentryPatcher
 
         try
         {
+            using var _ = StealthManager.ForceHiddenCallerView();
             var refManType = robustShared.GetType("Robust.Shared.Reflection.ReflectionManager");
             if (refManType != null)
             {
@@ -192,17 +203,93 @@ public static class SentryPatcher
             HookRegistryMethod(harmony, robustShared, "Robust.Shared.IoC.DependencyCollection", "GetRegisteredTypes", nameof(StealthPatches.LieTypeList));
             HookRegistryGetter(harmony, robustShared, "Robust.Shared.GameObjects.ComponentFactory", "AllRegisteredTypes", nameof(StealthPatches.LieTypeList));
             HookRegistryMethod(harmony, robustShared, "Robust.Shared.Configuration.ConfigurationManager", "GetRegisteredCVars", nameof(StealthPatches.LieCvars));
-
-            var robustClient = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Robust.Client");
-            if (robustClient != null)
-                HookRegistryGetter(harmony, robustClient, "Robust.Client.Console.ClientConsoleHost", "AvailableCommands", nameof(StealthPatches.LieCommands));
+            HookRegisterCVarCapture(harmony, robustShared);
+            HookEntityComponents(harmony, robustShared);
 
             AssemblyLoadSilencer.SilenceExistingWatchers(harmony);
             Logger.Information("Installed Robust engine and registry stealth hooks.");
+            PatchClientStealth(harmony, null);
         }
         catch (Exception ex)
         {
             Logger.Error(ex, "Failed to install Robust engine stealth hooks.");
+        }
+    }
+
+    public static void PatchClientStealth(Harmony harmony, Assembly? robustClient)
+    {
+        robustClient ??= AppDomain.CurrentDomain.GetAssemblies()
+            .FirstOrDefault(a => string.Equals(a.GetName().Name, "Robust.Client", StringComparison.Ordinal));
+        if (robustClient == null) return;
+        if (Interlocked.Exchange(ref _clientStealthPatched, 1) != 0) return;
+
+        try
+        {
+            using var _ = StealthManager.ForceHiddenCallerView();
+            HookRegistryGetter(harmony, robustClient, "Robust.Client.Console.ClientConsoleHost", "AvailableCommands", nameof(StealthPatches.LieCommands));
+            HookUiChildrenEnumerator(harmony, robustClient);
+            AssemblyLoadSilencer.SilenceExistingWatchers(harmony);
+            Logger.Information("Installed Robust.Client UI and console stealth hooks.");
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Failed to install Robust.Client stealth hooks.");
+        }
+    }
+
+    private static void HookRegisterCVarCapture(Harmony harmony, Assembly robustShared)
+    {
+        try
+        {
+            var cfgType = robustShared.GetType("Robust.Shared.Configuration.ConfigurationManager");
+            var registerMethod = cfgType?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                .FirstOrDefault(m => m.Name == "RegisterCVar" &&
+                                     !m.IsGenericMethod &&
+                                     m.GetParameters() is { Length: >= 2 } parameters &&
+                                     parameters[0].ParameterType == typeof(string));
+            var capturePrefix = typeof(StealthPatches).GetMethod(nameof(StealthPatches.CaptureRegisteredCVar), BindingFlags.Public | BindingFlags.Static);
+            if (registerMethod != null && capturePrefix != null)
+                harmony.Patch(registerMethod, prefix: new HarmonyMethod(capturePrefix));
+        }
+        catch
+        {
+        }
+    }
+
+    private static void HookEntityComponents(Harmony harmony, Assembly robustShared)
+    {
+        try
+        {
+            var entMgr = robustShared.GetType("Robust.Shared.GameObjects.EntityManager");
+            var target = entMgr?.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                .FirstOrDefault(m => m.Name == "GetComponents" &&
+                                     m.GetParameters().Length == 1 &&
+                                     m.ReturnType.IsGenericType);
+            if (target == null) return;
+
+            var elemType = target.ReturnType.GetGenericArguments()[0];
+            var postfix = typeof(StealthPatches).GetMethod(nameof(StealthPatches.LieComponents), BindingFlags.Public | BindingFlags.Static)
+                ?.MakeGenericMethod(elemType);
+            if (postfix != null)
+                harmony.Patch(target, postfix: new HarmonyMethod(postfix));
+        }
+        catch
+        {
+        }
+    }
+
+    private static void HookUiChildrenEnumerator(Harmony harmony, Assembly robustClient)
+    {
+        try
+        {
+            var enumType = robustClient.GetType("Robust.Client.UserInterface.Control+OrderedChildCollection+Enumerator");
+            var moveNext = enumType?.GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null);
+            var genericPostfix = typeof(StealthPatches).GetMethod(nameof(StealthPatches.LieUiChildMoveNext), BindingFlags.Public | BindingFlags.Static);
+            if (enumType != null && moveNext != null && genericPostfix != null)
+                harmony.Patch(moveNext, postfix: new HarmonyMethod(genericPostfix.MakeGenericMethod(enumType)));
+        }
+        catch
+        {
         }
     }
 

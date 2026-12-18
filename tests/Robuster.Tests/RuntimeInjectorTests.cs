@@ -1,5 +1,9 @@
 using System.Diagnostics;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.Loader;
 using System.Text;
+using HarmonyLib;
 using Robuster.Engine;
 using Xunit;
 
@@ -79,6 +83,169 @@ public sealed class RuntimeInjectorTests
         using var current = Process.GetCurrentProcess();
         injector.TrackGameProcess(current);
         injector.UntrackGameProcess(current.Id);
+    }
+
+    [Fact]
+    public void PayloadHotReload_ResolvesCompanionAssemblyWithoutDepsJson()
+    {
+        var injector = new RuntimeInjectorService();
+        var bootstrapDir = injector.ResolveBootstrapDirectory();
+        Assert.NotNull(bootstrapDir);
+
+        var hotReloadPath = Path.Combine(bootstrapDir!, "Payload.HotReload.dll");
+        var tempDir = Path.Combine(Path.GetTempPath(), "RobusterPayloadAlcTest_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            var depPath = Path.Combine(tempDir, "CompanionDep.dll");
+            var depBuilder = new PersistedAssemblyBuilder(new AssemblyName("CompanionDep"), typeof(object).Assembly);
+            var depMod = depBuilder.DefineDynamicModule("CompanionDep.dll");
+            var depType = depMod.DefineType("CompanionDep.Helper", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed);
+            var depMethod = depType.DefineMethod("Ping", MethodAttributes.Public | MethodAttributes.Static, typeof(int), Type.EmptyTypes);
+            var depIl = depMethod.GetILGenerator();
+            depIl.Emit(OpCodes.Ldc_I4, 42);
+            depIl.Emit(OpCodes.Ret);
+            depType.CreateType();
+            depBuilder.Save(depPath);
+
+            var mainPath = Path.Combine(tempDir, "MainPayload.dll");
+            var mainBuilder = new PersistedAssemblyBuilder(new AssemblyName("MainPayload"), typeof(object).Assembly);
+            mainBuilder.DefineDynamicModule("MainPayload.dll");
+            mainBuilder.Save(mainPath);
+
+            var hotReloadAsm = AssemblyLoadContext.Default.Assemblies.FirstOrDefault(a =>
+                    string.Equals(a.GetName().Name, "Payload.HotReload", StringComparison.OrdinalIgnoreCase))
+                ?? AssemblyLoadContext.Default.LoadFromAssemblyPath(hotReloadPath);
+
+            var alcType = hotReloadAsm.GetType("Payload.HotReload.PayloadLoadContext", throwOnError: true)!;
+            var context = (AssemblyLoadContext)Activator.CreateInstance(
+                alcType,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                args: [mainPath, tempDir],
+                culture: null)!;
+            try
+            {
+                context.LoadFromAssemblyPath(mainPath);
+                var loadedDep = context.LoadFromAssemblyName(new AssemblyName("CompanionDep"));
+                var value = loadedDep.GetType("CompanionDep.Helper")!.GetMethod("Ping")!.Invoke(null, null);
+                Assert.Equal(42, value);
+            }
+            finally
+            {
+                context.Unload();
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, recursive: true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void RuntimeUninliner_UninlinesPatchedTinyMethodInLoadedGameAssembly()
+    {
+        var injector = new RuntimeInjectorService();
+        var bootstrapDir = injector.ResolveBootstrapDirectory();
+        Assert.NotNull(bootstrapDir);
+
+        var hotReloadPath = Path.Combine(bootstrapDir!, "Payload.HotReload.dll");
+        var tempDir = Path.Combine(Path.GetTempPath(), "RobusterUninlineTest_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+
+        var hostAlc = new AssemblyLoadContext("RobustTestHost_" + Guid.NewGuid().ToString("N"), isCollectible: true);
+        var harmonyId = "robuster.test.uninline." + Guid.NewGuid().ToString("N");
+        var harmony = new Harmony(harmonyId);
+
+        try
+        {
+            var hostAsmName = "Robust.UninlineTestHost_" + Guid.NewGuid().ToString("N");
+            var hostPath = Path.Combine(tempDir, hostAsmName + ".dll");
+            var ab = new PersistedAssemblyBuilder(new AssemblyName(hostAsmName), typeof(object).Assembly);
+            var mod = ab.DefineDynamicModule(hostAsmName + ".dll");
+            var tb = mod.DefineType("Robust.Client.TestClyde", TypeAttributes.NotPublic | TypeAttributes.Sealed);
+            var sinkField = tb.DefineField("_sink", typeof(int), FieldAttributes.Public);
+
+            var swapMb = tb.DefineMethod("SwapAllBuffers", MethodAttributes.Private, typeof(void), Type.EmptyTypes);
+            var swapIl = swapMb.GetILGenerator();
+            swapIl.Emit(OpCodes.Ldarg_0);
+            swapIl.Emit(OpCodes.Ldarg_0);
+            swapIl.Emit(OpCodes.Ldfld, sinkField);
+            swapIl.Emit(OpCodes.Ldc_I4_1);
+            swapIl.Emit(OpCodes.Add);
+            swapIl.Emit(OpCodes.Stfld, sinkField);
+            swapIl.Emit(OpCodes.Ret);
+
+            var renderMb = tb.DefineMethod("Render", MethodAttributes.Public, typeof(int), Type.EmptyTypes);
+            var renderIl = renderMb.GetILGenerator();
+            var accLocal = renderIl.DeclareLocal(typeof(int));
+            renderIl.Emit(OpCodes.Ldc_I4_0);
+            renderIl.Emit(OpCodes.Stloc, accLocal);
+            for (var i = 0; i < 40; i++)
+            {
+                renderIl.Emit(OpCodes.Ldloc, accLocal);
+                renderIl.Emit(OpCodes.Ldc_I4, i + 1);
+                renderIl.Emit(OpCodes.Xor);
+                renderIl.Emit(OpCodes.Stloc, accLocal);
+            }
+            renderIl.Emit(OpCodes.Ldarg_0);
+            renderIl.Emit(OpCodes.Call, swapMb);
+            renderIl.Emit(OpCodes.Ldarg_0);
+            renderIl.Emit(OpCodes.Call, swapMb);
+            renderIl.Emit(OpCodes.Ldarg_0);
+            renderIl.Emit(OpCodes.Ldfld, sinkField);
+            renderIl.Emit(OpCodes.Ldloc, accLocal);
+            renderIl.Emit(OpCodes.Or);
+            renderIl.Emit(OpCodes.Ret);
+
+            tb.CreateType();
+            ab.Save(hostPath);
+
+            var hostAsm = hostAlc.LoadFromAssemblyPath(hostPath);
+            var clydeType = hostAsm.GetType("Robust.Client.TestClyde", throwOnError: true)!;
+            var instance = Activator.CreateInstance(clydeType)!;
+            var renderMethod = clydeType.GetMethod("Render", BindingFlags.Public | BindingFlags.Instance)!;
+            var swapMethod = clydeType.GetMethod("SwapAllBuffers", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            var openRender = (Func<int>)Delegate.CreateDelegate(typeof(Func<int>), instance, renderMethod);
+
+            var sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 450)
+            {
+                for (var i = 0; i < 500; i++)
+                    openRender();
+                Thread.Sleep(5);
+            }
+
+            UninlineProbe.Hits = 0;
+            var prefix = typeof(UninlineProbe).GetMethod(nameof(UninlineProbe.Prefix), BindingFlags.Public | BindingFlags.Static)!;
+            harmony.Patch(swapMethod, prefix: new HarmonyMethod(prefix));
+
+            var hotReloadAsm = AssemblyLoadContext.Default.Assemblies.FirstOrDefault(a =>
+                    string.Equals(a.GetName().Name, "Payload.HotReload", StringComparison.OrdinalIgnoreCase))
+                ?? AssemblyLoadContext.Default.LoadFromAssemblyPath(hotReloadPath);
+
+            var uninlinerType = hotReloadAsm.GetType("Payload.HotReload.RuntimeUninliner", throwOnError: true)!;
+            var ensureMethod = uninlinerType.GetMethod("EnsureCallersUninlined", BindingFlags.Public | BindingFlags.Static)!;
+            var rewritten = (int)ensureMethod.Invoke(null, [typeof(Harmony).Assembly])!;
+            Assert.True(rewritten >= 1);
+
+            UninlineProbe.Hits = 0;
+            openRender();
+            Assert.Equal(2, UninlineProbe.Hits);
+        }
+        finally
+        {
+            harmony.UnpatchAll(harmonyId);
+            hostAlc.Unload();
+            try { Directory.Delete(tempDir, recursive: true); } catch { }
+        }
+    }
+
+    private static class UninlineProbe
+    {
+        public static int Hits;
+        public static void Prefix() => Interlocked.Increment(ref Hits);
     }
 }
 

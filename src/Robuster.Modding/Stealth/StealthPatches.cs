@@ -1,11 +1,17 @@
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.Loader;
 
 namespace Robuster.Modding.Stealth;
 
 public static class StealthPatches
 {
+    private static readonly ConcurrentDictionary<Type, Delegate> MoveNextInvokers = new();
+    [ThreadStatic] private static bool _inUiMoveNext;
+
+    private delegate bool StructMoveNext<TEnum>(ref TEnum enumerator);
     public static void Lie<T>(ref T __result)
     {
         __result = __result switch
@@ -75,6 +81,68 @@ public static class StealthPatches
     public static void LieEnvironmentVariable(ref string? __result, string? __0)
     {
         __result = StealthManager.LyingEnvironmentVariable(__result, __0);
+    }
+
+    public static void CaptureRegisteredCVar(string? __0)
+    {
+        if (!string.IsNullOrWhiteSpace(__0) && StealthManager.FromHidden())
+            StealthManager.RegisterHiddenCVar(__0);
+    }
+
+    public static void LieComponents<T>(ref IEnumerable<T> __result)
+    {
+        if (__result != null)
+            __result = StealthManager.LyingComponents(__result);
+    }
+
+    public static void LieUiChildMoveNext<TEnum>(ref TEnum __instance, ref bool __result)
+    {
+        if (!__result || _inUiMoveNext || StealthManager.Level == StealthLevel.Disabled)
+            return;
+
+        if (StealthManager.FromHidden() || !StealthManager.FromContentAssembly())
+            return;
+
+        var currentProp = typeof(TEnum).GetProperty("Current", BindingFlags.Public | BindingFlags.Instance);
+        if (currentProp == null) return;
+
+        var currentObj = currentProp.GetValue(__instance);
+        if (currentObj == null || !StealthManager.IsHiddenType(currentObj.GetType()))
+            return;
+
+        var invoker = (StructMoveNext<TEnum>)MoveNextInvokers.GetOrAdd(typeof(TEnum), static t => BuildMoveNextDelegate<TEnum>(t));
+
+        _inUiMoveNext = true;
+        try
+        {
+            while (__result)
+            {
+                currentObj = currentProp.GetValue(__instance);
+                if (currentObj == null || !StealthManager.IsHiddenType(currentObj.GetType()))
+                    break;
+                __result = invoker(ref __instance);
+            }
+        }
+        finally
+        {
+            _inUiMoveNext = false;
+        }
+    }
+
+    private static StructMoveNext<TEnum> BuildMoveNextDelegate<TEnum>(Type enumType)
+    {
+        var moveNext = enumType.GetMethod("MoveNext", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null)!;
+        var dm = new DynamicMethod(
+            "RobusterUiMoveNext_" + enumType.Name,
+            typeof(bool),
+            [enumType.MakeByRefType()],
+            enumType.Module,
+            skipVisibility: true);
+        var il = dm.GetILGenerator();
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Call, moveNext);
+        il.Emit(OpCodes.Ret);
+        return dm.CreateDelegate<StructMoveNext<TEnum>>();
     }
 
     public static void LieTypeAssembly(ref Assembly __result, Type __instance)
@@ -220,7 +288,7 @@ public static class StealthPatches
             }
             else
             {
-                var raw = resource.ToString();
+                var raw = resource.ToString() ?? "";
                 nameWithoutExt = Path.GetFileNameWithoutExtension(raw);
                 ext = Path.GetExtension(raw).TrimStart('.');
             }

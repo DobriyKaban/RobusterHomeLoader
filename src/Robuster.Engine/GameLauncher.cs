@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json.Serialization;
 using Robuster.Core;
 using Robuster.Core.Auth;
@@ -10,9 +11,18 @@ using Serilog;
 
 namespace Robuster.Engine;
 
+public record RobusterLaunchLoggingConfig(
+    [property: JsonPropertyName("enabled")] bool Enabled,
+    [property: JsonPropertyName("debug")] bool Debug,
+    [property: JsonPropertyName("trace")] bool Trace,
+    [property: JsonPropertyName("separate")] bool Separate
+);
+
 public record RobusterLaunchConfig(
     [property: JsonPropertyName("mods")] List<string> ModDllPaths,
-    [property: JsonPropertyName("resource_packs")] List<string> ResourcePackDirectories
+    [property: JsonPropertyName("resource_packs")] List<string> ResourcePackDirectories,
+    [property: JsonPropertyName("logging"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    RobusterLaunchLoggingConfig? Logging = null
 );
 
 public class GameLauncher
@@ -30,22 +40,29 @@ public class GameLauncher
         IEnumerable<IRobusterMod> activeMods,
         IEnumerable<ResourcePack> activeResourcePacks,
         IReadOnlyDictionary<string, string?>? extraEnvironment = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        GameLoggingOptions? loggingOptions = null,
+        Action<bool, bool, string>? onGameLogLine = null)
     {
         LauncherPaths.EnsureDirectories();
 
-        var launchConfig = LaunchManifest.FromSelection(activeMods, activeResourcePacks);
+        var launchConfig = LaunchManifest.FromSelection(activeMods, activeResourcePacks, loggingOptions);
         var configPath = LaunchManifest.WriteIfNeeded(launchConfig);
 
         var loaderPath = FindLoaderExecutable();
         if (string.IsNullOrEmpty(loaderPath) || !File.Exists(loaderPath))
             throw new FileNotFoundException($"Robuster.Loader executable not found at '{loaderPath}'");
 
+        var redirectClientOutput = loggingOptions?.LogClient == true;
         var startInfo = new ProcessStartInfo
         {
             FileName = loaderPath,
             UseShellExecute = false,
-            WorkingDirectory = Path.GetDirectoryName(loaderPath)!
+            WorkingDirectory = Path.GetDirectoryName(loaderPath)!,
+            RedirectStandardOutput = redirectClientOutput,
+            RedirectStandardError = redirectClientOutput,
+            StandardOutputEncoding = redirectClientOutput ? Encoding.UTF8 : null,
+            StandardErrorEncoding = redirectClientOutput ? Encoding.UTF8 : null
         };
 
         startInfo.ArgumentList.Add(engineZipPath);
@@ -81,7 +98,7 @@ public class GameLauncher
         startInfo.EnvironmentVariables["SS14_LOADER_CONTENT_VERSION"] = contentVersion.ToString();
         startInfo.EnvironmentVariables["SS14_LAUNCHER_PATH"] = Process.GetCurrentProcess().MainModule?.FileName ?? "";
         startInfo.EnvironmentVariables["DOTNET_MULTILEVEL_LOOKUP"] = "0";
-        startInfo.EnvironmentVariables["DOTNET_TieredPGO"] = "1";
+        startInfo.EnvironmentVariables["DOTNET_TieredPGO"] = "0";
         startInfo.EnvironmentVariables["DOTNET_ReadyToRun"] = "0";
         if (!string.IsNullOrEmpty(configPath))
             startInfo.EnvironmentVariables[LaunchManifest.ConfigEnvironmentVariable] = configPath;
@@ -109,6 +126,9 @@ public class GameLauncher
 
         _logger.Information("Starting game via loader: {LoaderPath}", loaderPath);
         var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Failed to start Robuster.Loader process.");
+
+        if (redirectClientOutput && loggingOptions != null)
+            AttachClientLogging(process, loggingOptions, onGameLogLine);
 
         _logger.Information("Game process spawned with PID {Pid}", process.Id);
         return Task.FromResult(process);
@@ -194,4 +214,82 @@ public class GameLauncher
             yield return Path.Combine(dir, "publish", "win-x64", "loader", exeName);
         }
     }
+
+    private void AttachClientLogging(Process process, GameLoggingOptions options, Action<bool, bool, string>? onGameLogLine)
+    {
+        LauncherPaths.EnsureDirectories();
+        var stdoutPath = Path.Combine(LauncherPaths.DirLogs, "client-stdout.log");
+        var stderrPath = Path.Combine(LauncherPaths.DirLogs, "client-stderr.log");
+        var loaderPath = Path.Combine(LauncherPaths.DirLogs, "client-loader.log");
+
+        if (!options.SeparateModLogger && File.Exists(loaderPath))
+        {
+            try { File.Delete(loaderPath); } catch { }
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await using var stdoutStream = new FileStream(stdoutPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true);
+                await using var stderrStream = new FileStream(stderrPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true);
+                await using var loaderStream = options.SeparateModLogger
+                    ? new FileStream(loaderPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true)
+                    : null;
+
+                await using var stdoutWriter = new StreamWriter(stdoutStream, new UTF8Encoding(false)) { AutoFlush = true };
+                await using var stderrWriter = new StreamWriter(stderrStream, new UTF8Encoding(false)) { AutoFlush = true };
+                await using var loaderWriter = loaderStream != null ? new StreamWriter(loaderStream, new UTF8Encoding(false)) { AutoFlush = true } : null;
+                var loaderLock = new object();
+
+                async Task PumpAsync(StreamReader reader, StreamWriter defaultWriter, bool isError)
+                {
+                    while (true)
+                    {
+                        var line = await reader.ReadLineAsync();
+                        if (line == null) break;
+
+                        var isLoader = IsLoaderOrModLine(line);
+                        if (options.SeparateModLogger && isLoader && loaderWriter != null)
+                        {
+                            lock (loaderLock)
+                                loaderWriter.WriteLine(line);
+                        }
+                        else
+                        {
+                            await defaultWriter.WriteLineAsync(line);
+                        }
+
+                        try
+                        {
+                            onGameLogLine?.Invoke(isError, isLoader, line);
+                        }
+                        catch
+                        {
+                        }
+                    }
+                }
+
+                await Task.WhenAll(
+                    PumpAsync(process.StandardOutput, stdoutWriter, isError: false),
+                    PumpAsync(process.StandardError, stderrWriter, isError: true));
+            }
+            catch (Exception ex)
+            {
+                _logger.Warning(ex, "Client pipe logging stopped for PID {Pid}", process.Id);
+            }
+        });
+    }
+
+    private static bool IsLoaderOrModLine(string line) =>
+        line.StartsWith("[ROBUSTER]", StringComparison.Ordinal) ||
+        line.StartsWith("[LOADER]", StringComparison.Ordinal) ||
+        line.StartsWith("[RobusterHomeDLC]", StringComparison.Ordinal) ||
+        line.StartsWith("[STEALTH", StringComparison.Ordinal) ||
+        line.StartsWith("[Sedition]", StringComparison.Ordinal) ||
+        line.StartsWith("[HOTRELOAD]", StringComparison.Ordinal) ||
+        line.StartsWith("[INFO] [", StringComparison.Ordinal) ||
+        line.StartsWith("[WARN] [", StringComparison.Ordinal) ||
+        line.StartsWith("[ERROR] [", StringComparison.Ordinal) ||
+        line.StartsWith("[DEBUG] [", StringComparison.Ordinal);
 }

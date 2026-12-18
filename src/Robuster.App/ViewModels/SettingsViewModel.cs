@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Robuster.App.Logging;
 using Robuster.App.Services;
 using Robuster.Core;
 using Robuster.Core.Paths;
@@ -22,6 +23,7 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly Action<string>? _openAddonSection;
     private bool _suppressThemeSave;
     private bool _suppressAssistantSave;
+    private bool _suppressLoggingSave;
 
     public IReadOnlyList<AddonSectionItem> AddonSections { get; }
     public bool HasAddonSections => AddonSections.Count > 0;
@@ -72,6 +74,14 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string? _particleStatusMessage;
     [ObservableProperty] private ObservableCollection<ParticleImageItem> _particleImageItems = [];
 
+    [ObservableProperty] private bool _logClient;
+    [ObservableProperty] private bool _separateModLogger;
+    [ObservableProperty] private bool _logLoader;
+    [ObservableProperty] private bool _logLoaderDebug;
+    [ObservableProperty] private bool _logLoaderTrace;
+    [ObservableProperty] private bool _logLauncherFile = true;
+    [ObservableProperty] private bool _logLauncherVerbose;
+
     public IReadOnlyList<ThemePreset> Presets => ThemeManager.Presets;
 
     public string RuntimeInfo => $".NET {Environment.Version} • {RuntimeInformation.OSDescription}";
@@ -103,9 +113,83 @@ public partial class SettingsViewModel : ViewModelBase
         var saved = LoadLanguage();
         IsRussian = saved != Loc.English;
         IsEnglish = saved == Loc.English;
+        LoadLoggingOptions();
         _ = LoadThemeAsync();
         RefreshParticles();
         RefreshFontFlags();
+    }
+
+    private void LoadLoggingOptions()
+    {
+        _suppressLoggingSave = true;
+        try
+        {
+            var opts = GameLoggingOptions.LoadAsync(_config).GetAwaiter().GetResult();
+            LogClient = opts.LogClient;
+            SeparateModLogger = opts.SeparateModLogger;
+            LogLoader = opts.LogLoader;
+            LogLoaderDebug = opts.LogLoaderDebug;
+            LogLoaderTrace = opts.LogLoaderTrace;
+            LogLauncherFile = opts.LogLauncherFile;
+            LogLauncherVerbose = opts.LogLauncherVerbose;
+        }
+        catch
+        {
+        }
+        finally
+        {
+            _suppressLoggingSave = false;
+        }
+    }
+
+    private void PersistLoggingOptions()
+    {
+        if (_suppressLoggingSave) return;
+
+        var current = new GameLoggingOptions(
+            LogClient,
+            SeparateModLogger,
+            LogLoader,
+            LogLoaderDebug,
+            LogLoaderTrace,
+            LogLauncherFile,
+            LogLauncherVerbose);
+
+        LauncherRuntimeLogging.Configure(current.LogLauncherFile, current.LogLauncherVerbose);
+        _ = GameLoggingOptions.SaveAsync(_config, current);
+    }
+
+    partial void OnLogClientChanged(bool value) => PersistLoggingOptions();
+    partial void OnSeparateModLoggerChanged(bool value) => PersistLoggingOptions();
+    partial void OnLogLoaderChanged(bool value) => PersistLoggingOptions();
+    partial void OnLogLoaderDebugChanged(bool value) => PersistLoggingOptions();
+    partial void OnLogLoaderTraceChanged(bool value) => PersistLoggingOptions();
+    partial void OnLogLauncherFileChanged(bool value) => PersistLoggingOptions();
+    partial void OnLogLauncherVerboseChanged(bool value) => PersistLoggingOptions();
+
+    [RelayCommand]
+    public void OpenLogFile(string? fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return;
+        var fullPath = Path.Combine(LogsDir, fileName);
+        if (!File.Exists(fullPath))
+        {
+            HasError = false;
+            StatusMessage = Loc.Current == Loc.English
+                ? $"Log file '{fileName}' has not been created yet."
+                : $"Файл лога «{fileName}» ещё не создан.";
+            return;
+        }
+
+        try
+        {
+            ShellOpen.Open(fullPath);
+        }
+        catch (Exception ex)
+        {
+            HasError = true;
+            StatusMessage = $"Не удалось открыть файл лога: {ex.Message}";
+        }
     }
 
     partial void OnIsFontPlexChanged(bool value) { if (!_suppressFont && value) SelectFont(ThemeManager.DefaultFontKey); }

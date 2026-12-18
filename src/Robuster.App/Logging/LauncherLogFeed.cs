@@ -62,6 +62,14 @@ public sealed class LauncherLogFeed : ILogEventSink
             message = $"{message} — {logEvent.Exception.GetType().Name}: {logEvent.Exception.Message}";
 
         var entry = new LauncherLogEntry(logEvent.Timestamp, logEvent.Level, source, message);
+        AppendEntry(entry);
+    }
+
+    public static void Append(LogEventLevel level, string source, string message) =>
+        AppendEntry(new LauncherLogEntry(DateTimeOffset.Now, level, source, message));
+
+    private static void AppendEntry(LauncherLogEntry entry)
+    {
         lock (Sync)
         {
             Buffer.Add(entry);

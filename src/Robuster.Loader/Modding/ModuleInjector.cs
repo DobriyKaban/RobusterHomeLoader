@@ -1,16 +1,14 @@
 using System.Reflection;
 using HarmonyLib;
 using Robuster.Modding.Injection;
+using Robuster.Modding.Stealth;
 
 namespace Robuster.Loader.Modding;
 
-/// <summary>
-/// Binds postfix hooks onto Robust module load methods once Robust.Shared is in the process.
-/// Uses AccessTools instead of compile-time patch attributes so attach can wait for the engine.
-/// </summary>
 internal static class ModuleInjector
 {
-    private static int _attached;
+    private static int _sharedAttached;
+    private static int _clientAttached;
     private static Harmony? _harmony;
 
     public static void Attach(Harmony harmony)
@@ -23,12 +21,24 @@ internal static class ModuleInjector
 
     private static void TryAttach(Assembly assembly)
     {
-        if (assembly.GetName().Name != "Robust.Shared")
+        if (_harmony == null) return;
+        var name = assembly.GetName().Name;
+
+        if (string.Equals(name, "Robust.Client", StringComparison.Ordinal))
+        {
+            if (Interlocked.Exchange(ref _clientAttached, 1) == 0)
+                SentryPatcher.PatchClientStealth(_harmony, assembly);
             return;
-        if (Interlocked.Exchange(ref _attached, 1) != 0)
+        }
+
+        if (!string.Equals(name, "Robust.Shared", StringComparison.Ordinal))
             return;
-        if (_harmony == null)
+
+        if (Interlocked.Exchange(ref _sharedAttached, 1) != 0)
             return;
+
+        SentryPatcher.PatchModLoader(_harmony, () => ModHost.Instance.OnEngineLoaded());
+        SentryPatcher.PatchEngineStealth(_harmony, assembly);
 
         var loaderType = assembly.GetType("Robust.Shared.ContentPack.ModLoader");
         if (loaderType == null)

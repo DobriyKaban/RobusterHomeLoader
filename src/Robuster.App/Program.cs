@@ -23,9 +23,9 @@ internal class Program
         LauncherPaths.EnsureDirectories();
 
         var logConfig = new LoggerConfiguration()
-            .MinimumLevel.Debug()
+            .MinimumLevel.ControlledBy(LauncherRuntimeLogging.LevelSwitch)
             .WriteTo.Sink(LauncherLogFeed.Instance)
-            .WriteTo.File(Path.Combine(LauncherPaths.DirLogs, "launcher-.log"), rollingInterval: RollingInterval.Day);
+            .WriteTo.Sink(LauncherRuntimeLogging.CreateFileSink(Path.Combine(LauncherPaths.DirLogs, "launcher-.log")));
 
         if (isDebug)
         {
@@ -59,6 +59,7 @@ internal class Program
         finally
         {
             Log.CloseAndFlush();
+            LauncherRuntimeLogging.FileSink.Dispose();
         }
     }
 

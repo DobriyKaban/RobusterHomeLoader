@@ -11,11 +11,23 @@ public static class EnvironmentScrubber
     ];
 
     private static readonly ConcurrentDictionary<string, byte> ExtraProtectedVars = new(StringComparer.OrdinalIgnoreCase);
+    [ThreadStatic] private static bool _inConsume;
+
+    internal static bool IsConsuming => _inConsume;
 
     public static string? Consume(string variableName)
     {
         if (string.IsNullOrWhiteSpace(variableName)) return null;
-        var value = Environment.GetEnvironmentVariable(variableName);
+        string? value;
+        _inConsume = true;
+        try
+        {
+            value = Environment.GetEnvironmentVariable(variableName);
+        }
+        finally
+        {
+            _inConsume = false;
+        }
         Environment.SetEnvironmentVariable(variableName, null);
         ExtraProtectedVars.TryAdd(variableName, 0);
         return value;

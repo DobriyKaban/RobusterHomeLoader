@@ -60,6 +60,26 @@ public static class ContentPackGate
             verifier.SetValue(modLoader, (Func<string, Stream?>)OpenFromArmedFolders);
     }
 
+    public static bool TryInitLoadedAssembly(object modLoader, Assembly assembly)
+    {
+        ArgumentNullException.ThrowIfNull(modLoader);
+        ArgumentNullException.ThrowIfNull(assembly);
+
+        var cursor = modLoader.GetType();
+        while (cursor != null)
+        {
+            var initMod = cursor.GetMethod("InitMod", InstanceLookup, null, [typeof(Assembly)], null);
+            if (initMod != null)
+            {
+                initMod.Invoke(modLoader, [assembly]);
+                return true;
+            }
+            cursor = cursor.BaseType;
+        }
+
+        return false;
+    }
+
     public static bool TryFeedDiskAssembly(object modLoader, string diskPath)
     {
         ArgumentNullException.ThrowIfNull(modLoader);

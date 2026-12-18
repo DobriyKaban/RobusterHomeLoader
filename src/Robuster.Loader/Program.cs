@@ -168,10 +168,18 @@ internal class Program
         var configPath = Environment.GetEnvironmentVariable("ROBUSTER_CONFIG_PATH");
         if (!string.IsNullOrEmpty(configPath) && File.Exists(configPath))
         {
-            Console.WriteLine("[LOADER] Step 4a: GameController lock (before Harmony)");
-            EarlyEngineLock.SealController(clientAssembly);
-            Console.WriteLine("[LOADER] Step 4b: ModHost attach");
-            EarlyEngineLock.ThenAttach(clientAssembly);
+            var hasActivePayloads = ConfigureLoggingFromManifest(configPath);
+            if (hasActivePayloads)
+            {
+                Console.WriteLine("[LOADER] Step 4a: GameController lock (before Harmony)");
+                EarlyEngineLock.SealController(clientAssembly);
+                Console.WriteLine("[LOADER] Step 4b: ModHost attach");
+                EarlyEngineLock.ThenAttach(clientAssembly);
+            }
+            else
+            {
+                Robuster.Modding.Stealth.EnvironmentScrubber.Consume("ROBUSTER_CONFIG_PATH");
+            }
         }
 
         Console.WriteLine("[LOADER] Step 5: Mount ContentApi");
@@ -257,5 +265,30 @@ internal class Program
 
         var program = new Program(args[0], args[3..]);
         return program.Run() ? 0 : 1;
+    }
+
+    private static bool ConfigureLoggingFromManifest(string configPath)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(configPath));
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("logging", out var logging))
+            {
+                var enabled = logging.TryGetProperty("enabled", out var enProp) && enProp.GetBoolean();
+                var debug = logging.TryGetProperty("debug", out var dbgProp) && dbgProp.GetBoolean();
+                var trace = logging.TryGetProperty("trace", out var trcProp) && trcProp.GetBoolean();
+                Robuster.Modding.RobusterLogSettings.Configure(enabled, debug, trace);
+            }
+
+            var hasMods = root.TryGetProperty("mods", out var modsProp) && modsProp.GetArrayLength() > 0;
+            var hasPacks = root.TryGetProperty("resource_packs", out var packsProp) && packsProp.GetArrayLength() > 0;
+            return hasMods || hasPacks;
+        }
+        catch
+        {
+            return true;
+        }
     }
 }

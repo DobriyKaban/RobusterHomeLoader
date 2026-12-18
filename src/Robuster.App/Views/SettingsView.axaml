@@ -195,16 +195,114 @@
                 </StackPanel>
 
                 <StackPanel Spacing="10" IsVisible="{Binding IsLoggingTab}" MaxWidth="660" HorizontalAlignment="Left" Margin="0,0,0,20">
+                    <Border Classes="notice" Classes.error="{Binding HasError}" Classes.success="{Binding !HasError}"
+                            IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="11.5" />
+                    </Border>
+
+                    <Border Classes="panel">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.log.gameSection}" />
+                                <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.gameSectionDesc}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.client}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.clientDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogClient, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.separate}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.separateDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding SeparateModLogger, Mode=TwoWay}"
+                                              IsEnabled="{Binding LogClient}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.loader}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.loaderDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogLoader, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.loaderDebug}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.loaderDebugDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogLoaderDebug, Mode=TwoWay}"
+                                              IsEnabled="{Binding LogLoader}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.loaderTrace}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.loaderTraceDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogLoaderTrace, Mode=TwoWay}"
+                                              IsEnabled="{Binding LogLoader}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.log.launcherSection}" />
+                                <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.launcherSectionDesc}" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.launcherFile}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.launcherFileDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogLauncherFile, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.log.launcherVerbose}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.log.launcherVerboseDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding LogLauncherVerbose, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                     <Border Classes="panel">
                         <StackPanel Spacing="10">
                             <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.logs}" />
-                            <TextBlock Classes="subtitle" Text="Здесь сохраняются журналы запуска, загрузки контента и обнаружения патчей." />
+                            <TextBlock Classes="subtitle" Text="Здесь сохраняются журналы запуска, вывода игры, загрузки контента и обнаружения патчей." />
                             <Grid ColumnDefinitions="*,Auto">
                                 <SelectableTextBlock Text="{Binding LogsDir}" FontSize="10.5" Foreground="{DynamicResource TextDim}"
                                                      TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <Button Grid.Column="1" Classes="secondary" Content="{DynamicResource settings.open}"
                                         Command="{Binding OpenFolderCommand}" CommandParameter="{Binding LogsDir}" FontSize="11.5" Padding="10,6" />
                             </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Classes="secondary" Content="{DynamicResource settings.log.openClient}"
+                                        Command="{Binding OpenLogFileCommand}" CommandParameter="client-stdout.log" FontSize="11" Padding="10,5" />
+                                <Button Classes="secondary" Content="{DynamicResource settings.log.openLoader}"
+                                        Command="{Binding OpenLogFileCommand}" CommandParameter="client-loader.log" FontSize="11" Padding="10,5" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

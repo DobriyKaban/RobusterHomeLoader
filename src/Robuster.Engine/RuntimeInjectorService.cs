@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -42,6 +43,7 @@ public sealed class RuntimeInjectorService
 
     private readonly ILogger _logger = Log.ForContext<RuntimeInjectorService>();
     private readonly HashSet<int> _trackedPids = [];
+    private readonly ConcurrentDictionary<int, SemaphoreSlim> _pidGates = new();
     private readonly object _pidSync = new();
 
     public void TrackGameProcess(Process process)
@@ -54,6 +56,7 @@ public sealed class RuntimeInjectorService
     {
         lock (_pidSync)
             _trackedPids.Remove(pid);
+        _pidGates.TryRemove(pid, out _);
     }
 
     public bool IsInjectorAvailable => ResolveBootstrapDirectory() != null;
@@ -130,8 +133,19 @@ public sealed class RuntimeInjectorService
             .ToList();
     }
 
-    public Task<InjectionResult> InjectAsync(int pid, string payloadDllPath, string? typeName = null, string? methodName = null) =>
-        Task.Run(() => InjectCore(pid, payloadDllPath, typeName, methodName));
+    public async Task<InjectionResult> InjectAsync(int pid, string payloadDllPath, string? typeName = null, string? methodName = null)
+    {
+        var gate = _pidGates.GetOrAdd(pid, static _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() => InjectCore(pid, payloadDllPath, typeName, methodName)).ConfigureAwait(false);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
 
     private InjectionResult InjectCore(int pid, string payloadDllPath, string? typeName, string? methodName)
     {

@@ -18,6 +18,7 @@ public sealed record StealthMetricsSnapshot(
 
 public static class StealthManager
 {
+    private static readonly IRobusterLogger Logger = RobusterLog.ForContext("Stealth");
     private static readonly ConcurrentDictionary<Assembly, byte> HiddenAssemblies = new();
     private static readonly ConcurrentDictionary<string, byte> HiddenAssemblyNames = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<Assembly, byte> KnownEngineAsms = new();
@@ -45,7 +46,8 @@ public static class StealthManager
         "Mono.Cecil",
         "MonoMod.Iced",
         "Robuster.Loader",
-        "Robuster.Modding"
+        "Robuster.Modding",
+        "Payload.HotReload"
     ];
 
     private static readonly string[] StackInfraKeywords =
@@ -55,8 +57,20 @@ public static class StealthManager
         "MonoMod",
         "Mono.Cecil",
         "Robuster.Loader",
-        "Robuster.Modding"
+        "Robuster.Modding",
+        "Payload.HotReload"
     ];
+
+    private static readonly string[] AlwaysHiddenTypeNames =
+    [
+        "MarseyPatch",
+        "SubverterPatch",
+        "MarseyEntry",
+        "Sedition"
+    ];
+
+    private static readonly ConcurrentDictionary<string, byte> AutoCloakDirectories = new(StringComparer.OrdinalIgnoreCase);
+    private static int _autoCloakHooked;
 
     private static volatile bool _anyHiddenTypeRules;
     private static int _level = (int)StealthLevel.Strict;
@@ -74,6 +88,7 @@ public static class StealthManager
     [ThreadStatic] private static bool _inFromHidden;
     [ThreadStatic] private static bool _inLyingTypeAssembly;
     [ThreadStatic] private static bool _forceEngineView;
+    [ThreadStatic] private static bool _forceHiddenView;
 
     public static StealthLevel Level
     {
@@ -127,6 +142,47 @@ public static class StealthManager
         TypeCloak.CloakAssemblyTypes(asm);
     }
 
+    public static void RegisterHiddenCVar(string? name)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+            HiddenCvars.TryAdd(name.Trim(), 0);
+    }
+
+    public static void EnableAutoCloakForDirectories(IEnumerable<string> directories)
+    {
+        foreach (var dir in directories)
+        {
+            if (!string.IsNullOrWhiteSpace(dir))
+                AutoCloakDirectories.TryAdd(Path.GetFullPath(dir), 0);
+        }
+
+        if (Interlocked.Exchange(ref _autoCloakHooked, 1) != 0)
+            return;
+
+        AppDomain.CurrentDomain.AssemblyLoad += (_, args) => TryAutoCloakLoadedAssembly(args.LoadedAssembly);
+        foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            TryAutoCloakLoadedAssembly(asm);
+    }
+
+    private static void TryAutoCloakLoadedAssembly(Assembly? asm)
+    {
+        if (asm == null || asm.IsDynamic) return;
+        string? location = null;
+        try { location = asm.Location; } catch { }
+        if (string.IsNullOrEmpty(location)) return;
+
+        var fullLocation = Path.GetFullPath(location);
+        foreach (var dir in AutoCloakDirectories.Keys)
+        {
+            if (fullLocation.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+            {
+                RegisterHiddenAssembly(asm);
+                SeditionBridge.Bind(asm);
+                return;
+            }
+        }
+    }
+
     public static void Apply(HideManifest? manifest)
     {
         if (manifest == null) return;
@@ -174,6 +230,8 @@ public static class StealthManager
     public static IReadOnlyCollection<Assembly> GetHiddenAssemblies() => HiddenAssemblies.Keys.ToArray();
 
     public static IDisposable ForceEngineView() => new EngineViewScope();
+
+    public static IDisposable ForceHiddenCallerView() => new HiddenCallerScope();
 
     public static bool IsEngineViewForced() => _forceEngineView;
 
@@ -230,6 +288,7 @@ public static class StealthManager
     public static bool IsHiddenType(Type? type)
     {
         if (type == null || Level == StealthLevel.Disabled) return false;
+        if (IsAlwaysHiddenTypeName(type.Name)) return true;
         if (IsHiddenAsm(type.Assembly)) return true;
         if (Level >= StealthLevel.Standard && TypeCloak.IsCloaked(type)) return true;
         if (!_anyHiddenTypeRules) return false;
@@ -285,43 +344,46 @@ public static class StealthManager
 
     internal static bool FromHidden()
     {
-        if (_forceEngineView) return false;
-        if (_inFromHidden) return false;
+        if (_forceHiddenView) return true;
+        if (_forceEngineView || _inFromHidden) return false;
 
         _inFromHidden = true;
         try
         {
-            var stackTrace = new StackTrace(0, false);
+            var stackTrace = new StackTrace(1, false);
             var frames = stackTrace.GetFrames();
             if (frames == null) return false;
 
-            foreach (var frame in frames)
+            var limit = Math.Min(32, frames.Length);
+            for (var i = 0; i < limit; i++)
             {
-                var method = frame.GetMethod();
-                var asm = method?.DeclaringType?.Assembly;
+                var method = frames[i].GetMethod();
+                var declType = method?.DeclaringType;
+                if (declType == null) continue;
+
+                var asm = declType.Assembly;
                 if (asm == null || asm.IsDynamic) continue;
 
                 if (KnownEngineAsms.ContainsKey(asm))
                     return false;
 
                 var asmName = asm.GetName().Name ?? "";
-                if (asmName.Contains("Harmony") || asmName.Contains("MonoMod") || asmName.Contains("Mono.Cecil"))
+                if (IsInfrastructureOrRuntimeFrame(asmName))
                     continue;
 
-                if (asmName.StartsWith("Robuster.", StringComparison.Ordinal))
-                    continue;
+                if (HiddenAssemblies.ContainsKey(asm) || HiddenAssemblyNames.ContainsKey(asmName))
+                    return true;
 
-                var isHidden = HiddenAssemblies.ContainsKey(asm) || HiddenAssemblyNames.ContainsKey(asmName);
-
-                if (!isHidden &&
-                    (asmName.StartsWith("Robust.", StringComparison.Ordinal) ||
-                     asmName.StartsWith("Content.", StringComparison.Ordinal) ||
-                     asmName.StartsWith("System.", StringComparison.Ordinal)))
+                if (asmName.StartsWith("Content.", StringComparison.Ordinal))
                 {
                     KnownEngineAsms.TryAdd(asm, 0);
+                    return false;
                 }
 
-                return isHidden;
+                if (asmName.StartsWith("Robust.", StringComparison.Ordinal))
+                    continue;
+
+                return false;
             }
 
             return false;
@@ -332,11 +394,68 @@ public static class StealthManager
         }
     }
 
+    private static bool IsInfrastructureOrRuntimeFrame(string asmName) =>
+        string.IsNullOrEmpty(asmName) ||
+        asmName.Equals("mscorlib", StringComparison.OrdinalIgnoreCase) ||
+        asmName.Equals("netstandard", StringComparison.OrdinalIgnoreCase) ||
+        asmName.StartsWith("System.", StringComparison.Ordinal) ||
+        asmName.StartsWith("Microsoft.", StringComparison.Ordinal) ||
+        asmName.Contains("Harmony", StringComparison.OrdinalIgnoreCase) ||
+        asmName.Contains("MonoMod", StringComparison.OrdinalIgnoreCase) ||
+        asmName.Contains("Mono.Cecil", StringComparison.OrdinalIgnoreCase) ||
+        asmName.StartsWith("Robuster.", StringComparison.OrdinalIgnoreCase) ||
+        asmName.Equals("Payload.HotReload", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsAlwaysHiddenTypeName(string? name)
+    {
+        if (string.IsNullOrEmpty(name)) return false;
+        foreach (var target in AlwaysHiddenTypeNames)
+        {
+            if (string.Equals(name, target, StringComparison.Ordinal))
+                return true;
+        }
+        return false;
+    }
+
     private static bool IsBuiltInInfrastructureName(string name) =>
         name.Contains("Harmony", StringComparison.OrdinalIgnoreCase) ||
         name.Contains("MonoMod", StringComparison.OrdinalIgnoreCase) ||
         name.Contains("Mono.Cecil", StringComparison.OrdinalIgnoreCase) ||
-        name.StartsWith("Robuster.", StringComparison.OrdinalIgnoreCase);
+        name.StartsWith("Robuster.", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Payload.HotReload", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool FromContentAssembly()
+    {
+        if (_forceEngineView) return true;
+        var trace = new StackTrace(1, false);
+        var frames = trace.GetFrames();
+        if (frames == null) return false;
+
+        foreach (var frame in frames)
+        {
+            var declType = frame.GetMethod()?.DeclaringType;
+            if (declType == null) continue;
+            var asmName = declType.Assembly.GetName().Name ?? "";
+            if (asmName.StartsWith("Content.", StringComparison.Ordinal))
+                return true;
+            if (asmName.StartsWith("Robust.", StringComparison.Ordinal))
+                return false;
+        }
+        return false;
+    }
+
+    public static bool ShouldFilterEntityComponent(object? component)
+    {
+        if (component == null || Level == StealthLevel.Disabled || FromHidden()) return false;
+        return IsHiddenType(component.GetType());
+    }
+
+    public static IEnumerable<T> LyingComponents<T>(IEnumerable<T> original)
+    {
+        if (original == null) return original!;
+        if (Level == StealthLevel.Disabled || FromHidden()) return original;
+        return original.Where(c => c != null && !IsHiddenType(c.GetType())).ToList();
+    }
 
     private static bool IsInternalReflectionCaller()
     {
@@ -452,13 +571,19 @@ public static class StealthManager
 
     public static Type[] LyingTyper(Type[] original)
     {
-        if (Level == StealthLevel.Disabled || FromHidden()) return original;
+        if (Level == StealthLevel.Disabled || original.Length == 0 || _inFromHidden) return original;
 
-        if (TypeCloak.TryGetCachedTypes(out var cached))
+        var ownerAsm = original[0].Assembly;
+        if (!_anyHiddenTypeRules && !IsHiddenAsm(ownerAsm) && !TypeCloak.HasAssemblyRules(ownerAsm))
+            return original;
+
+        if (FromHidden()) return original;
+
+        if (TypeCloak.TryGetCachedTypes(ownerAsm, out var cached))
             return cached;
 
         var filtered = original.Where(t => !IsHiddenType(t)).ToArray();
-        TypeCloak.StoreCachedTypes(filtered);
+        TypeCloak.StoreCachedTypes(ownerAsm, filtered);
         return filtered;
     }
 
@@ -467,20 +592,22 @@ public static class StealthManager
 
     public static Type? LyingGetType(Type? original)
     {
-        if (original == null || Level == StealthLevel.Disabled) return original;
+        if (original == null || Level == StealthLevel.Disabled || !IsHiddenType(original)) return original;
         if (FromHidden()) return original;
-        if (!IsHiddenType(original)) return original;
 
         Interlocked.Increment(ref _typeProbesBlocked);
+        if (RobusterLogSettings.EnableTrace)
+            Logger.Trace("Blocked Type.GetType probe for {Type}", original.FullName ?? original.Name);
         return null;
     }
 
     public static string LyingLocation(string original, Assembly instance)
     {
-        if (Level < StealthLevel.Standard || FromHidden()) return original;
-        if (!IsHiddenAsm(instance)) return original;
+        if (Level < StealthLevel.Standard || !IsHiddenAsm(instance) || FromHidden()) return original;
 
         Interlocked.Increment(ref _locationProbesBlocked);
+        if (RobusterLogSettings.EnableTrace)
+            Logger.Trace("Spoofed Assembly.Location for {Assembly}", instance.GetName().Name ?? "?");
         try
         {
             var robust = AppDomain.CurrentDomain.GetAssemblies()
@@ -496,8 +623,8 @@ public static class StealthManager
 
     public static string LyingStackTrace(string original)
     {
-        if (Level == StealthLevel.Disabled || FromHidden()) return original;
-        if (string.IsNullOrEmpty(original)) return original;
+        if (Level == StealthLevel.Disabled || string.IsNullOrEmpty(original)) return original;
+        if (!StackLineMentionsHidden(original) || FromHidden()) return original;
 
         var sb = new StringBuilder(original.Length);
         var hadAny = false;
@@ -525,26 +652,27 @@ public static class StealthManager
 
     public static Assembly LyingTypeAssembly(Assembly original, Type instance)
     {
-        if (Level < StealthLevel.Standard || _inLyingTypeAssembly) return original;
-        if (FromHidden()) return original;
+        if (Level < StealthLevel.Standard || _inLyingTypeAssembly || _inFromHidden || _forceHiddenView)
+            return original;
 
         _inLyingTypeAssembly = true;
         try
         {
-            if (IsInternalReflectionCaller())
+            if (!IsHiddenAsm(original) && !IsHiddenType(instance))
                 return original;
 
-            if (IsHiddenAsm(original) || IsHiddenType(instance))
-            {
-                Interlocked.Increment(ref _typeAssembliesSpoofed);
-                var robust = AppDomain.CurrentDomain.GetAssemblies()
-                    .FirstOrDefault(a => a.GetName().Name == "Robust.Client");
-                if (robust != null && !robust.IsDynamic)
-                    return robust;
+            if (FromHidden() || IsInternalReflectionCaller())
+                return original;
 
-                return typeof(object).Assembly;
-            }
-            return original;
+            Interlocked.Increment(ref _typeAssembliesSpoofed);
+            if (RobusterLogSettings.EnableTrace)
+                Logger.Trace("Spoofed Type.Assembly for {Type}", instance.FullName ?? instance.Name);
+            var robust = AppDomain.CurrentDomain.GetAssemblies()
+                .FirstOrDefault(a => a.GetName().Name == "Robust.Client");
+            if (robust != null && !robust.IsDynamic)
+                return robust;
+
+            return typeof(object).Assembly;
         }
         finally
         {
@@ -561,7 +689,7 @@ public static class StealthManager
     public static IEnumerable<string> LyingCvars(IEnumerable<string> original)
     {
         if (original == null) return original!;
-        if (Level == StealthLevel.Disabled || FromHidden() || HiddenCvars.IsEmpty) return original;
+        if (Level == StealthLevel.Disabled || HiddenCvars.IsEmpty || FromHidden()) return original;
 
         var result = new List<string>();
         foreach (var name in original)
@@ -574,13 +702,15 @@ public static class StealthManager
 
     public static string? LyingEnvironmentVariable(string? original, string? variableName)
     {
-        if (Level < StealthLevel.Standard || string.IsNullOrEmpty(original) || FromHidden())
+        if (EnvironmentScrubber.IsConsuming || Level < StealthLevel.Standard || string.IsNullOrEmpty(original))
             return original;
 
-        if (!EnvironmentScrubber.IsProtectedVariable(variableName))
+        if (!EnvironmentScrubber.IsProtectedVariable(variableName) || FromHidden())
             return original;
 
         Interlocked.Increment(ref _envProbesBlocked);
+        if (RobusterLogSettings.EnableTrace)
+            Logger.Trace("Blocked Environment.GetEnvironmentVariable({Var})", variableName ?? "?");
         return null;
     }
 
@@ -589,5 +719,12 @@ public static class StealthManager
         private readonly bool _prev = _forceEngineView;
         public EngineViewScope() => _forceEngineView = true;
         public void Dispose() => _forceEngineView = _prev;
+    }
+
+    private sealed class HiddenCallerScope : IDisposable
+    {
+        private readonly bool _prev = _forceHiddenView;
+        public HiddenCallerScope() => _forceHiddenView = true;
+        public void Dispose() => _forceHiddenView = _prev;
     }
 }

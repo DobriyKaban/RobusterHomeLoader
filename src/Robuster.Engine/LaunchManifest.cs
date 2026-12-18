@@ -11,7 +11,8 @@ public static class LaunchManifest
 
     public static RobusterLaunchConfig FromSelection(
         IEnumerable<IRobusterMod> activeMods,
-        IEnumerable<ResourcePack> activeResourcePacks)
+        IEnumerable<ResourcePack> activeResourcePacks,
+        GameLoggingOptions? logging = null)
     {
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var mods = new List<string>();
@@ -34,12 +35,24 @@ public static class LaunchManifest
             .Where(Directory.Exists)
             .ToList();
 
-        return new RobusterLaunchConfig(mods, packs);
+        RobusterLaunchLoggingConfig? launchLogging = null;
+        if (logging != null && logging.HasAnyClientOrLoaderLogging)
+        {
+            launchLogging = new RobusterLaunchLoggingConfig(
+                logging.LogLoader,
+                logging.LogLoaderDebug,
+                logging.LogLoaderTrace,
+                logging.SeparateModLogger);
+        }
+
+        return new RobusterLaunchConfig(mods, packs, launchLogging);
     }
 
     public static string? WriteIfNeeded(RobusterLaunchConfig config)
     {
-        if (config.ModDllPaths.Count == 0 && config.ResourcePackDirectories.Count == 0)
+        if (config.ModDllPaths.Count == 0 &&
+            config.ResourcePackDirectories.Count == 0 &&
+            config.Logging == null)
             return null;
 
         LauncherPaths.EnsureDirectories();

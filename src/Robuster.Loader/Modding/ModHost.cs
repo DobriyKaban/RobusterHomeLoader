@@ -96,6 +96,18 @@ public class ModHost
 
         SentryPatcher.PatchEngineStealth(Harmony, SharedAssembly);
 
+        var initUninlined = Robuster.Modding.Injection.CallSiteUninliner.EnsureCallersUninlined(Harmony);
+        if (initUninlined > 0)
+            _logger.Information("Un-inlined {Count} JIT call site(s) on ModRunLevel.Init.", initUninlined);
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(2000);
+            var late = Robuster.Modding.Injection.CallSiteUninliner.EnsureCallersUninlined(Harmony);
+            if (late > 0)
+                _logger.Information("Un-inlined {Count} deferred JIT call site(s).", late);
+        });
+
         if (_runtimeMods.Count == 0) return;
 
         var context = new ModContext(_clientAssembly, SharedAssembly, Harmony, _logger);
