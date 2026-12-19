@@ -31,7 +31,7 @@ public partial class ModsHubViewModel : ViewModelBase, IDisposable
         string? modsDirectory = null, string? packsDirectory = null, Robuster.Engine.RuntimeInjectorService? injector = null)
     {
         Patches = new ModsViewModel(mods, modsDirectory, config, injector);
-        Packs = new ResourcePacksViewModel(packs, packsDirectory);
+        Packs = new ResourcePacksViewModel(packs, packsDirectory, config);
         Addons = new AddonsViewModel(addons);
     }
 

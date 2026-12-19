@@ -68,6 +68,8 @@ echo [*] Starting Full Release Publish (win-x64)...
 echo =====================================================================
 
 set OUT_DIR=publish\win-x64
+set BIN_DIR=%OUT_DIR%\bin
+set DATA_DIR=%OUT_DIR%\data
 if exist "%OUT_DIR%" (
     echo [*] Cleaning old publish directory...
     rmdir /s /q "%OUT_DIR%"
@@ -86,7 +88,7 @@ if exist "..\injector\build.ps1" (
 
 echo.
 echo [*] Publishing Robuster.App (Main Launcher)...
-call :PUBLISH_PROJECT "src\Robuster.App" "src\Robuster.App\Robuster.App.csproj" "-r win-x64 --no-self-contained" "%OUT_DIR%"
+call :PUBLISH_PROJECT "src\Robuster.App" "src\Robuster.App\Robuster.App.csproj" "-r win-x64 --no-self-contained" "%BIN_DIR%"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to publish Robuster.App!
     if "%~1"=="" pause
@@ -95,78 +97,84 @@ if %ERRORLEVEL% neq 0 (
 
 echo.
 echo [*] Publishing Robuster.Loader (Game Bootstrap Runner)...
-call :PUBLISH_PROJECT "src\Robuster.Loader" "src\Robuster.Loader\Robuster.Loader.csproj" "-r win-x64 --no-self-contained" "%OUT_DIR%\loader"
+call :PUBLISH_PROJECT "src\Robuster.Loader" "src\Robuster.Loader\Robuster.Loader.csproj" "-r win-x64 --no-self-contained" "%BIN_DIR%\loader"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Failed to publish Robuster.Loader!
     if "%~1"=="" pause
     exit /b %ERRORLEVEL%
 )
 
-if exist "%OUT_DIR%\loader\zstd.dll" (
-    copy /y "%OUT_DIR%\loader\zstd.dll" "%OUT_DIR%\loader\libzstd.dll" >nul
+if exist "%BIN_DIR%\loader\zstd.dll" (
+    copy /y "%BIN_DIR%\loader\zstd.dll" "%BIN_DIR%\loader\libzstd.dll" >nul
 )
 
 echo.
 echo [*] Publishing Sample Plugins (Community Store)...
-call :PUBLISH_PROJECT "src\Robuster.Plugin.SampleStore" "src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj" "" "%OUT_DIR%\addons\Store"
+call :PUBLISH_PROJECT "src\Robuster.Plugin.SampleStore" "src\Robuster.Plugin.SampleStore\Robuster.Plugin.SampleStore.csproj" "" "%DATA_DIR%\addons\Store"
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to publish Sample Store plugin, continuing...
 )
 
 echo.
 echo [*] Publishing Test Addons (PageSculptor, Calculator, NavStudio)...
-call :PUBLISH_PROJECT "src\Robuster.Addon.PageSculptor" "src\Robuster.Addon.PageSculptor\Robuster.Addon.PageSculptor.csproj" "" "%OUT_DIR%\addons\PageSculptor"
+call :PUBLISH_PROJECT "src\Robuster.Addon.PageSculptor" "src\Robuster.Addon.PageSculptor\Robuster.Addon.PageSculptor.csproj" "" "%DATA_DIR%\addons\PageSculptor"
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to publish PageSculptor addon, continuing...
 )
-call :PUBLISH_PROJECT "src\Robuster.Addon.Calculator" "src\Robuster.Addon.Calculator\Robuster.Addon.Calculator.csproj" "" "%OUT_DIR%\addons\Calculator"
+call :PUBLISH_PROJECT "src\Robuster.Addon.Calculator" "src\Robuster.Addon.Calculator\Robuster.Addon.Calculator.csproj" "" "%DATA_DIR%\addons\Calculator"
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to publish Calculator addon, continuing...
 )
-call :PUBLISH_PROJECT "src\Robuster.Addon.NavStudio" "src\Robuster.Addon.NavStudio\Robuster.Addon.NavStudio.csproj" "" "%OUT_DIR%\addons\NavStudio"
+call :PUBLISH_PROJECT "src\Robuster.Addon.NavStudio" "src\Robuster.Addon.NavStudio\Robuster.Addon.NavStudio.csproj" "" "%DATA_DIR%\addons\NavStudio"
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to publish NavStudio addon, continuing...
 )
 
 echo.
 echo [*] Setting up launcher files and directories...
-:: Create handy executable alias
-if exist "%OUT_DIR%\Robuster.App.exe" (
-    copy /y "%OUT_DIR%\Robuster.App.exe" "%OUT_DIR%\RobusterHomeLoader.exe" >nul
-)
-
-:: Create mods and resourcepacks folders in output
-if not exist "%OUT_DIR%\mods" mkdir "%OUT_DIR%\mods"
-if not exist "%OUT_DIR%\resourcepacks" mkdir "%OUT_DIR%\resourcepacks"
-if not exist "%OUT_DIR%\injector" mkdir "%OUT_DIR%\injector"
+if not exist "%DATA_DIR%\mods" mkdir "%DATA_DIR%\mods"
+if not exist "%DATA_DIR%\resourcepacks" mkdir "%DATA_DIR%\resourcepacks"
+if not exist "%DATA_DIR%\addons" mkdir "%DATA_DIR%\addons"
+if not exist "%BIN_DIR%\injector" mkdir "%BIN_DIR%\injector"
 
 if exist "..\injector\target\release\bootstrap.dll" (
     echo [*] Copying Runtime Injector binaries...
-    copy /y "..\injector\target\release\bootstrap.dll" "%OUT_DIR%\injector\bootstrap.dll" >nul
-    copy /y "..\injector\target\release\Payload.HotReload.dll" "%OUT_DIR%\injector\Payload.HotReload.dll" >nul
-    copy /y "..\injector\target\release\Payload.HotReload.deps.json" "%OUT_DIR%\injector\Payload.HotReload.deps.json" >nul
-    copy /y "..\injector\target\release\Payload.HotReload.runtimeconfig.json" "%OUT_DIR%\injector\Payload.HotReload.runtimeconfig.json" >nul
-    if exist "%OUT_DIR%\0Harmony.dll" (
-        copy /y "%OUT_DIR%\0Harmony.dll" "%OUT_DIR%\injector\0Harmony.dll" >nul
-    ) else if exist "%OUT_DIR%\loader\0Harmony.dll" (
-        copy /y "%OUT_DIR%\loader\0Harmony.dll" "%OUT_DIR%\injector\0Harmony.dll" >nul
+    copy /y "..\injector\target\release\bootstrap.dll" "%BIN_DIR%\injector\bootstrap.dll" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.dll" "%BIN_DIR%\injector\Payload.HotReload.dll" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.deps.json" "%BIN_DIR%\injector\Payload.HotReload.deps.json" >nul
+    copy /y "..\injector\target\release\Payload.HotReload.runtimeconfig.json" "%BIN_DIR%\injector\Payload.HotReload.runtimeconfig.json" >nul
+    if exist "%BIN_DIR%\0Harmony.dll" (
+        copy /y "%BIN_DIR%\0Harmony.dll" "%BIN_DIR%\injector\0Harmony.dll" >nul
+    ) else if exist "%BIN_DIR%\loader\0Harmony.dll" (
+        copy /y "%BIN_DIR%\loader\0Harmony.dll" "%BIN_DIR%\injector\0Harmony.dll" >nul
     )
 )
 
-:: Copy Debug Console batch launcher to output
 if exist "RobusterHomeLoader_Debug.bat" (
-    echo [*] Copying RobusterHomeLoader_Debug.bat to output...
+    echo [*] Copying RobusterHomeLoader_Debug.bat to root...
     copy /y "RobusterHomeLoader_Debug.bat" "%OUT_DIR%\RobusterHomeLoader_Debug.bat" >nul
-    copy /y "RobusterHomeLoader_Debug.bat" "%OUT_DIR%\Run_Debug.bat" >nul
 )
 
-:: Write signing key if present in Core
-if not exist "%OUT_DIR%\signing_key" (
+if not exist "%BIN_DIR%\signing_key" (
     (
         echo -----BEGIN PUBLIC KEY-----
         echo MCowBQYDK2VwAyEApQ9mAhMLbmhQqRH7itgNo75S5rCSMsMXvVRmMv1d9NQ=
         echo -----END PUBLIC KEY-----
-    ) > "%OUT_DIR%\signing_key"
+    ) > "%BIN_DIR%\signing_key"
+)
+
+echo.
+echo [*] Creating root launcher host and pruning unnecessary binaries...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference = 'Stop'; $out = (Resolve-Path '%OUT_DIR%').Path; $bin = Join-Path $out 'bin'; $data = Join-Path $out 'data'; $dotnetRoot = Split-Path (Get-Command dotnet).Source; $sdkDir = Get-ChildItem (Join-Path $dotnetRoot 'sdk') -Directory | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName; $hostModel = Join-Path $sdkDir 'Microsoft.NET.HostModel.dll'; & dotnet fsi --nologo -r:$hostModel 'tools\CreateRootHost.fsx' $out; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Remove-Item (Join-Path $bin 'Robuster.App.exe') -Force -ErrorAction SilentlyContinue; Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -in '.pdb','.xml','.dylib','.a','.so' -or $_.Name -match '\.so\.\d+$' } | Remove-Item -Force -ErrorAction SilentlyContinue; Get-ChildItem $out -Recurse -Directory -Filter 'runtimes' | ForEach-Object { Get-ChildItem $_.FullName -Directory | Where-Object { $_.Name -ne 'win-x64' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }; $hostBins = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase); Get-ChildItem $bin -File | ForEach-Object { [void]$hostBins.Add($_.Name) }; $addonsRoot = Join-Path $data 'addons'; if (Test-Path $addonsRoot) { Get-ChildItem $addonsRoot -Directory | ForEach-Object { $rt = Join-Path $_.FullName 'runtimes'; if (Test-Path $rt) { Remove-Item $rt -Recurse -Force -ErrorAction SilentlyContinue }; Get-ChildItem $_.FullName -File | Where-Object { $hostBins.Contains($_.Name) -or $_.Extension -eq '.pdb' -or $_.Name -eq 'Robuster.App.exe' } | Remove-Item -Force -ErrorAction SilentlyContinue } }"
+if %ERRORLEVEL% neq 0 (
+    echo [ERROR] Failed to finalize release layout!
+    if "%~1"=="" pause
+    exit /b %ERRORLEVEL%
+)
+if not exist "%OUT_DIR%\RobusterHomeLoader.exe" (
+    echo [ERROR] Root RobusterHomeLoader.exe was not generated!
+    if "%~1"=="" pause
+    exit /b 1
 )
 
 echo.
@@ -269,7 +277,7 @@ set "PUB_EXTRA=%~3"
 set "PUB_OUT=%~4"
 for /L %%I in (1,1,5) do (
     if exist "%PUB_PROJ_DIR%\obj\Release" rmdir /s /q "%PUB_PROJ_DIR%\obj\Release" 2>nul
-    dotnet publish "%PUB_CSPROJ%" -c Release %PUB_EXTRA% --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false -o "%PUB_OUT%"
+    dotnet publish "%PUB_CSPROJ%" -c Release %PUB_EXTRA% --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=false -p:DebugType=none -p:DebugSymbols=false -o "%PUB_OUT%"
     if !ERRORLEVEL! equ 0 exit /b 0
     ping -n 3 127.0.0.1 >nul
 )

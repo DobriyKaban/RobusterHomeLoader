@@ -1,0 +1,592 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:ui="clr-namespace:Robuster.App.Controls"
+             x:Class="Robuster.App.Views.PackBuilderView" x:DataType="vm:PackBuilderViewModel">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Border Grid.Row="0" Classes="panel" Padding="14,10" Margin="0,0,0,10">
+            <Grid RowDefinitions="Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding IsCacheSourceMode}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="storage" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Из кэша игры" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding IsFolderSourceMode}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Из папки игры" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <TextBlock Text="{Binding IndexSummary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Classes="ghost" Padding="10,6" Margin="6,0,0,0" Click="LoadProject_Click" ToolTip.Tip="Открыть проект .rpack / .mrespack">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                            <TextBlock Text="Открыть" FontSize="11.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="ghost" Padding="10,6" Margin="6,0,0,0" Click="SaveProject_Click" ToolTip.Tip="Сохранить проект">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ui:VectorIcon Kind="copy" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                            <TextBlock Text="Сохранить" FontSize="11.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="secondary" Padding="12,6" Margin="8,0,0,0"
+                            IsEnabled="{Binding HasGame}" Click="CompileZip_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ui:VectorIcon Kind="upload" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                            <TextBlock Text="Собрать ZIP" FontSize="11.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="4" Classes="secondary" Padding="12,6" Margin="6,0,0,0"
+                            IsEnabled="{Binding HasGame}" Click="ExportFolder_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                            <TextBlock Text="В папку" FontSize="11.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="5" Classes="primary" Padding="14,6" Margin="6,0,0,0"
+                            IsEnabled="{Binding HasGame}" Command="{Binding InstallToLauncherCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ui:VectorIcon Kind="check" Width="12" Height="12" Foreground="{Binding $parent[Button].Foreground}" />
+                            <TextBlock Text="Установить в лаунчер" FontSize="11.5" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,10,0,0" ColumnDefinitions="*,Auto">
+                    <Grid IsVisible="{Binding IsCacheSourceMode}" ColumnDefinitions="220,8,*,8,Auto">
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding DbSources}" SelectedItem="{Binding SelectedDbSource}" HorizontalAlignment="Stretch" FontSize="11.5">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ContentSourceItemViewModel">
+                                    <TextBlock Text="{Binding Title}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding DbVersions}" SelectedItem="{Binding SelectedDbVersion}" HorizontalAlignment="Stretch" FontSize="11.5">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VersionItemViewModel">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding StatsDisplay}" FontSize="10.5" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="4" Classes="secondary" Padding="10,6" Command="{Binding RescanCommand}" IsEnabled="{Binding !IsIndexing}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Индексировать" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid IsVisible="{Binding IsFolderSourceMode}" ColumnDefinitions="*,8,Auto,6,Auto">
+                        <TextBox Text="{Binding GameRoot}" Watermark="Путь к папке space-station-14 или распакованному Resources..." FontSize="11.5" Height="32" />
+                        <Button Grid.Column="2" Classes="secondary" Padding="11,6" Click="PickGameFolder_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Выбрать папку" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="4" Classes="secondary" Padding="10,6" Command="{Binding RescanCommand}" IsEnabled="{Binding !IsIndexing}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="refresh" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Сканировать" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Classes="panel" Padding="12,8" Margin="0,0,0,10" IsVisible="{Binding IsIndexing}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5">
+                    <ProgressBar Value="{Binding ScanValue}" Maximum="{Binding ScanMax}" Height="5" />
+                    <TextBlock Text="{Binding ScanLabel}" FontSize="10.5" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" Text="{Binding ScanPercent, StringFormat='{}{0}%'}" FontSize="11.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Panel Grid.Row="2">
+        <Grid ColumnDefinitions="300,6,*,6,320">
+            <Border Grid.Column="0" Classes="panel" Padding="0" ClipToBounds="True">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="12,10,12,8">
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding ShowEntitiesMode}" Command="{Binding ShowEntitiesTabCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="mods" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Предметы" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding !ShowEntitiesMode}" Command="{Binding ShowRsisTabCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="layers" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Спрайты RSI" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+
+                    <TextBox Grid.Row="1" Margin="12,0,12,8" Height="32" FontSize="11.5" Watermark="Поиск предметов по id / имени..."
+                             IsVisible="{Binding ShowEntitiesMode}" Text="{Binding EntityQuery, Mode=TwoWay}" />
+                    <TextBox Grid.Row="1" Margin="12,0,12,8" Height="32" FontSize="11.5" Watermark="Поиск по пути /Textures/..."
+                             IsVisible="{Binding !ShowEntitiesMode}" Text="{Binding RsiQuery, Mode=TwoWay}" />
+
+                    <ListBox x:Name="EntitiesListBox" Grid.Row="2" ItemsSource="{Binding EntitiesView}" SelectedItem="{Binding SelectedEntity}"
+                             IsVisible="{Binding ShowEntitiesMode}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PackEntityItemViewModel">
+                                <Grid ColumnDefinitions="38,10,*" Height="42">
+                                    <Border Width="38" Height="38" CornerRadius="8" Background="{DynamicResource Inset}"
+                                            BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                                        <Image Source="{Binding Thumb}" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding Display}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextDim}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <ListBox x:Name="RsisListBox" Grid.Row="2" ItemsSource="{Binding RsisView}" SelectedItem="{Binding SelectedRsi}"
+                             IsVisible="{Binding !ShowEntitiesMode}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PackRsiItemViewModel">
+                                <Grid ColumnDefinitions="38,10,*" Height="42">
+                                    <Border Width="38" Height="38" CornerRadius="8" Background="{DynamicResource Inset}"
+                                            BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
+                                        <Image Source="{Binding DefaultStateVM.Thumb}" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding SizeInfo}" FontSize="10" Foreground="{DynamicResource TextDim}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="6" Background="Transparent" />
+
+            <Border Grid.Column="2" Classes="panel" Padding="14">
+                <Panel>
+                    <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding SelectedRsi, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Grid Grid.Row="0" ColumnDefinitions="64,12,*,Auto" Margin="0,0,0,10">
+                            <Border Width="64" Height="64" CornerRadius="10" Background="{DynamicResource Inset}"
+                                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" ClipToBounds="True">
+                                <ui:AnimatedSprite
+                                    Source="{Binding SelectedState.Strip}"
+                                    CellWidth="{Binding SelectedState.Rsi.Width, FallbackValue=32}"
+                                    CellHeight="{Binding SelectedState.Rsi.Height, FallbackValue=32}"
+                                    Frames="{Binding SelectedState.State.Frames, FallbackValue=1}"
+                                    Directions="{Binding SelectedState.State.Directions, FallbackValue=1}"
+                                    Direction="{Binding PreviewDirection}"
+                                    CycleDirections="True"
+                                    Checker="True" />
+                            </Border>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="sectionTitle" Text="{Binding SelectedRsi.Title}" />
+                                <TextBlock Text="{Binding SelectedRsi.Path}" FontSize="11" Foreground="{DynamicResource AccentInk}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding SelectedRsi.SizeInfo}" FontSize="10.5" Foreground="{DynamicResource TextDim}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                        IsVisible="{Binding HasMultipleDirections}">
+                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10.5" Content="Авто"
+                                              IsChecked="{Binding IsAutoDirection, Mode=OneWay}"
+                                              Command="{Binding SetPreviewDirectionCommand}" CommandParameter="-1" />
+                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10.5" Content="Ю"
+                                              IsChecked="{Binding IsSouthDirection, Mode=OneWay}"
+                                              Command="{Binding SetPreviewDirectionCommand}" CommandParameter="0" />
+                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10.5" Content="С"
+                                              IsChecked="{Binding IsNorthDirection, Mode=OneWay}"
+                                              Command="{Binding SetPreviewDirectionCommand}" CommandParameter="1" />
+                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10.5" Content="В"
+                                              IsChecked="{Binding IsEastDirection, Mode=OneWay}"
+                                              Command="{Binding SetPreviewDirectionCommand}" CommandParameter="2" />
+                                <ToggleButton Classes="chip" Padding="7,4" FontSize="10.5" Content="З"
+                                              IsChecked="{Binding IsWestDirection, Mode=OneWay}"
+                                              Command="{Binding SetPreviewDirectionCommand}" CommandParameter="3" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="1" IsVisible="{Binding HasMultipleDirections}"
+                                Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="eyebrow" Text="НАПРАВЛЕНИЯ СОСТОЯНИЯ — МОЖНО ЗАМЕНЯТЬ ОТДЕЛЬНО" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding SelectedStateDirections}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PackDirectionItemViewModel">
+                                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                                        CornerRadius="8" Width="88" Padding="6">
+                                                    <StackPanel Spacing="4">
+                                                        <Border Width="44" Height="44" CornerRadius="6" Background="{DynamicResource Inset}" HorizontalAlignment="Center">
+                                                            <Image Source="{Binding Thumb}" Stretch="Uniform" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" TextAlignment="Center" />
+                                                        <Button Classes="secondary" HorizontalAlignment="Stretch" Padding="0,3"
+                                                                Command="{Binding $parent[UserControl].((vm:PackBuilderViewModel)DataContext).StartReplaceDirectionCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <TextBlock Text="Заменить" FontSize="10" HorizontalAlignment="Center" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2">
+                            <ItemsControl ItemsSource="{Binding CurrentStates}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PackStateItemViewModel">
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                                CornerRadius="10" Margin="0,0,8,8" Width="136" Padding="8">
+                                            <StackPanel Spacing="6">
+                                                <Button Classes="rowSelect" Padding="0" HorizontalAlignment="Center"
+                                                        Command="{Binding $parent[UserControl].((vm:PackBuilderViewModel)DataContext).SelectStateCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Border Width="96" Height="96" CornerRadius="8" Background="{DynamicResource Inset}">
+                                                        <Image Source="{Binding Thumb}" Stretch="Uniform" />
+                                                    </Border>
+                                                </Button>
+                                                <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Info}" FontSize="10" Foreground="{DynamicResource TextDim}" TextAlignment="Center" />
+                                                <Button Classes="secondary" HorizontalAlignment="Stretch" Padding="0,5"
+                                                        Command="{Binding $parent[UserControl].((vm:PackBuilderViewModel)DataContext).StartReplaceStateCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                                        <ui:VectorIcon Kind="brush" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                                        <TextBlock Text="Заменить" FontSize="11" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="3" Classes="ghost" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                Command="{Binding StartReplaceWholeRsiCommand}" CommandParameter="{Binding SelectedRsi}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ui:VectorIcon Kind="layers" Width="12" Height="12" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Заменить весь RSI целиком" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel IsVisible="{Binding SelectedRsi, Converter={x:Static ObjectConverters.IsNull}}"
+                                VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Margin="20">
+                        <ui:VectorIcon Kind="brush" Width="30" Height="30" Foreground="{DynamicResource BorderStrong}" HorizontalAlignment="Center" />
+                        <TextBlock Classes="subtitle" Text="Выберите предмет или RSI-спрайт слева для просмотра состояний и замен." TextAlignment="Center" MaxWidth="280" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Panel>
+            </Border>
+
+            <GridSplitter Grid.Column="3" Width="6" Background="Transparent" />
+
+            <Border Grid.Column="4" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,*,Auto,Auto">
+                    <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
+                        <TextBlock Classes="eyebrow" Text="ПАСПОРТ РЕСУРС-ПАКА" />
+                        <TextBox Watermark="Название пака" Height="30" FontSize="12" Text="{Binding PackName}" />
+                        <Grid ColumnDefinitions="*,6,82">
+                            <TextBox Grid.Column="0" Watermark="Автор" Height="30" FontSize="11.5" Text="{Binding PackAuthor}" />
+                            <TextBox Grid.Column="2" Watermark="Версия" Height="30" FontSize="11.5" Text="{Binding PackVersion}" />
+                        </Grid>
+                        <TextBox Watermark="Описание пака" Height="30" FontSize="11.5" Text="{Binding PackDescription}" />
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBox Watermark="icon.png (необязательно)" Height="30" FontSize="11" IsReadOnly="True" Text="{Binding IconPath}" />
+                            <Button Grid.Column="1" Classes="secondary" Padding="8,5" Margin="4,0,0,0" Click="PickIcon_Click" ToolTip.Tip="Выбрать icon.png">
+                                <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                            </Button>
+                            <Button Grid.Column="2" Classes="ghost" Padding="8,5" Margin="4,0,0,0" Command="{Binding ClearIconCommand}" ToolTip.Tip="Убрать иконку">
+                                <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource TextSecondary}" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1" RowDefinitions="Auto,*">
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+                            <TextBlock Classes="eyebrow" Text="ОЧЕРЕДЬ ЗАМЕН" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Replacements.Count, StringFormat='({0})'}" FontSize="10.5" Foreground="{DynamicResource AccentInk}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Grid.Row="1" IsVisible="{Binding HasMultipleDirections}"
+                                Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="eyebrow" Text="НАПРАВЛЕНИЯ СОСТОЯНИЯ — МОЖНО ЗАМЕНЯТЬ ОТДЕЛЬНО" />
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding SelectedStateDirections}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PackDirectionItemViewModel">
+                                                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                                        CornerRadius="8" Width="88" Padding="6">
+                                                    <StackPanel Spacing="4">
+                                                        <Border Width="44" Height="44" CornerRadius="6" Background="{DynamicResource Inset}" HorizontalAlignment="Center">
+                                                            <Image Source="{Binding Thumb}" Stretch="Uniform" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Label}" FontSize="10.5" FontWeight="SemiBold" TextAlignment="Center" />
+                                                        <Button Classes="secondary" HorizontalAlignment="Stretch" Padding="0,3"
+                                                                Command="{Binding $parent[UserControl].((vm:PackBuilderViewModel)DataContext).StartReplaceDirectionCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <TextBlock Text="Заменить" FontSize="10" HorizontalAlignment="Center" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2">
+                            <ItemsControl ItemsSource="{Binding Replacements}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PackReplacementItemViewModel">
+                                        <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                                CornerRadius="8" Padding="8" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="34,16,34,8,*,Auto">
+                                                <Border Width="34" Height="34" CornerRadius="6" Background="{DynamicResource Inset}">
+                                                    <Image Source="{Binding OriginalThumb}" Stretch="Uniform" />
+                                                </Border>
+                                                <ui:VectorIcon Grid.Column="1" Kind="right" Width="10" Height="10" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Border Grid.Column="2" Width="34" Height="34" CornerRadius="6" Background="{DynamicResource Inset}">
+                                                    <Image Source="{Binding ReplacementThumb}" Stretch="Uniform" />
+                                                </Border>
+                                                <StackPanel Grid.Column="4" VerticalAlignment="Center" Spacing="1">
+                                                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="5" Classes="ghost" Padding="6,4" VerticalAlignment="Center" ToolTip.Tip="Убрать замену"
+                                                        Command="{Binding $parent[UserControl].((vm:PackBuilderViewModel)DataContext).RemoveReplacementCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <ui:VectorIcon Kind="trash" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,4">
+                        <TextBlock Classes="eyebrow" Text="ЖУРНАЛ СБОРКИ" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="ghost" Padding="6,2" Command="{Binding ClearLogCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <ui:VectorIcon Kind="broom" Width="10" Height="10" Foreground="{DynamicResource TextDim}" />
+                                <TextBlock Text="Очистить" FontSize="10" Foreground="{DynamicResource TextDim}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBox Grid.Row="3" Classes="code" Height="115" IsReadOnly="True" AcceptsReturn="True" FontSize="10.5"
+                             Text="{Binding LogLinesText, Mode=OneWay}" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+        </Grid>
+        <Border Background="#CC0C0F14" CornerRadius="12" IsVisible="{Binding IsIndexing}" IsHitTestVisible="True">
+            <Border Classes="panel" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,18">
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="sectionTitle" Text="Загрузка текстур и сущностей…" />
+                        <TextBlock Grid.Column="1" Text="{Binding ScanPercent, StringFormat='{}{0}%'}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ProgressBar IsIndeterminate="True" Height="4" />
+                    <TextBlock Text="{Binding ScanLabel}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </Border>
+        </Panel>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="2,8,2,0">
+            <Border Classes="notice" Classes.error="{Binding StatusIsError}" Classes.success="{Binding !StatusIsError}"
+                    Padding="10,5" IsVisible="{Binding StatusBanner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding StatusBanner}" FontSize="11" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsWorking}" VerticalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="90" Height="4" />
+                <TextBlock Text="Сборка..." FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                <Button Classes="ghost" Padding="6,4" Command="{Binding CancelWorkCommand}">
+                    <ui:VectorIcon Kind="close" Width="11" Height="11" Foreground="{DynamicResource Danger}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="0" Grid.RowSpan="4" IsVisible="{Binding ReplacementOpen}" ZIndex="30">
+            <Border Background="#B007090D" IsHitTestVisible="True" />
+            <Border Classes="panel" Width="760" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="18">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Classes="sectionTitle" Text="Замена спрайта" VerticalAlignment="Center" />
+                            <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="8,3">
+                                <TextBlock Text="{Binding ReplacementTargetText}" FontSize="11" Foreground="{DynamicResource AccentInk}" />
+                            </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost" Padding="6,4" Command="{Binding CancelReplacementCommand}">
+                            <ui:VectorIcon Kind="close" Width="12" Height="12" Foreground="{DynamicResource TextSecondary}" />
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding SourcePngMode}" Command="{Binding SetReplacePngSourceCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="brush" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Свой файл / папка" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Classes="chip" Padding="10,5" FontSize="11" IsChecked="{Binding SourceGameMode}" Command="{Binding SetReplaceGameSourceCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <ui:VectorIcon Kind="mods" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                <TextBlock Text="Из индекса игры" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="190,14,*">
+                        <Border Grid.Column="0" Background="{DynamicResource Card}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="eyebrow" Text="ПРЕВЬЮ ЗАМЕНЫ" />
+                                <Border Width="140" Height="140" CornerRadius="8" Background="{DynamicResource Inset}" HorizontalAlignment="Center" ClipToBounds="True">
+                                    <Panel>
+                                        <ui:AnimatedSprite
+                                            Source="{Binding SelectedSourceState.Strip}"
+                                            CellWidth="{Binding SelectedSourceState.Rsi.Width, FallbackValue=32}"
+                                            CellHeight="{Binding SelectedSourceState.Rsi.Height, FallbackValue=32}"
+                                            Frames="{Binding SelectedSourceState.State.Frames, FallbackValue=1}"
+                                            Directions="{Binding SelectedSourceState.State.Directions, FallbackValue=1}"
+                                            Direction="{Binding SourcePreviewDirection}"
+                                            CycleDirections="True"
+                                            Checker="True"
+                                            IsVisible="{Binding SourceGameMode}"
+                                            Width="140" Height="140" />
+                                        <Image Source="{Binding PngPreview}" Stretch="Uniform" Width="140" Height="140" IsVisible="{Binding SourceFileUiVisible}" />
+                                    </Panel>
+                                </Border>
+                                <TextBlock Text="{Binding PngPath}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" MaxLines="3" IsVisible="{Binding SourceFileUiVisible}" />
+                                <Button Classes="secondary" HorizontalAlignment="Stretch" IsVisible="{Binding ShowPngPickerUi}" Click="PickReplacementPng_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                        <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="Выбрать PNG" FontSize="11" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="secondary" HorizontalAlignment="Stretch" IsVisible="{Binding ShowFolderPickerUi}" Click="PickReplacementFolder_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                        <ui:VectorIcon Kind="folder" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                        <TextBlock Text="Папка с RSI" FontSize="11" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Grid.Column="2" RowDefinitions="*,Auto">
+                            <Grid Grid.Row="0" IsVisible="{Binding SourceGameMode}" ColumnDefinitions="*,8,*">
+                                <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                                    <TextBox Height="30" FontSize="11" Watermark="Найти RSI..." Text="{Binding SourceQuery, Mode=TwoWay}" Margin="0,0,0,6" />
+                                    <ListBox x:Name="SourceRsiListBox" Grid.Row="1" ItemsSource="{Binding SourceRsiList}" SelectedItem="{Binding SelectedSourceRsi}" Height="220" Background="Transparent" BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PackRsiItemViewModel">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" Height="34">
+                                                    <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource Inset}">
+                                                        <Image Source="{Binding DefaultStateVM.Thumb}" Stretch="Uniform" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Path}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                                <StackPanel Grid.Column="2" Spacing="6" IsVisible="{Binding !IsWholeRsiMode}">
+                                    <ListBox ItemsSource="{Binding SourceStateList}" SelectedItem="{Binding SelectedSourceState}"
+                                             Height="224" Background="Transparent" BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:PackStateItemViewModel">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" Height="36">
+                                                    <Border Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Inset}">
+                                                        <Image Source="{Binding Thumb}" Stretch="Uniform" />
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Info}" FontSize="9.5" Foreground="{DynamicResource TextDim}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSourceMultipleDirections}">
+                                        <ToggleButton Classes="chip" Padding="6,3" FontSize="10" Content="Авто"
+                                                      IsChecked="{Binding IsSourceDirAuto, Mode=OneWay}"
+                                                      Command="{Binding SetSourceDirectionCommand}" CommandParameter="-1" />
+                                        <ToggleButton Classes="chip" Padding="6,3" FontSize="10" Content="Ю"
+                                                      IsChecked="{Binding IsSourceDirSouth, Mode=OneWay}"
+                                                      Command="{Binding SetSourceDirectionCommand}" CommandParameter="0" />
+                                        <ToggleButton Classes="chip" Padding="6,3" FontSize="10" Content="С"
+                                                      IsChecked="{Binding IsSourceDirNorth, Mode=OneWay}"
+                                                      Command="{Binding SetSourceDirectionCommand}" CommandParameter="1" />
+                                        <ToggleButton Classes="chip" Padding="6,3" FontSize="10" Content="В"
+                                                      IsChecked="{Binding IsSourceDirEast, Mode=OneWay}"
+                                                      Command="{Binding SetSourceDirectionCommand}" CommandParameter="2" />
+                                        <ToggleButton Classes="chip" Padding="6,3" FontSize="10" Content="З"
+                                                      IsChecked="{Binding IsSourceDirWest, Mode=OneWay}"
+                                                      Command="{Binding SetSourceDirectionCommand}" CommandParameter="3" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Grid.Row="0" Classes="notice" VerticalAlignment="Top" IsVisible="{Binding SourceFileUiVisible}" Padding="14">
+                                <TextBlock FontSize="11.5" TextWrapping="Wrap"
+                                           Text="Выберите PNG-файл слева (или папку с готовым .rsi при замене всего RSI). Картинка будет автоматически приведена к размерам и кадрам целевого состояния." />
+                            </Border>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                <Button Classes="ghost" Padding="14,7" Command="{Binding CancelReplacementCommand}">
+                                    <TextBlock Text="Отмена" FontSize="11.5" />
+                                </Button>
+                                <Button Classes="primary" Padding="16,7" Command="{Binding ConfirmReplacementCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ui:VectorIcon Kind="check" Width="11" Height="11" Foreground="{Binding $parent[Button].Foreground}" />
+                                        <TextBlock Text="Применить замену" FontSize="11.5" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
+

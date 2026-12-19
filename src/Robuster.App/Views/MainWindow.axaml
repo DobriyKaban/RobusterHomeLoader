@@ -147,7 +147,7 @@
                     <Border x:Name="NavPanel" DockPanel.Dock="Left" Width="224"
                             Background="{DynamicResource Rail}"
                             BorderBrush="{DynamicResource RailBorder}" BorderThickness="0,0,1,0">
-                        <Grid x:Name="SidebarGrid" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto" Margin="11,12,11,9">
+                        <Grid x:Name="SidebarGrid" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" Margin="11,12,11,9">
                             <Grid x:Name="SidebarHeader" Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
                                   Margin="4,0,4,12" Background="Transparent"
                                   PointerPressed="TitleZone_PointerPressed" DoubleTapped="TitleZone_DoubleTapped">
@@ -159,36 +159,9 @@
                                 </Border>
                             </Grid>
 
-                            <StackPanel x:Name="SidebarStationCard" Grid.Row="1" Spacing="5" Margin="0,0,0,12">
-                                <TextBlock Classes="eyebrow" Text="СТАНЦИЯ" Margin="4,0,0,0" />
-                                <Button Classes="sidebarCard" Command="{Binding GoToServersCommand}">
-                                    <Grid ColumnDefinitions="Auto,*,Auto">
-                                        <Panel Width="28" Height="28">
-                                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource Inset}"
-                                                    BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1">
-                                                <ui:VectorIcon Kind="server" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                               Foreground="{DynamicResource Accent}" />
-                                            </Border>
-                                            <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                                     Fill="{DynamicResource Good}" IsVisible="{Binding IsGameRunning}" />
-                                            <Ellipse Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                                     Fill="{DynamicResource Accent}" IsVisible="{Binding !IsGameRunning}" />
-                                        </Panel>
-                                        <StackPanel Grid.Column="1" Margin="9,0,6,0" VerticalAlignment="Center" Spacing="1">
-                                            <TextBlock Text="{Binding ActiveStationName}" FontSize="11.5" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Classes="faint" FontSize="9.5" Text="{Binding ActiveStationSub}"
-                                                       Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                        <ui:VectorIcon Grid.Column="2" Kind="down" Width="10" Height="10" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource TextFaint}" />
-                                    </Grid>
-                                </Button>
-                            </StackPanel>
+                            <TextBlock x:Name="SidebarNavLabel" Grid.Row="1" Classes="eyebrow" Text="ЛАУНЧЕР" Margin="4,0,0,6" />
 
-                            <TextBlock x:Name="SidebarNavLabel" Grid.Row="2" Classes="eyebrow" Text="ЛАУНЧЕР" Margin="4,0,0,6" />
-
-                            <Panel Grid.Row="3" VerticalAlignment="Top">
+                            <Panel Grid.Row="2" VerticalAlignment="Top">
                                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                     <Panel>
                                         <ItemsControl x:Name="NavItems" ItemsSource="{Binding NavigationItems}">
@@ -230,7 +203,7 @@
                                 </ScrollViewer>
                             </Panel>
 
-                            <Border x:Name="SidebarStatusCard" Grid.Row="4" Classes="panel" CornerRadius="10" Padding="10,9" Margin="0,10,0,8">
+                            <Border x:Name="SidebarStatusCard" Grid.Row="3" Classes="panel" CornerRadius="10" Padding="10,9" Margin="0,10,0,8">
                                 <StackPanel Spacing="6">
                                     <Grid ColumnDefinitions="Auto,*,Auto">
                                         <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}" VerticalAlignment="Center"
@@ -247,7 +220,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Button x:Name="SidebarAccountCard" Grid.Row="5" Classes="sidebarCard accountButton" Margin="0,0,0,9"
+                            <Button x:Name="SidebarAccountCard" Grid.Row="4" Classes="sidebarCard accountButton" Margin="0,0,0,9"
                                     Command="{Binding GoToAccountCommand}" AutomationProperties.Name="Управление аккаунтами">
                                 <Grid ColumnDefinitions="Auto,*,Auto">
                                     <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentTintBg}"
@@ -266,7 +239,7 @@
                                 </Grid>
                             </Button>
 
-                            <Grid x:Name="SidebarFooter" Grid.Row="6" ColumnDefinitions="*,Auto" Margin="4,0">
+                            <Grid x:Name="SidebarFooter" Grid.Row="5" ColumnDefinitions="*,Auto" Margin="4,0">
                                 <TextBlock Classes="code" FontSize="9.5" Text="{Binding LauncherVersionLabel, StringFormat='ROBUSTER {0}'}" />
                                 <TextBlock Grid.Column="1" Classes="code" FontSize="9.5" Text="{Binding PlatformTag}" />
                             </Grid>

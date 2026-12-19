@@ -169,6 +169,8 @@ public static class Loc
         ["tools.folders"] = ("Папки", "Folders"),
         ["tools.list"] = ("Список", "List"),
         ["tools.loading"] = ("Загружаем содержимое…", "Loading content…"),
+        ["tools.packbuilder.name"] = ("Сборщик ресурс-паков", "Resource Pack Builder"),
+        ["tools.packbuilder.desc"] = ("Визуальная замена RSI-спрайтов, анимаций и установка паков прямо в лаунчер.", "Visual RSI sprite & animation replacement and direct pack installation.")
     };
 
     public static string Current { get; private set; } = Russian;

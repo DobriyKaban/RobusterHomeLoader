@@ -33,15 +33,38 @@ public partial class ModsViewModel : ViewModelBase
     [ObservableProperty] private string _hookSearchQuery = "";
     [ObservableProperty] private bool _isHooksExpanded = true;
     [ObservableProperty] private bool _showOnlyConflictingHooks;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPreloadMode), nameof(IsRuntimeMode), nameof(ModeHintText), nameof(Summary))] private PatchInjectionMode _injectionMode;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPreloadMode), nameof(IsRuntimeMode), nameof(ModeHintText), nameof(Summary), nameof(ShowPreloadFallbackButton))] private PatchInjectionMode _injectionMode;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasMultipleRunningGames))] private ObservableCollection<InjectableProcessInfo> _runningProcesses = [];
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasRunningGame), nameof(GameTargetStatus), nameof(Summary))] private InjectableProcessInfo? _selectedProcess;
     [ObservableProperty] private string? _injectionStatus;
-    [ObservableProperty] private bool _hasInjectionError;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsInjectionOk))] private bool _hasInjectionError;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowPreloadFallbackButton))] private bool _suggestPreloadFallback;
 
     public bool IsPreloadMode => InjectionMode == PatchInjectionMode.Preload;
     public bool IsRuntimeMode => InjectionMode == PatchInjectionMode.Runtime;
     public bool IsInjectorReady => _injector.IsInjectorAvailable;
+    public bool IsInjectionOk => !HasInjectionError;
+    public bool ShowPreloadFallbackButton => IsRuntimeMode && (!IsInjectorReady || SuggestPreloadFallback);
+    public string InjectorDiagnosticsHint
+    {
+        get
+        {
+            var diag = _injector.GetDiagnostics();
+            if (!diag.IsPlatformSupported)
+                return "Runtime-инжект поддерживается только на Windows x64 — переключитесь на режим «При запуске».";
+
+            if (diag.HasBootstrapDll && diag.HasPayloadHelperDll)
+                return string.Empty;
+
+            var missing = (!diag.HasBootstrapDll, !diag.HasPayloadHelperDll) switch
+            {
+                (true, true) => "bootstrap.dll и Payload.HotReload.dll",
+                (true, false) => "bootstrap.dll",
+                _ => "Payload.HotReload.dll"
+            };
+            return $"Не найдены компоненты инжектора ({missing}). Проверьте карантин антивируса, выполните build.bat --publish или используйте режим «При запуске».";
+        }
+    }
     public bool HasRunningGame => SelectedProcess != null;
     public bool HasMultipleRunningGames => RunningProcesses.Count > 1;
     public string GameTargetStatus => SelectedProcess != null
@@ -82,6 +105,7 @@ public partial class ModsViewModel : ViewModelBase
         {
             InjectionStatus = null;
             HasInjectionError = false;
+            SuggestPreloadFallback = false;
         }
         RecomputeConflicts();
     }
@@ -103,6 +127,8 @@ public partial class ModsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasRunningGame));
         OnPropertyChanged(nameof(GameTargetStatus));
         OnPropertyChanged(nameof(IsInjectorReady));
+        OnPropertyChanged(nameof(InjectorDiagnosticsHint));
+        OnPropertyChanged(nameof(ShowPreloadFallbackButton));
         OnPropertyChanged(nameof(Summary));
 
         if (!HasRunningGame)
@@ -135,12 +161,14 @@ public partial class ModsViewModel : ViewModelBase
 
         mod.IsInjecting = true;
         HasInjectionError = false;
+        SuggestPreloadFallback = false;
         InjectionStatus = $"Внедряем «{mod.Name}» в PID {SelectedProcess.Pid}...";
 
         try
         {
             var result = await _injector.InjectAsync(SelectedProcess.Pid, mod.SourcePath);
             HasInjectionError = !result.Success;
+            SuggestPreloadFallback = !result.Success && result.SuggestPreloadFallback;
             InjectionStatus = result.Message;
             if (result.Success)
             {
@@ -151,6 +179,7 @@ public partial class ModsViewModel : ViewModelBase
         catch (Exception ex)
         {
             HasInjectionError = true;
+            SuggestPreloadFallback = true;
             InjectionStatus = $"Ошибка инжекта: {ex.Message}";
         }
         finally

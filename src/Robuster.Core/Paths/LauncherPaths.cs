@@ -8,13 +8,14 @@ public static class LauncherPaths
 
     public static readonly string DirUserData = GetUserDataDir();
     public static readonly string DirLocalData = GetLocalUserDataDir();
+    public static readonly string DirPortableData = GetPortableDataDir();
 
     public static readonly string DirEngines = Path.Combine(DirLocalData, "engines");
     public static readonly string DirModules = Path.Combine(DirLocalData, "modules");
     public static readonly string DirContent = Path.Combine(DirLocalData, "content");
-    public static readonly string DirMods = Path.Combine(DirUserData, "mods");
-    public static readonly string DirResourcePacks = Path.Combine(DirUserData, "resourcepacks");
-    public static readonly string DirAddons = Path.Combine(DirUserData, "addons");
+    public static readonly string DirMods = Path.Combine(DirPortableData, "mods");
+    public static readonly string DirResourcePacks = Path.Combine(DirPortableData, "resourcepacks");
+    public static readonly string DirAddons = Path.Combine(DirPortableData, "addons");
     public static readonly string DirAddonData = Path.Combine(DirUserData, "addon-data");
     public static readonly string DirThemes = Path.Combine(DirUserData, "themes");
     public static readonly string DirLogs = Path.Combine(DirUserData, "logs");
@@ -83,5 +84,34 @@ public static class LauncherPaths
         }
 
         return GetUserDataDir();
+    }
+
+    private static string GetPortableDataDir()
+    {
+        var overrideRoot = Environment.GetEnvironmentVariable("ROBUSTER_DATA_DIR");
+        if (!string.IsNullOrEmpty(overrideRoot))
+            return overrideRoot;
+
+        var candidates = new List<string>();
+        var processDir = Path.GetDirectoryName(Environment.ProcessPath);
+        if (!string.IsNullOrEmpty(processDir))
+            candidates.Add(processDir);
+        if (!string.IsNullOrEmpty(AppContext.BaseDirectory))
+        {
+            candidates.Add(AppContext.BaseDirectory);
+            var parent = Directory.GetParent(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            if (parent != null)
+                candidates.Add(parent.FullName);
+        }
+
+        foreach (var root in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var dataDir = Path.Combine(root, "data");
+            var binDir = Path.Combine(root, "bin");
+            if (Directory.Exists(binDir) && Directory.Exists(dataDir))
+                return dataDir;
+        }
+
+        return DirUserData;
     }
 }

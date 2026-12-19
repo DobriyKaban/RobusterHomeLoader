@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Services;
 using Robuster.Core.Paths;
+using Robuster.Core.Storage;
 using Robuster.Modding;
 
 namespace Robuster.App.ViewModels;
@@ -45,13 +46,16 @@ public partial class ResourcePackItemViewModel : ObservableObject
 public partial class ResourcePacksViewModel : ViewModelBase
 {
     private readonly ResourcePackManager _packManager;
+    private readonly ConfigRepository? _config;
+    private bool _suppressSave;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))] private ObservableCollection<ResourcePackItemViewModel> _packs = [];
     [ObservableProperty] private string _packsDirectory = LauncherPaths.DirResourcePacks;
     public string Summary => Packs.Count == 0 ? "Ресурс-паки ещё не установлены" : $"Установлено: {Packs.Count}. Включено: {Packs.Count(pack => pack.IsEnabled)}.";
 
-    public ResourcePacksViewModel(ResourcePackManager packManager, string? packsDirectory = null)
+    public ResourcePacksViewModel(ResourcePackManager packManager, string? packsDirectory = null, ConfigRepository? config = null)
     {
         _packManager = packManager;
+        _config = config;
         PacksDirectory = packsDirectory ?? LauncherPaths.DirResourcePacks;
         RefreshPacks();
     }
@@ -61,34 +65,51 @@ public partial class ResourcePacksViewModel : ViewModelBase
     {
         var previousStates = Packs.ToDictionary(pack => pack.Id, pack => (pack.IsEnabled, pack.Priority));
         _packManager.DiscoverResourcePacks(PacksDirectory);
-        var items = new List<ResourcePackItemViewModel>();
-        foreach (var pack in _packManager.Packs)
+        if (previousStates.Count == 0)
+            ResourcePackStateStore.Apply(_packManager, _config);
+
+        _suppressSave = true;
+        try
         {
-            var state = previousStates.GetValueOrDefault(pack.Id, (pack.IsEnabled, pack.Priority));
-            pack.IsEnabled = state.IsEnabled;
-            pack.Priority = state.Priority;
-            var item = new ResourcePackItemViewModel
+            var items = new List<ResourcePackItemViewModel>();
+            foreach (var pack in _packManager.Packs)
             {
-                SourcePack = pack, Id = pack.Id, Name = pack.Name, Author = pack.Author, Version = pack.Version,
-                Description = pack.Description, Priority = state.Priority, IsEnabled = state.IsEnabled, IconPath = pack.IconPath
-            };
-            if (item.IconPath != null)
-            {
-                try { using var stream = File.OpenRead(item.IconPath); item.Icon = Bitmap.DecodeToWidth(stream, 96); }
-                catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or NullReferenceException) { item.Icon = null; }
+                var state = previousStates.Count > 0
+                    ? previousStates.GetValueOrDefault(pack.Id, (pack.IsEnabled, pack.Priority))
+                    : (pack.IsEnabled, pack.Priority);
+                pack.IsEnabled = state.IsEnabled;
+                pack.Priority = state.Priority;
+                var item = new ResourcePackItemViewModel
+                {
+                    SourcePack = pack, Id = pack.Id, Name = pack.Name, Author = pack.Author, Version = pack.Version,
+                    Description = pack.Description, Priority = state.Priority, IsEnabled = state.IsEnabled, IconPath = pack.IconPath
+                };
+                if (item.IconPath != null)
+                {
+                    try { using var stream = File.OpenRead(item.IconPath); item.Icon = Bitmap.DecodeToWidth(stream, 96); }
+                    catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException or NullReferenceException) { item.Icon = null; }
+                }
+                item.PropertyChanged += (_, args) =>
+                {
+                    if (args.PropertyName == nameof(ResourcePackItemViewModel.IsEnabled))
+                    {
+                        OnPropertyChanged(nameof(Summary));
+                        SaveState();
+                    }
+                };
+                items.Add(item);
             }
-            item.PropertyChanged += (_, args) =>
-            {
-                if (args.PropertyName == nameof(ResourcePackItemViewModel.IsEnabled)) OnPropertyChanged(nameof(Summary));
-            };
-            items.Add(item);
+            foreach (var previous in Packs) previous.Icon?.Dispose();
+            Packs = new ObservableCollection<ResourcePackItemViewModel>(items.OrderByDescending(pack => pack.Priority));
+            UpdatePositions(persist: false);
         }
-        foreach (var previous in Packs) previous.Icon?.Dispose();
-        Packs = new ObservableCollection<ResourcePackItemViewModel>(items.OrderByDescending(pack => pack.Priority));
-        UpdatePositions();
+        finally
+        {
+            _suppressSave = false;
+        }
     }
 
-    private void UpdatePositions()
+    private void UpdatePositions(bool persist = true)
     {
         for (var index = 0; index < Packs.Count; index++)
         {
@@ -98,6 +119,13 @@ public partial class ResourcePacksViewModel : ViewModelBase
             pack.CanMoveUp = index > 0;
             pack.CanMoveDown = index < Packs.Count - 1;
         }
+        if (persist) SaveState();
+    }
+
+    private void SaveState()
+    {
+        if (_suppressSave || _config == null) return;
+        ResourcePackStateStore.Save(Packs.Select(p => p.SourcePack), _config);
     }
 
     [RelayCommand]

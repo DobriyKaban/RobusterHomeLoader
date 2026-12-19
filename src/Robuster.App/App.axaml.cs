@@ -37,14 +37,35 @@ public partial class App : Application
         var loggingOptions = GameLoggingOptions.LoadAsync(config).GetAwaiter().GetResult();
         LauncherRuntimeLogging.Configure(loggingOptions.LogLauncherFile, loggingOptions.LogLauncherVerbose);
         ThemeManager.AttachEventBus(Services.GetRequiredService<EventBus>());
+        ProtocolHandlerService.EnsureRegisteredOnce(config);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var mainWindowViewModel = Services.GetRequiredService<MainWindowViewModel>();
-            desktop.MainWindow = new MainWindow
+            var mainWindow = new MainWindow
             {
                 DataContext = mainWindowViewModel
             };
+            desktop.MainWindow = mainWindow;
+
+            SingleInstanceBridge.Active?.BindActivationHandler(uri =>
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    if (mainWindow.WindowState == Avalonia.Controls.WindowState.Minimized)
+                        mainWindow.WindowState = Avalonia.Controls.WindowState.Normal;
+                    mainWindow.Show();
+                    mainWindow.Activate();
+                    mainWindowViewModel.HandleExternalUri(uri);
+                });
+            });
+
+            if (!string.IsNullOrWhiteSpace(SingleInstanceBridge.PendingStartupUri))
+            {
+                var startupUri = SingleInstanceBridge.PendingStartupUri;
+                SingleInstanceBridge.PendingStartupUri = null;
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => mainWindowViewModel.HandleExternalUri(startupUri));
+            }
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -165,9 +165,23 @@
                         </StackPanel>
                     </Border>
                     <Border Classes="panel">
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="10">
                             <TextBlock Classes="sectionTitle" Text="Запуск игры" />
-                            <TextBlock Classes="subtitle" Text="Подключение к серверам и запуск Space Station 14 выполняются на вкладке «Серверы». Лаунчер сам скачивает нужный движок и контент." />
+                            <TextBlock Classes="subtitle" Text="Подключение к серверам и запуск Space Station 14 выполняются на вкладке «Серверы». Лаунчер сам скачивает нужный движок и контент, а также позволяет запускать несколько окон игры одновременно." />
+                            <Border IsVisible="{Binding IsProtocolSupported}"
+                                    Background="{DynamicResource Inset}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1"
+                                    CornerRadius="8" Padding="12,10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="Протокол ss14:// и ss14s://" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ProtocolStatusText}" FontSize="11.5"
+                                                   Foreground="{DynamicResource InkMuted}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="subtle" Content="Привязать ss14:// к лаунчеру"
+                                            Command="{Binding RegisterProtocolsCommand}"
+                                            VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>

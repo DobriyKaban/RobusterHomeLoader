@@ -1,5 +1,6 @@
 using Avalonia;
 using Robuster.App.Logging;
+using Robuster.App.Services;
 using Robuster.Core.Paths;
 using Serilog;
 
@@ -10,6 +11,10 @@ internal class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        using var singleInstance = SingleInstanceBridge.AcquireOrForward(args);
+        if (!singleInstance.IsPrimary)
+            return;
+
         bool isDebug = args.Any(a => a.Equals("--debug", StringComparison.OrdinalIgnoreCase) ||
                                      a.Equals("--console", StringComparison.OrdinalIgnoreCase) ||
                                      a.Equals("-d", StringComparison.OrdinalIgnoreCase)) ||

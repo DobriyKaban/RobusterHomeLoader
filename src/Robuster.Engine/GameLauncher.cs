@@ -200,6 +200,8 @@ public class GameLauncher
         IEnumerable<string> LoaderCandidates(string dir)
         {
             yield return Path.Combine(dir, "loader", exeName);
+            yield return Path.Combine(dir, "bin", "loader", exeName);
+            yield return Path.Combine(dir, "publish", "win-x64", "bin", "loader", exeName);
             yield return Path.Combine(dir, "publish", "win-x64", "loader", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Debug", "net10.0-windows", exeName);
             yield return Path.Combine(dir, "src", "Robuster.Loader", "bin", "Release", "net10.0-windows", exeName);

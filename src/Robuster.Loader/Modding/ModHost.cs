@@ -173,6 +173,7 @@ public class ModHost
         if (!string.IsNullOrEmpty(configDir)) searchDirs.Add(Path.Combine(configDir, "mods"));
         searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "mods"));
         searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "..", "mods"));
+        searchDirs.Add(Path.Combine(AppContext.BaseDirectory, "..", "..", "data", "mods"));
 
         var manager = new ModManager();
         manager.DiscoverMods(searchDirs);

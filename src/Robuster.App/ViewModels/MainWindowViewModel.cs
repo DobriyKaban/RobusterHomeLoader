@@ -199,7 +199,15 @@ public partial class MainWindowViewModel : ViewModelBase
             {
                 Id = "tools", Title = Loc.T("nav.tools"), ShortTitle = Loc.T("nav.tools.short"), IconKey = "IconTerminal", IconName = "layers",
                 Section = Loc.T("section.launcher"),
-                PageFactory = () => new ToolsViewModel(_modManager, _proxySettings, _accountRepo, _authApi, _addonManager)
+                PageFactory = () => new ToolsViewModel(_modManager, _proxySettings, _accountRepo, _authApi, _addonManager, () =>
+                {
+                    _packManager.DiscoverResourcePacks(LauncherPaths.DirResourcePacks);
+                    ResourcePackStateStore.Apply(_packManager, _configRepo);
+                    var modsNav = NavigationItems.FirstOrDefault(nav => nav.Id == "mods");
+                    if (modsNav?.CachedPage is ModsHubViewModel modsHub)
+                        modsHub.Packs.RefreshPacks();
+                    RefreshNavBadges();
+                })
             },
             new()
             {
@@ -305,6 +313,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 _modManager.DiscoverMods(LauncherPaths.DirMods);
                 ModEnabledState.Apply(_modManager, _configRepo);
                 _packManager.DiscoverResourcePacks(LauncherPaths.DirResourcePacks);
+                ResourcePackStateStore.Apply(_packManager, _configRepo);
             });
             await _addonManager.DiscoverAndLoadAddonsAsync(LauncherPaths.DirAddons);
             RefreshAddonContributions();

@@ -81,6 +81,10 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _logLoaderTrace;
     [ObservableProperty] private bool _logLauncherFile = true;
     [ObservableProperty] private bool _logLauncherVerbose;
+    [ObservableProperty] private string _protocolStatusText = string.Empty;
+    [ObservableProperty] private bool _isProtocolRegistered;
+
+    public bool IsProtocolSupported => ProtocolHandlerService.IsSupported;
 
     public IReadOnlyList<ThemePreset> Presets => ThemeManager.Presets;
 
@@ -114,6 +118,7 @@ public partial class SettingsViewModel : ViewModelBase
         IsRussian = saved != Loc.English;
         IsEnglish = saved == Loc.English;
         LoadLoggingOptions();
+        RefreshProtocolStatus();
         _ = LoadThemeAsync();
         RefreshParticles();
         RefreshFontFlags();
@@ -661,6 +666,30 @@ public partial class SettingsViewModel : ViewModelBase
     private static string ToHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 
     public sealed record AddonSectionItem(string Id, string Title);
+
+    private void RefreshProtocolStatus()
+    {
+        if (!ProtocolHandlerService.IsSupported)
+        {
+            IsProtocolRegistered = false;
+            ProtocolStatusText = "Доступно только на Windows.";
+            return;
+        }
+
+        IsProtocolRegistered = ProtocolHandlerService.AreProtocolsRegistered();
+        ProtocolStatusText = IsProtocolRegistered
+            ? "Ссылки ss14:// и ss14s:// привязаны к этому лаунчеру"
+            : "Протокол ss14:// не привязан к текущему exe";
+    }
+
+    [RelayCommand]
+    public void RegisterProtocols()
+    {
+        var ok = ProtocolHandlerService.TryRegisterProtocols(out var message);
+        HasError = !ok;
+        StatusMessage = message;
+        RefreshProtocolStatus();
+    }
 
     [RelayCommand]
     public void OpenFolder(string? path)

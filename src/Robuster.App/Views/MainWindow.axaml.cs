@@ -138,7 +138,6 @@ public partial class MainWindow : Window
             SidebarGrid.Margin = vertical ? new Thickness(11, 12, 11, 9) : new Thickness(6, 4);
 
         if (SidebarHeader != null) SidebarHeader.IsVisible = vertical;
-        if (SidebarStationCard != null) SidebarStationCard.IsVisible = vertical;
         if (SidebarNavLabel != null) SidebarNavLabel.IsVisible = vertical;
         if (SidebarStatusCard != null) SidebarStatusCard.IsVisible = vertical;
         if (SidebarAccountCard != null) SidebarAccountCard.IsVisible = vertical;

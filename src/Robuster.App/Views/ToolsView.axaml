@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Robuster.App.ViewModels"
+             xmlns:views="clr-namespace:Robuster.App.Views"
              xmlns:ui="clr-namespace:Robuster.App.Controls"
              x:Class="Robuster.App.Views.ToolsView" x:DataType="vm:ToolsViewModel">
     <UserControl.Styles>
@@ -892,6 +893,10 @@
                     </Panel>
                 </Border>
             </Grid>
+
+            <Panel IsVisible="{Binding IsPackBuilderToolSelected}">
+                <views:PackBuilderView DataContext="{Binding PackBuilder}" />
+            </Panel>
         </Panel>
     </Grid>
 </UserControl>

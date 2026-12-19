@@ -119,6 +119,8 @@ public partial class ToolsViewModel : ViewModelBase
 
     public ContentDecompileViewModel ContentDecompile { get; }
 
+    public PackBuilderViewModel PackBuilder { get; }
+
     public ProxySettingsViewModel Proxy { get; }
 
     public CredentialsViewModel Credentials { get; }
@@ -128,16 +130,19 @@ public partial class ToolsViewModel : ViewModelBase
     public bool IsToolListVisible => SelectedToolId == null;
     public bool IsToolSelected => SelectedToolId != null;
     public bool IsContentToolSelected => SelectedToolId == "content";
+    public bool IsPackBuilderToolSelected => SelectedToolId == "packbuilder";
     public bool IsProxyToolSelected => SelectedToolId == "proxy";
     public bool IsCredentialsToolSelected => SelectedToolId == "credentials";
     public string SelectedToolTitle => SelectedToolId switch
     {
+        "packbuilder" => Loc.T("tools.packbuilder.name"),
         "proxy" => Loc.T("tools.proxy.name"),
         "credentials" => "Учётные данные",
         _ => Loc.T("tools.content.name")
     };
     public string SelectedToolDescription => SelectedToolId switch
     {
+        "packbuilder" => Loc.T("tools.packbuilder.desc"),
         "proxy" => Loc.T("tools.proxy.desc"),
         "credentials" => "Сохранённые пароли, токены и статус авторизации аккаунтов.",
         _ => Loc.T("tools.content.desc")
@@ -145,16 +150,18 @@ public partial class ToolsViewModel : ViewModelBase
 
     public ToolsViewModel(Robuster.Modding.ModManager? modManager = null, ProxySettingsService? proxySettings = null,
                           AccountRepository? accountRepo = null, AuthApiClient? authApi = null,
-                          Extensibility.AddonManager? addons = null)
+                          Extensibility.AddonManager? addons = null, Action? onPackInstalled = null)
     {
         Tools =
         [
             new ToolInfo("content", Loc.T("tools.content.name"), Loc.T("tools.content.desc"), "terminal"),
+            new ToolInfo("packbuilder", Loc.T("tools.packbuilder.name"), Loc.T("tools.packbuilder.desc"), "brush"),
             new ToolInfo("proxy", Loc.T("tools.proxy.name"), Loc.T("tools.proxy.desc"), "globe"),
             new ToolInfo("credentials", "Учётные данные", "Пароли, токены и статус аккаунтов SS14.", "key")
         ];
         AddonCommands = addons?.Commands ?? [];
         ContentDecompile = new ContentDecompileViewModel(modManager);
+        PackBuilder = new PackBuilderViewModel(onPackInstalled);
         Proxy = new ProxySettingsViewModel(proxySettings ?? new ProxySettingsService(new ConfigRepository(new DatabaseService())));
         Credentials = new CredentialsViewModel(accountRepo ?? new AccountRepository(new DatabaseService()), authApi);
     }
@@ -164,6 +171,7 @@ public partial class ToolsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsToolListVisible));
         OnPropertyChanged(nameof(IsToolSelected));
         OnPropertyChanged(nameof(IsContentToolSelected));
+        OnPropertyChanged(nameof(IsPackBuilderToolSelected));
         OnPropertyChanged(nameof(IsProxyToolSelected));
         OnPropertyChanged(nameof(IsCredentialsToolSelected));
         OnPropertyChanged(nameof(SelectedToolTitle));
@@ -181,8 +189,12 @@ public partial class ToolsViewModel : ViewModelBase
     [RelayCommand]
     public void OpenTool(string? toolId)
     {
-        if (Tools.Any(tool => tool.Id == toolId))
-            SelectedToolId = toolId;
+        if (!Tools.Any(tool => tool.Id == toolId)) return;
+        SelectedToolId = toolId;
+        if (toolId == "content")
+            ContentDecompile.EnsureInitialized();
+        else if (toolId == "packbuilder")
+            PackBuilder.EnsureInitialized();
     }
 
     [RelayCommand]
@@ -324,6 +336,14 @@ public partial class ContentDecompileViewModel : ViewModelBase
                 IsChecked = id == "all"
             });
         }
+    }
+
+    private bool _contentInitialized;
+
+    public void EnsureInitialized()
+    {
+        if (_contentInitialized) return;
+        _contentInitialized = true;
         LoadSources();
     }
 

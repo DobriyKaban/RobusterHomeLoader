@@ -58,11 +58,27 @@ public sealed class RuntimeInjectorTests
     [Theory]
     [InlineData(0u, "Успешно")]
     [InlineData(0x80070002u, "Файл сборки payload не найден")]
+    [InlineData(0x80070005u, "Отказано в доступе (проверьте права и антивирус)")]
     [InlineData(0x80008082u, "Hostfxr: не загружен в целевой процесс")]
     [InlineData(0x80131513u, "Не найден метод Initialize()/Entry() и классы [HarmonyPatch]")]
     public void DecodeHResult_ReturnsClearDiagnosticMessages(uint code, string expected)
     {
         Assert.Equal(expected, RuntimeInjectorService.DecodeHResult(code));
+    }
+
+    [Fact]
+    public void GetDiagnostics_ReportsPlatformAndComponentPresence()
+    {
+        var injector = new RuntimeInjectorService();
+        var diag = injector.GetDiagnostics();
+
+        Assert.Equal(OperatingSystem.IsWindows() && Environment.Is64BitProcess, diag.IsPlatformSupported);
+        if (injector.IsInjectorAvailable)
+        {
+            Assert.True(diag.HasBootstrapDll);
+            Assert.True(diag.HasPayloadHelperDll);
+            Assert.False(string.IsNullOrWhiteSpace(diag.BootstrapDirectory));
+        }
     }
 
     [Fact]

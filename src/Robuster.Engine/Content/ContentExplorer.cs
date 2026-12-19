@@ -29,9 +29,13 @@ public sealed class ContentExplorer(string dbPath)
     public static List<ContentDatabaseSource> DiscoverSources()
     {
         var sources = new List<ContentDatabaseSource>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         TryAdd("Robuster Home", Path.Combine(localAppData, "RobusterHomeLoader", "content.db"));
-        TryAdd("Space Station 14 (official launcher)", Path.Combine(localAppData, "SpaceStation14", "content.db"));
+        TryAdd("Space Station 14 (official launcher)", Path.Combine(localAppData, "Space Station 14", "launcher", "content.db"));
+        TryAdd("Space Station 14 (legacy)", Path.Combine(localAppData, "SpaceStation14", "content.db"));
+        TryAdd("Space Station 14 (roaming)", Path.Combine(appData, "Space Station 14", "launcher", "content.db"));
 
         return sources;
 
@@ -39,8 +43,10 @@ public sealed class ContentExplorer(string dbPath)
         {
             try
             {
-                if (File.Exists(path))
-                    sources.Add(new ContentDatabaseSource(title, path, new FileInfo(path).Length));
+                if (!File.Exists(path)) return;
+                var full = Path.GetFullPath(path);
+                if (!seen.Add(full)) return;
+                sources.Add(new ContentDatabaseSource(title, full, new FileInfo(full).Length));
             }
             catch
             {
@@ -319,12 +325,63 @@ public sealed class ContentExplorer(string dbPath)
         }
     }
 
+    public async Task ReadMatchingFilesAsync(
+        long versionId,
+        Func<string, bool> predicate,
+        Action<string, byte[]> onFile,
+        CancellationToken cancellationToken = default)
+    {
+        await using var conn = new SqliteConnection(ConnectionString);
+        await conn.OpenAsync(cancellationToken);
+
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+            SELECT cm.Path, c.Data, c.Compression
+            FROM ContentManifest cm
+            JOIN Content c ON c.Id = cm.ContentId
+            WHERE cm.VersionId = @VersionId
+              AND (cm.Path LIKE '%.rsic'
+                   OR cm.Path LIKE '%meta.json'
+                   OR cm.Path LIKE 'Prototypes/%.yml'
+                   OR cm.Path LIKE 'Resources/Prototypes/%.yml')
+            """;
+        cmd.Parameters.AddWithValue("@VersionId", versionId);
+
+        await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var path = reader.GetString(0);
+            if (!predicate(path)) continue;
+
+            var raw = (byte[])reader[1];
+            var compression = (ContentCompressionScheme)reader.GetInt64(2);
+            var decompressed = compression switch
+            {
+                ContentCompressionScheme.None => raw,
+                ContentCompressionScheme.Deflate => Inflate(raw),
+                ContentCompressionScheme.ZStd => InflateZstd(raw),
+                _ => throw new InvalidDataException($"Unknown compression scheme: {compression}")
+            };
+            onFile(path, decompressed);
+        }
+    }
+
     private static byte[] Inflate(byte[] data)
     {
         using var input = new MemoryStream(data);
         using var deflate = new DeflateStream(input, CompressionMode.Decompress);
         using var output = new MemoryStream();
         deflate.CopyTo(output);
+        return output.ToArray();
+    }
+
+    private static byte[] InflateZstd(byte[] data)
+    {
+        using var input = new MemoryStream(data);
+        using var zstd = new ZStdDecompressStream(input);
+        using var output = new MemoryStream();
+        zstd.CopyTo(output);
         return output.ToArray();
     }
 

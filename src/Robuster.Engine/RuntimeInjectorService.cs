@@ -13,7 +13,14 @@ public sealed record InjectableProcessInfo(int Pid, string ProcessName, string T
         : $"{Title} — {ProcessName} (PID {Pid})";
 }
 
-public sealed record InjectionResult(bool Success, uint ExitCode, string Message);
+public sealed record InjectionResult(bool Success, uint ExitCode, string Message, bool SuggestPreloadFallback = false);
+
+public sealed record RuntimeInjectorDiagnostics(
+    bool IsPlatformSupported,
+    bool HasBootstrapDll,
+    bool HasPayloadHelperDll,
+    string? BootstrapDirectory,
+    bool IsElevated);
 
 public sealed class RuntimeInjectorService
 {
@@ -32,6 +39,9 @@ public sealed class RuntimeInjectorService
     private const uint PageExecuteRead = 0x20;
     private const uint WaitObject0 = 0x00000000;
     private const uint WaitTimeout = 0x00000102;
+
+    private const uint TokenQuery = 0x0008;
+    private const int TokenElevationClass = 20;
 
     private static readonly string[] KnownGameExecutablePrefixes =
     [
@@ -61,24 +71,36 @@ public sealed class RuntimeInjectorService
 
     public bool IsInjectorAvailable => ResolveBootstrapDirectory() != null;
 
-    public string? ResolveBootstrapDirectory()
+    public RuntimeInjectorDiagnostics GetDiagnostics()
     {
-        var candidates = new List<string>
-        {
-            Path.Combine(AppContext.BaseDirectory, "injector"),
-            AppContext.BaseDirectory,
-            Path.Combine(Directory.GetCurrentDirectory(), "injector")
-        };
+        var supported = OperatingSystem.IsWindows() && Environment.Is64BitProcess;
+        var resolved = ResolveBootstrapDirectory();
+        if (resolved != null)
+            return new RuntimeInjectorDiagnostics(supported, true, true, resolved, IsCurrentProcessElevated());
 
-        var cursor = new DirectoryInfo(AppContext.BaseDirectory);
-        for (var i = 0; i < 8 && cursor != null; i++, cursor = cursor.Parent)
+        var hasBootstrap = false;
+        var hasHelper = false;
+        string? partialDir = null;
+
+        foreach (var dir in EnumerateCandidateDirectories())
         {
-            candidates.Add(Path.Combine(cursor.FullName, "injector", "target", "release"));
+            if (!Directory.Exists(dir)) continue;
+            var boot = File.Exists(Path.Combine(dir, "bootstrap.dll"));
+            var help = File.Exists(Path.Combine(dir, "Payload.HotReload.dll"));
+            if (!boot && !help) continue;
+            hasBootstrap = boot;
+            hasHelper = help;
+            partialDir = Path.GetFullPath(dir);
+            break;
         }
 
-        foreach (var dir in candidates)
+        return new RuntimeInjectorDiagnostics(supported, hasBootstrap, hasHelper, partialDir, IsCurrentProcessElevated());
+    }
+
+    public string? ResolveBootstrapDirectory()
+    {
+        foreach (var dir in EnumerateCandidateDirectories())
         {
-            if (string.IsNullOrWhiteSpace(dir)) continue;
             var bootstrap = Path.Combine(dir, "bootstrap.dll");
             var helper = Path.Combine(dir, "Payload.HotReload.dll");
             if (File.Exists(bootstrap) && File.Exists(helper))
@@ -86,6 +108,62 @@ public sealed class RuntimeInjectorService
         }
 
         return null;
+    }
+
+    private static IEnumerable<string> EnumerateCandidateDirectories()
+    {
+        var candidates = new List<string>
+        {
+            Path.Combine(AppContext.BaseDirectory, "injector"),
+            Path.Combine(AppContext.BaseDirectory, "bin", "injector"),
+            Path.Combine(AppContext.BaseDirectory, "..", "bin", "injector"),
+            AppContext.BaseDirectory,
+            Path.Combine(Directory.GetCurrentDirectory(), "injector"),
+            Path.Combine(Directory.GetCurrentDirectory(), "bin", "injector")
+        };
+
+        var cursor = new DirectoryInfo(AppContext.BaseDirectory);
+        for (var i = 0; i < 8 && cursor != null; i++, cursor = cursor.Parent)
+            candidates.Add(Path.Combine(cursor.FullName, "injector", "target", "release"));
+
+        foreach (var dir in candidates)
+        {
+            if (!string.IsNullOrWhiteSpace(dir))
+                yield return dir;
+        }
+    }
+
+    public static bool IsCurrentProcessElevated()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        var hToken = IntPtr.Zero;
+        try
+        {
+            using var proc = Process.GetCurrentProcess();
+            if (!OpenProcessToken(proc.Handle, TokenQuery, out hToken))
+                return false;
+
+            var size = sizeof(uint);
+            var ptr = Marshal.AllocHGlobal(size);
+            try
+            {
+                if (GetTokenInformation(hToken, TokenElevationClass, ptr, (uint)size, out _))
+                    return Marshal.ReadInt32(ptr) != 0;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(ptr);
+            }
+        }
+        catch
+        {
+        }
+        finally
+        {
+            if (hToken != IntPtr.Zero) CloseHandle(hToken);
+        }
+
+        return false;
     }
 
     public IReadOnlyList<InjectableProcessInfo> FindRunningTargets()
@@ -157,7 +235,21 @@ public sealed class RuntimeInjectorService
 
         var bootstrapDir = ResolveBootstrapDirectory();
         if (bootstrapDir == null)
-            return new InjectionResult(false, 0x80070002, "Компоненты инжектора (bootstrap.dll и Payload.HotReload.dll) не найдены.");
+        {
+            var diag = GetDiagnostics();
+            var missing = (!diag.HasBootstrapDll, !diag.HasPayloadHelperDll) switch
+            {
+                (true, true) => "bootstrap.dll и Payload.HotReload.dll",
+                (true, false) => "bootstrap.dll",
+                (false, true) => "Payload.HotReload.dll",
+                _ => "компоненты инжектора"
+            };
+            return new InjectionResult(
+                false,
+                0x80070002,
+                $"Не найдены {missing}. Проверьте карантин антивируса (Windows Defender), выполните build.bat --publish или переключитесь на режим «При запуске».",
+                SuggestPreloadFallback: true);
+        }
 
         var bootstrapPath = Path.Combine(bootstrapDir, "bootstrap.dll");
         var fullPayloadPath = Path.GetFullPath(payloadDllPath);
@@ -168,7 +260,7 @@ public sealed class RuntimeInjectorService
             if (proc.HasExited)
                 return new InjectionResult(false, 1, $"Процесс PID {pid} уже завершён.");
             if (!HasDotNetRuntimeLoaded(proc))
-                return new InjectionResult(false, 0x80008082, $"В процессе PID {pid} ещё не загружен .NET (hostfxr/coreclr).");
+                return new InjectionResult(false, 0x80008082, $"В процессе PID {pid} ещё не загружен .NET (hostfxr/coreclr). Подождите 1–2 секунды после запуска игры.");
         }
         catch (Exception ex)
         {
@@ -177,7 +269,10 @@ public sealed class RuntimeInjectorService
 
         var hProc = OpenProcess(ProcessCreateThread | ProcessVmOperation | ProcessVmWrite | ProcessQueryInformation | ProcessVmRead, false, (uint)pid);
         if (hProc == IntPtr.Zero)
-            return new InjectionResult(false, 1, "OpenProcess не удался (проверьте права доступа к процессу игры).");
+        {
+            var err = Marshal.GetLastWin32Error();
+            return new InjectionResult(false, (uint)err, BuildWin32FailureMessage("OpenProcess", err), SuggestPreloadFallback: true);
+        }
 
         try
         {
@@ -193,7 +288,10 @@ public sealed class RuntimeInjectorService
 
             var remoteMem = VirtualAllocEx(hProc, IntPtr.Zero, (nuint)ScratchSize, MemCommit | MemReserve, PageReadWrite);
             if (remoteMem == IntPtr.Zero)
-                return new InjectionResult(false, 1, "VirtualAllocEx не удался.");
+            {
+                var err = Marshal.GetLastWin32Error();
+                return new InjectionResult(false, (uint)err, BuildWin32FailureMessage("VirtualAllocEx", err), SuggestPreloadFallback: true);
+            }
 
             try
             {
@@ -208,13 +306,19 @@ public sealed class RuntimeInjectorService
                     (ulong)exitThread);
 
                 if (!WriteProcessMemory(hProc, remoteMem, page, (nuint)page.Length, out _))
-                    return new InjectionResult(false, 1, "WriteProcessMemory не удался.");
+                {
+                    var err = Marshal.GetLastWin32Error();
+                    return new InjectionResult(false, (uint)err, BuildWin32FailureMessage("WriteProcessMemory", err), SuggestPreloadFallback: true);
+                }
 
                 VirtualProtectEx(hProc, remoteMem, DataOffset, PageExecuteRead, out _);
 
                 var hThread = CreateRemoteThread(hProc, IntPtr.Zero, 0, remoteMem, IntPtr.Zero, 0, out _);
                 if (hThread == IntPtr.Zero)
-                    return new InjectionResult(false, 1, "CreateRemoteThread не удался.");
+                {
+                    var err = Marshal.GetLastWin32Error();
+                    return new InjectionResult(false, (uint)err, BuildWin32FailureMessage("CreateRemoteThread", err), SuggestPreloadFallback: true);
+                }
 
                 try
                 {
@@ -235,7 +339,17 @@ public sealed class RuntimeInjectorService
 
                     var desc = DecodeHResult(exitCode);
                     _logger.Warning("Injection returned 0x{Code:X8} ({Desc}) for {Payload}", exitCode, desc, fullPayloadPath);
-                    return new InjectionResult(false, exitCode, $"Ошибка инжекта 0x{exitCode:X8}: {desc}");
+                    if (exitCode == 1)
+                    {
+                        return new InjectionResult(
+                            false,
+                            exitCode,
+                            "bootstrap.dll не загрузился в процесс игры (код 1). Возможно, антивирус заблокировал DLL или её заблокировала политика доступа — добавьте папку лаунчера в исключения или используйте режим «При запуске».",
+                            SuggestPreloadFallback: true);
+                    }
+
+                    var suggestFallback = exitCode is 0x80070005 or 0x80070002;
+                    return new InjectionResult(false, exitCode, $"Ошибка инжекта 0x{exitCode:X8}: {desc}", suggestFallback);
                 }
                 finally
                 {
@@ -335,6 +449,7 @@ public sealed class RuntimeInjectorService
         0 => "Успешно",
         1 => "Ошибка bootstrap-стаба (LoadLibrary/GetProcAddress)",
         0x80070002 => "Файл сборки payload не найден",
+        0x80070005 => "Отказано в доступе (проверьте права и антивирус)",
         0x80131522 => "Целевой тип не найден в сборке",
         0x80131513 => "Не найден метод Initialize()/Entry() и классы [HarmonyPatch]",
         0x80008081 => "Hostfxr: InvalidArgFailure",
@@ -342,6 +457,22 @@ public sealed class RuntimeInjectorService
         0x80008085 => "Hostfxr: несовместимый runtimeconfig",
         _ => "Исключение CLR или ошибка инициализации мода"
     };
+
+    private static string BuildWin32FailureMessage(string step, int win32Error)
+    {
+        if (win32Error == 5)
+        {
+            var elevationTip = IsCurrentProcessElevated()
+                ? "Возможна блокировка антивирусом/защитником (Windows Defender) — добавьте папку лаунчера в исключения или используйте режим «При запуске»."
+                : "Запустите лаунчер от имени администратора (или добавьте папку лаунчера в исключения антивируса) либо переключитесь на режим «При запуске».";
+            return $"{step}: отказано в доступе (Win32 5). {elevationTip}";
+        }
+
+        if (win32Error == 87)
+            return $"{step}: процесс уже недоступен или завершён (Win32 87). Обновите список процессов.";
+
+        return $"{step}: ошибка Win32 ({win32Error}). Возможна блокировка антивирусом — при повторении используйте режим «При запуске».";
+    }
 
     private static bool HasDotNetRuntimeLoaded(Process proc)
     {
@@ -396,5 +527,11 @@ public sealed class RuntimeInjectorService
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool OpenProcessToken(IntPtr processHandle, uint desiredAccess, out IntPtr tokenHandle);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool GetTokenInformation(IntPtr tokenHandle, int tokenInformationClass, IntPtr tokenInformation, uint tokenInformationLength, out uint returnLength);
 }
 
