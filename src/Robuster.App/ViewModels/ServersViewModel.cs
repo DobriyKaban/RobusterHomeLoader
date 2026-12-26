@@ -154,17 +154,11 @@ public partial class ServersViewModel : ViewModelBase
 
     private async Task QueryServerDetailsAsync(ServerItemViewModel server)
     {
-        server.IsDetailsLoading = true;
-        server.DetailsError = null;
-        try
-        {
-            await ServerItemViewModel.LoadDetailsAsync(_hubApi, server);
-        }
-        finally
-        {
-            server.IsDetailsLoading = false;
-        }
+        await ServerItemViewModel.LoadDetailsAsync(_hubApi, server);
     }
+
+    [RelayCommand]
+    public void OpenLink(string? url) => ShellOpen.OpenUrl(url);
 
     [RelayCommand]
     public async Task CopyAddressAsync(string? address)

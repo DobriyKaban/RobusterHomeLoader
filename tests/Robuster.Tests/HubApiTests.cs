@@ -19,6 +19,76 @@ public class HubApiTests
     }
 
     [Fact]
+    public void FixupBuildDownloadUrl_Populates_Acz_Urls_When_Server_Returns_Empty_Strings()
+    {
+        const string json = """
+        {
+          "connect_address": "",
+          "auth": { "mode": "Required", "public_key": "ZLVYmMF/lD44L0kHd1U0WMe1ackYnca7RrZ+WJh6Vi8=" },
+          "build": {
+            "engine_version": "299.3.0",
+            "fork_id": "custom",
+            "version": "FAA46BF4BC693C44D3CE26DB08A0C23F1AFF117C2E136D6BC8F0324F23D17F60",
+            "download_url": "",
+            "manifest_download_url": "",
+            "manifest_url": "",
+            "acz": true,
+            "hash": "",
+            "manifest_hash": "FAA46BF4BC693C44D3CE26DB08A0C23F1AFF117C2E136D6BC8F0324F23D17F60"
+          },
+          "desc": "Just another server, don't mind me!"
+        }
+        """;
+
+        var info = JsonSerializer.Deserialize<ServerInfo>(json, Robuster.Core.LauncherHttp.JsonOptions);
+        Assert.NotNull(info);
+
+        HubApiClient.FixupBuildDownloadUrl(info, "localhost");
+
+        Assert.NotNull(info.Build);
+        Assert.Equal("http://localhost:1212/manifest.txt", info.Build.ManifestUrl);
+        Assert.Equal("http://localhost:1212/download", info.Build.ManifestDownloadUrl);
+        Assert.Equal("http://localhost:1212/client.zip", info.Build.DownloadUrl);
+    }
+
+    [Fact]
+    public async Task EnsureContentDownloadedAsync_Acz_Does_Not_Mask_Manifest_Error_With_ClientZip_404()
+    {
+        var requestedUrls = new List<string>();
+        var handler = new StubHttpHandler(req =>
+        {
+            var url = req.RequestUri!.ToString();
+            requestedUrls.Add(url);
+            if (url.EndsWith("/manifest.txt", StringComparison.Ordinal))
+                return new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
+        });
+
+        using var httpClient = new HttpClient(handler);
+        var manager = new Robuster.Engine.ContentManager(httpClient);
+        var build = new ServerBuildInformation(
+            "299.3.0",
+            "custom",
+            "1",
+            "http://localhost:1212/client.zip",
+            "http://localhost:1212/manifest.txt",
+            "http://localhost:1212/download",
+            "",
+            "FAA46BF4BC693C44D3CE26DB08A0C23F1AFF117C2E136D6BC8F0324F23D17F60",
+            true);
+
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => manager.EnsureContentDownloadedAsync(build));
+        Assert.Equal(System.Net.HttpStatusCode.InternalServerError, ex.StatusCode);
+        Assert.DoesNotContain(requestedUrls, url => url.EndsWith("/client.zip", StringComparison.Ordinal));
+    }
+
+    private sealed class StubHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> responder) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(responder(request));
+    }
+
+    [Fact]
     public async Task Can_Fetch_Live_Hub_Servers()
     {
         var client = new HubApiClient();

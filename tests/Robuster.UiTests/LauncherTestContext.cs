@@ -107,7 +107,13 @@ internal sealed class LauncherTestContext : IDisposable
                 {
                     Content = JsonContent.Create(new ServerInfo
                     {
-                        Description = "Спокойный сервер со средним уровнем ролевой игры. Присоединяйтесь к экипажу: стройте, исследуйте и поддерживайте станцию в рабочем состоянии.",
+                        Description = "Спокойный сервер со средним уровнем ролевой игры. Сайт: https://wiki.station.example/rules",
+                        Links =
+                        [
+                            new ServerInfoLink("Discord", "discord", "https://discord.gg/station-example"),
+                            new ServerInfoLink("GitHub", "github", "https://github.com/station-example/ss14"),
+                            new ServerInfoLink("Unsafe", "web", "javascript:alert(1)")
+                        ],
                         Build = new ServerBuildInformation("256.0.0", "robuster", "1.0", "https://station.example/client.zip", null, null, null, null, false),
                         Auth = new ServerAuthInformation(AuthMode.Required, null)
                     })

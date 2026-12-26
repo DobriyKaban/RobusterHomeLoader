@@ -5,6 +5,14 @@ namespace Robuster.App.Services;
 
 public static class ShellOpen
 {
+    public static void OpenUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)) return;
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return;
+        Open(uri.AbsoluteUri);
+    }
+
     public static void RevealInFolder(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return;

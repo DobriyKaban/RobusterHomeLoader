@@ -31,9 +31,9 @@ public class ContentManager(HttpClient? httpClient = null, ContentDatabase? data
     {
         await InitializeAsync();
 
-        if (!string.IsNullOrEmpty(build.ManifestUrl) &&
-            !string.IsNullOrEmpty(build.ManifestDownloadUrl) &&
-            !string.IsNullOrEmpty(build.ManifestHash))
+        if (!string.IsNullOrWhiteSpace(build.ManifestUrl) &&
+            !string.IsNullOrWhiteSpace(build.ManifestDownloadUrl) &&
+            !string.IsNullOrWhiteSpace(build.ManifestHash))
         {
             try
             {
@@ -41,6 +41,9 @@ public class ContentManager(HttpClient? httpClient = null, ContentDatabase? data
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                if (build.Acz)
+                    throw;
+
                 _logger.Warning(ex, "Delta manifest download failed. Falling back to zip download...");
             }
         }

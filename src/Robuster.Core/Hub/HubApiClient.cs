@@ -66,13 +66,14 @@ public class HubApiClient(HttpClient? httpClient = null)
     public async Task<(ServerInfo? Info, int PingMs)> QueryServerInfoAsync(string serverAddress, CancellationToken cancellationToken = default)
     {
         var sw = Stopwatch.StartNew();
-        var candidates = Constants.DefaultHubUrls
-            .Select(hub => (Url: $"{hub.TrimEnd('/')}/api/servers/info?url={Uri.EscapeDataString(serverAddress)}", RequiresBuild: true))
-            .ToList();
+        var candidates = new List<(string Url, bool RequiresBuild)>();
 
         var httpUri = ParseSs14ToHttp(serverAddress);
         if (httpUri != null)
             candidates.Add((new Uri(httpUri, "info").ToString(), false));
+
+        candidates.AddRange(Constants.DefaultHubUrls
+            .Select(hub => (Url: $"{hub.TrimEnd('/')}/api/servers/info?url={Uri.EscapeDataString(serverAddress)}", RequiresBuild: true)));
 
         foreach (var (url, requiresBuild) in candidates)
         {
@@ -98,22 +99,26 @@ public class HubApiClient(HttpClient? httpClient = null)
         return (null, -1);
     }
 
-    private static void FixupBuildDownloadUrl(ServerInfo info, string serverAddress)
+    public static void FixupBuildDownloadUrl(ServerInfo info, string serverAddress)
     {
         var build = info.Build;
-        if (build == null || (!string.IsNullOrEmpty(build.DownloadUrl) && !build.Acz)) return;
+        if (build == null || (!string.IsNullOrWhiteSpace(build.DownloadUrl) && !build.Acz)) return;
 
         var httpUri = ParseSs14ToHttp(serverAddress);
         if (httpUri == null) return;
 
-        if (string.IsNullOrEmpty(build.DownloadUrl))
+        if (string.IsNullOrWhiteSpace(build.DownloadUrl))
             build = build with { DownloadUrl = new Uri(httpUri, "client.zip").ToString() };
 
         if (build.Acz)
             build = build with
             {
-                ManifestUrl = build.ManifestUrl ?? new Uri(httpUri, "manifest.txt").ToString(),
-                ManifestDownloadUrl = build.ManifestDownloadUrl ?? new Uri(httpUri, "download").ToString()
+                ManifestUrl = string.IsNullOrWhiteSpace(build.ManifestUrl)
+                    ? new Uri(httpUri, "manifest.txt").ToString()
+                    : build.ManifestUrl,
+                ManifestDownloadUrl = string.IsNullOrWhiteSpace(build.ManifestDownloadUrl)
+                    ? new Uri(httpUri, "download").ToString()
+                    : build.ManifestDownloadUrl
             };
 
         info.Build = build;

@@ -113,7 +113,28 @@
                                                                             </Grid>
                                                                             <TextBlock Text="{Binding ConnectionStatus}" FontSize="10" Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
                                                                             <Border Background="{DynamicResource BorderSubtle}" Height="1" />
-                                                                            <TextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" MaxHeight="88" TextTrimming="CharacterEllipsis" />
+                                                                            <ScrollViewer MaxHeight="110" HorizontalScrollBarVisibility="Disabled">
+                                                                                <SelectableTextBlock Text="{Binding DisplayDescription}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" />
+                                                                            </ScrollViewer>
+                                                                            <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding HasLinks}">
+                                                                                <ItemsControl.ItemsPanel>
+                                                                                    <ItemsPanelTemplate>
+                                                                                        <WrapPanel />
+                                                                                    </ItemsPanelTemplate>
+                                                                                </ItemsControl.ItemsPanel>
+                                                                                <ItemsControl.ItemTemplate>
+                                                                                    <DataTemplate x:DataType="vm:ServerLinkViewModel">
+                                                                                        <Button Classes="secondary" Padding="8,4" Margin="0,0,5,5"
+                                                                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenLinkCommand}"
+                                                                                                CommandParameter="{Binding Url}" ToolTip.Tip="{Binding Url}">
+                                                                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                                                <ui:VectorIcon Kind="{Binding IconKey}" Width="11" Height="11" Foreground="{DynamicResource AccentInk}" />
+                                                                                                <TextBlock Text="{Binding Label}" FontSize="10.5" VerticalAlignment="Center" />
+                                                                                            </StackPanel>
+                                                                                        </Button>
+                                                                                    </DataTemplate>
+                                                                                </ItemsControl.ItemTemplate>
+                                                                            </ItemsControl>
                                                                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
                                                                                 <StackPanel Spacing="2">
                                                                                     <TextBlock Classes="eyebrow" Text="ИГРОКИ" FontSize="9" />

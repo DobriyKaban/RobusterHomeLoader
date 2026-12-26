@@ -43,6 +43,12 @@ public record HubServerStatusData(
     [property: JsonPropertyName("preset")] string? Preset
 );
 
+public sealed record ServerInfoLink(
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("icon")] string? Icon,
+    [property: JsonPropertyName("url")] string Url
+);
+
 public class ServerInfo
 {
     [JsonPropertyName("connect_address")]
@@ -56,6 +62,9 @@ public class ServerInfo
 
     [JsonPropertyName("desc")]
     public string? Description { get; set; }
+
+    [JsonPropertyName("links")]
+    public ServerInfoLink[]? Links { get; set; }
 }
 
 public class ServerDisplayItem

@@ -81,5 +81,30 @@ public sealed class ReleaseReadinessTests
             window.Close();
         }
     }
+
+    [AvaloniaFact]
+    public async Task ServersViewModel_LoadsDescriptionAndSanitizedHyperlinksOnSelect()
+    {
+        using var context = new LauncherTestContext();
+        var serversVm = new ServersViewModel(context.Hub, context.Favorites, _ => { });
+
+        for (var i = 0; i < 40 && serversVm.FilteredServers.Count == 0; i++)
+            await Task.Delay(25);
+
+        Assert.NotEmpty(serversVm.FilteredServers);
+        var selected = serversVm.SelectedServer;
+        Assert.NotNull(selected);
+
+        for (var i = 0; i < 40 && !selected!.IsDetailsLoaded; i++)
+            await Task.Delay(25);
+
+        Assert.True(selected!.IsDetailsLoaded);
+        Assert.Contains("Спокойный сервер", selected.DisplayDescription);
+        Assert.True(selected.HasLinks);
+        Assert.Contains(selected.Links, l => l.IconKey == "discord" && l.Label == "Discord");
+        Assert.Contains(selected.Links, l => l.IconKey == "github" && l.Label == "GitHub");
+        Assert.Contains(selected.Links, l => l.IconKey == "wiki" && l.Url.StartsWith("https://wiki.station.example", StringComparison.Ordinal));
+        Assert.DoesNotContain(selected.Links, l => l.Url.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase));
+    }
 }
 

@@ -322,4 +322,7 @@ public partial class HomeViewModel : ViewModelBase
 
     [RelayCommand]
     public void GoToMods() => _onNavigate("mods");
+
+    [RelayCommand]
+    public void OpenLink(string? url) => ShellOpen.OpenUrl(url);
 }

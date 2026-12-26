@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -7,6 +9,8 @@ using Robuster.App.Services;
 using Robuster.Core.Hub;
 
 namespace Robuster.App.ViewModels;
+
+public sealed record ServerLinkViewModel(string Label, string IconKey, string Url);
 
 public partial class ServerItemViewModel : ObservableObject
 {
@@ -43,8 +47,13 @@ public partial class ServerItemViewModel : ObservableObject
     [ObservableProperty] private string? _buildVersion;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DisplayAuth))] private string? _authMode;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionStatus))] private bool _isDetailsLoaded;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionStatus))] private bool _isDetailsLoading;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionStatus), nameof(DisplayDescription))] private bool _isDetailsLoading;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ConnectionStatus))] private string? _detailsError;
+
+    public ObservableCollection<ServerLinkViewModel> Links { get; } = [];
+    public bool HasLinks => Links.Count > 0;
+
+    private static readonly Regex UrlPattern = new(@"https?://[^\s<>\[\]()""']+", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static async Task LoadDetailsAsync(HubApiClient hub, ServerItemViewModel server)
     {
@@ -59,7 +68,7 @@ public partial class ServerItemViewModel : ObservableObject
                 server.DetailsError = "Сервер не ответил на запрос сведений.";
                 return;
             }
-            server.DetailedDescription = info.Description?.Trim();
+            server.DetailedDescription = NormalizeDescription(info.Description);
             server.EngineVersion = info.Build?.EngineVersion;
             server.ForkId = info.Build?.ForkId;
             server.BuildVersion = info.Build?.Version;
@@ -70,6 +79,7 @@ public partial class ServerItemViewModel : ObservableObject
                 Robuster.Core.Hub.AuthMode.Disabled => "Без авторизации",
                 _ => "Требования к аккаунту не указаны"
             };
+            server.ApplyLinks(info.Links, info.Description);
             server.PingMs = ping;
             server.IsDetailsLoaded = true;
         }
@@ -81,6 +91,96 @@ public partial class ServerItemViewModel : ObservableObject
         {
             server.IsDetailsLoading = false;
         }
+    }
+
+    private static string? NormalizeDescription(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        return raw.Replace("\r\n", "\n").Trim();
+    }
+
+    public void ApplyLinks(IEnumerable<ServerInfoLink>? explicitLinks, string? descriptionText)
+    {
+        Links.Clear();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (explicitLinks != null)
+        {
+            foreach (var link in explicitLinks)
+            {
+                if (!TryBuildSafeUri(link.Url, out var uri)) continue;
+                if (!seen.Add(uri.AbsoluteUri)) continue;
+                Links.Add(new ServerLinkViewModel(
+                    ResolveLinkLabel(link.Name, uri),
+                    ResolveLinkIcon(link.Icon, uri),
+                    uri.AbsoluteUri));
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(descriptionText))
+        {
+            foreach (Match match in UrlPattern.Matches(descriptionText))
+            {
+                var candidate = match.Value.TrimEnd('.', ',', ';', ':', '!', '?', ')', ']', '"', '\'');
+                if (!TryBuildSafeUri(candidate, out var uri)) continue;
+                if (!seen.Add(uri.AbsoluteUri)) continue;
+                Links.Add(new ServerLinkViewModel(
+                    ResolveLinkLabel(null, uri),
+                    ResolveLinkIcon(null, uri),
+                    uri.AbsoluteUri));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasLinks));
+    }
+
+    private static bool TryBuildSafeUri(string? raw, out Uri uri)
+    {
+        if (!string.IsNullOrWhiteSpace(raw) &&
+            Uri.TryCreate(raw.Trim(), UriKind.Absolute, out var parsed) &&
+            (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps))
+        {
+            uri = parsed;
+            return true;
+        }
+        uri = null!;
+        return false;
+    }
+
+    private static string ResolveLinkIcon(string? icon, Uri uri)
+    {
+        var key = icon?.Trim().ToLowerInvariant();
+        if (key is "discord" or "github" or "telegram" or "wiki" or "forum")
+            return key;
+        if (key == "web")
+            return "globe";
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host.Contains("discord.gg") || host.Contains("discord.com") || host.Contains("discordapp.com"))
+            return "discord";
+        if (host.Contains("github.com") || host.Contains("gitlab."))
+            return "github";
+        if (host == "t.me" || host.EndsWith(".t.me") || host.Contains("telegram."))
+            return "telegram";
+        if (host.Contains("wiki"))
+            return "wiki";
+        if (host.Contains("forum"))
+            return "forum";
+        return "globe";
+    }
+
+    private static string ResolveLinkLabel(string? explicitName, Uri uri)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitName))
+            return explicitName.Trim();
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host.StartsWith("www.")) host = host[4..];
+        if (host.Contains("discord.gg") || host.Contains("discord.com")) return "Discord";
+        if (host.Contains("github.com")) return "GitHub";
+        if (host == "t.me" || host.Contains("telegram")) return "Telegram";
+        if (host.Contains("wiki")) return "Wiki";
+        return host;
     }
 
     public string PlayerCountDisplay => MaxPlayers > 0 ? $"{Players} / {MaxPlayers}" : $"{Players}";
@@ -112,8 +212,13 @@ public partial class ServerItemViewModel : ObservableObject
 
     public string ConnectionStatus => IsDetailsLoading ? "Проверяем подключение…" :
         !string.IsNullOrEmpty(DetailsError) ? DetailsError : IsDetailsLoaded ? $"Сервер ответил за {PingDisplay}" : "Сведения из списка серверов";
-    public string DisplayDescription => !string.IsNullOrWhiteSpace(DetailedDescription) ? DetailedDescription :
-        !string.IsNullOrWhiteSpace(Description) ? Description : "Сервер не предоставил описание.";
+    public string DisplayDescription => IsDetailsLoading && string.IsNullOrWhiteSpace(DetailedDescription)
+        ? "Загружаем описание сервера…"
+        : !string.IsNullOrWhiteSpace(DetailedDescription)
+            ? DetailedDescription
+            : !string.IsNullOrWhiteSpace(Description)
+                ? Description
+                : "Сервер не предоставил описание.";
     public string DisplayEngine => string.IsNullOrWhiteSpace(EngineVersion) ? "Версия движка не указана" : $"Robust {EngineVersion}";
     public string DisplayFork => string.IsNullOrWhiteSpace(ForkId) ? "Не указан" : ForkId;
     public string DisplayAuth => string.IsNullOrWhiteSpace(AuthMode) ? "Требования к аккаунту не указаны" : AuthMode;
