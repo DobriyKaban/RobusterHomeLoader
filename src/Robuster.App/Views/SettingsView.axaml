@@ -195,6 +195,83 @@
                                     Content="Открыть аккаунты" FontSize="11.5" Padding="12,6" />
                         </StackPanel>
                     </Border>
+
+                    <Border Classes="panel">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="sectionTitle" Text="{DynamicResource settings.hwid.title}" />
+                                <TextBlock Classes="subtitle" Text="{DynamicResource settings.hwid.subtitle}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Border Classes="notice" Classes.error="{Binding HasHwidError}" Classes.success="{Binding !HasHwidError}"
+                                    IsVisible="{Binding HwidStatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding HwidStatusMessage}" TextWrapping="Wrap" FontSize="11.5" />
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.hwid.enable}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.hwid.enableDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding HwidEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.hwid.bind}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.hwid.bindDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding HwidBindToAccount, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,12,0">
+                                    <TextBlock Text="{DynamicResource settings.hwid.disallowAuth}" FontWeight="SemiBold" FontSize="12.5" />
+                                    <TextBlock Classes="subtitle" Text="{DynamicResource settings.hwid.disallowAuthDesc}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleButton Grid.Column="1" Classes="switch" IsChecked="{Binding HwidDisallowAuth, Mode=TwoWay}" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Background="{DynamicResource BorderSubtle}" Height="1" />
+
+                            <TextBlock Classes="subtitle" FontSize="11" IsVisible="{Binding HwidBindToAccount}"
+                                       Text="{DynamicResource settings.hwid.boundHint}" TextWrapping="Wrap" />
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="eyebrow" Text="{DynamicResource settings.hwid.modern}" />
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBox Text="{Binding HwidModernInput, Mode=TwoWay}" FontFamily="Consolas, Monospace" FontSize="11.5"
+                                             Watermark="64 символов 0-9 / A-F (пусто = случайный)"
+                                             BorderBrush="{DynamicResource BorderDefault}" Margin="0,0,6,0" />
+                                    <Button Grid.Column="1" Classes="subtle" Content="{DynamicResource settings.hwid.generate}"
+                                            Command="{Binding GenerateModernHwidCommand}" Margin="0,0,6,0" Padding="10,6" FontSize="11.5" />
+                                    <Button Grid.Column="2" Classes="secondary" Content="{DynamicResource settings.hwid.apply}"
+                                            Command="{Binding ApplyHwidCommand}" Padding="10,6" FontSize="11.5" />
+                                </Grid>
+                                <TextBlock Text="{DynamicResource settings.hwid.invalid}" FontSize="11" Foreground="{DynamicResource Danger}"
+                                           IsVisible="{Binding IsHwidModernInvalid}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="eyebrow" Text="{DynamicResource settings.hwid.legacy}" />
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBox Text="{Binding HwidLegacyInput, Mode=TwoWay}" FontFamily="Consolas, Monospace" FontSize="11.5"
+                                             Watermark="64 символов 0-9 / A-F (пусто = случайный)"
+                                             BorderBrush="{DynamicResource BorderDefault}" Margin="0,0,6,0" />
+                                    <Button Grid.Column="1" Classes="subtle" Content="{DynamicResource settings.hwid.generate}"
+                                            Command="{Binding GenerateLegacyHwidCommand}" Margin="0,0,6,0" Padding="10,6" FontSize="11.5" />
+                                    <Button Grid.Column="2" Classes="secondary" Content="{DynamicResource settings.hwid.apply}"
+                                            Command="{Binding ApplyHwidCommand}" Padding="10,6" FontSize="11.5" />
+                                </Grid>
+                                <TextBlock Text="{DynamicResource settings.hwid.invalid}" FontSize="11" Foreground="{DynamicResource Danger}"
+                                           IsVisible="{Binding IsHwidLegacyInvalid}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <StackPanel Spacing="10" IsVisible="{Binding IsGuestTab}" MaxWidth="660" HorizontalAlignment="Left" Margin="0,0,0,20">

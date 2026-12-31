@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using Robuster.App.Logging;
 using Robuster.App.Services;
 using Robuster.Core;
+using Robuster.Core.Auth;
 using Robuster.Core.Paths;
 using Robuster.Core.Storage;
 using Robuster.Engine;
@@ -17,6 +18,9 @@ namespace Robuster.App.ViewModels;
 public partial class SettingsViewModel : ViewModelBase
 {
     private readonly ConfigRepository _config;
+    private readonly AccountRepository? _accounts;
+    private readonly Func<Account?>? _getActiveAccount;
+    private readonly Action<Account>? _setActiveAccount;
     private readonly Func<bool> _canClearCache;
     private readonly AssistantViewModel? _assistant;
     private readonly Action? _openAccounts;
@@ -24,6 +28,7 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _suppressThemeSave;
     private bool _suppressAssistantSave;
     private bool _suppressLoggingSave;
+    private bool _suppressHwidSave;
 
     public IReadOnlyList<AddonSectionItem> AddonSections { get; }
     public bool HasAddonSections => AddonSections.Count > 0;
@@ -81,6 +86,15 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _logLoaderTrace;
     [ObservableProperty] private bool _logLauncherFile = true;
     [ObservableProperty] private bool _logLauncherVerbose;
+    [ObservableProperty] private bool _hwidEnabled;
+    [ObservableProperty] private bool _hwidBindToAccount;
+    [ObservableProperty] private bool _hwidDisallowAuth;
+    [ObservableProperty] private string _hwidModernInput = string.Empty;
+    [ObservableProperty] private string _hwidLegacyInput = string.Empty;
+    [ObservableProperty] private bool _isHwidModernInvalid;
+    [ObservableProperty] private bool _isHwidLegacyInvalid;
+    [ObservableProperty] private string? _hwidStatusMessage;
+    [ObservableProperty] private bool _hasHwidError;
     [ObservableProperty] private string _protocolStatusText = string.Empty;
     [ObservableProperty] private bool _isProtocolRegistered;
 
@@ -92,9 +106,14 @@ public partial class SettingsViewModel : ViewModelBase
 
     public SettingsViewModel(ConfigRepository? config = null, Func<bool>? canClearCache = null,
         AssistantViewModel? assistant = null, Action? openAccounts = null,
-        Extensibility.AddonManager? addons = null, Action<string>? openAddonSection = null)
+        Extensibility.AddonManager? addons = null, Action<string>? openAddonSection = null,
+        AccountRepository? accounts = null, Func<Account?>? getActiveAccount = null,
+        Action<Account>? setActiveAccount = null)
     {
         _config = config ?? new ConfigRepository(new DatabaseService());
+        _accounts = accounts;
+        _getActiveAccount = getActiveAccount;
+        _setActiveAccount = setActiveAccount;
         _canClearCache = canClearCache ?? (() => true);
         _assistant = assistant;
         _openAccounts = openAccounts;
@@ -118,6 +137,7 @@ public partial class SettingsViewModel : ViewModelBase
         IsRussian = saved != Loc.English;
         IsEnglish = saved == Loc.English;
         LoadLoggingOptions();
+        LoadHwidOptions();
         RefreshProtocolStatus();
         _ = LoadThemeAsync();
         RefreshParticles();
@@ -171,6 +191,134 @@ public partial class SettingsViewModel : ViewModelBase
     partial void OnLogLoaderTraceChanged(bool value) => PersistLoggingOptions();
     partial void OnLogLauncherFileChanged(bool value) => PersistLoggingOptions();
     partial void OnLogLauncherVerboseChanged(bool value) => PersistLoggingOptions();
+
+    private void LoadHwidOptions()
+    {
+        _suppressHwidSave = true;
+        try
+        {
+            var opts = HwidSpooferOptions.LoadAsync(_config).GetAwaiter().GetResult();
+            HwidEnabled = opts.Enabled;
+            HwidBindToAccount = opts.BindToAccount;
+            HwidDisallowAuth = opts.DisallowAuthHwid;
+
+            if (opts.BindToAccount && _getActiveAccount?.Invoke() is { } account)
+            {
+                HwidModernInput = account.ModernHwid ?? string.Empty;
+                HwidLegacyInput = account.LegacyHwid ?? string.Empty;
+            }
+            else
+            {
+                HwidModernInput = opts.ForcedModernHwid;
+                HwidLegacyInput = opts.ForcedLegacyHwid;
+            }
+
+            IsHwidModernInvalid = !HwidSpooferOptions.IsValidHex(HwidModernInput);
+            IsHwidLegacyInvalid = !HwidSpooferOptions.IsValidHex(HwidLegacyInput);
+        }
+        catch
+        {
+        }
+        finally
+        {
+            _suppressHwidSave = false;
+        }
+    }
+
+    private void PersistHwidFlags()
+    {
+        if (_suppressHwidSave) return;
+
+        var current = new HwidSpooferOptions(
+            HwidEnabled,
+            HwidBindToAccount,
+            HwidModernInput,
+            HwidLegacyInput,
+            HwidDisallowAuth);
+
+        _ = HwidSpooferOptions.SaveAsync(_config, current);
+    }
+
+    partial void OnHwidEnabledChanged(bool value) => PersistHwidFlags();
+
+    partial void OnHwidBindToAccountChanged(bool value)
+    {
+        if (_suppressHwidSave) return;
+        PersistHwidFlags();
+        LoadHwidOptions();
+    }
+
+    partial void OnHwidDisallowAuthChanged(bool value) => PersistHwidFlags();
+
+    partial void OnHwidModernInputChanged(string value)
+    {
+        IsHwidModernInvalid = !HwidSpooferOptions.IsValidHex(value);
+    }
+
+    partial void OnHwidLegacyInputChanged(string value)
+    {
+        IsHwidLegacyInvalid = !HwidSpooferOptions.IsValidHex(value);
+    }
+
+    [RelayCommand]
+    public async Task ApplyHwidAsync()
+    {
+        var modern = (HwidModernInput ?? string.Empty).Trim().ToUpperInvariant();
+        var legacy = (HwidLegacyInput ?? string.Empty).Trim().ToUpperInvariant();
+
+        IsHwidModernInvalid = !HwidSpooferOptions.IsValidHex(modern);
+        IsHwidLegacyInvalid = !HwidSpooferOptions.IsValidHex(legacy);
+
+        if (IsHwidModernInvalid || IsHwidLegacyInvalid)
+        {
+            HasHwidError = true;
+            HwidStatusMessage = Loc.T("settings.hwid.invalid");
+            return;
+        }
+
+        _suppressHwidSave = true;
+        try
+        {
+            HwidModernInput = modern;
+            HwidLegacyInput = legacy;
+        }
+        finally
+        {
+            _suppressHwidSave = false;
+        }
+
+        var options = new HwidSpooferOptions(
+            HwidEnabled,
+            HwidBindToAccount,
+            modern,
+            legacy,
+            HwidDisallowAuth);
+
+        await HwidSpooferOptions.SaveAsync(_config, options);
+
+        if (HwidBindToAccount && _accounts != null && _getActiveAccount?.Invoke() is { } account)
+        {
+            await _accounts.UpdateAccountHwidsAsync(account.UserId, modern, legacy);
+            _setActiveAccount?.Invoke(account with { ModernHwid = modern, LegacyHwid = legacy });
+        }
+
+        HasHwidError = false;
+        HwidStatusMessage = Loc.T("settings.hwid.saved");
+    }
+
+    [RelayCommand]
+    public async Task GenerateModernHwidAsync()
+    {
+        HwidModernInput = HwidSpooferOptions.GenerateRandomHex();
+        await ApplyHwidAsync();
+    }
+
+    [RelayCommand]
+    public async Task GenerateLegacyHwidAsync()
+    {
+        HwidLegacyInput = HwidSpooferOptions.GenerateRandomHex();
+        await ApplyHwidAsync();
+    }
 
     [RelayCommand]
     public void OpenLogFile(string? fileName)

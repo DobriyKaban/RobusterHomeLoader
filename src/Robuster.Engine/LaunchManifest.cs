@@ -12,7 +12,8 @@ public static class LaunchManifest
     public static RobusterLaunchConfig FromSelection(
         IEnumerable<IRobusterMod> activeMods,
         IEnumerable<ResourcePack> activeResourcePacks,
-        GameLoggingOptions? logging = null)
+        GameLoggingOptions? logging = null,
+        RobusterLaunchHwidConfig? hwid = null)
     {
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var mods = new List<string>();
@@ -45,14 +46,17 @@ public static class LaunchManifest
                 logging.SeparateModLogger);
         }
 
-        return new RobusterLaunchConfig(mods, packs, launchLogging);
+        var launchHwid = hwid is { Enabled: true } ? hwid : null;
+
+        return new RobusterLaunchConfig(mods, packs, launchLogging, launchHwid);
     }
 
     public static string? WriteIfNeeded(RobusterLaunchConfig config)
     {
         if (config.ModDllPaths.Count == 0 &&
             config.ResourcePackDirectories.Count == 0 &&
-            config.Logging == null)
+            config.Logging == null &&
+            config.Hwid is not { Enabled: true })
             return null;
 
         LauncherPaths.EnsureDirectories();

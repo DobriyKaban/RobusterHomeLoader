@@ -284,7 +284,10 @@ internal class Program
 
             var hasMods = root.TryGetProperty("mods", out var modsProp) && modsProp.GetArrayLength() > 0;
             var hasPacks = root.TryGetProperty("resource_packs", out var packsProp) && packsProp.GetArrayLength() > 0;
-            return hasMods || hasPacks;
+            var hasHwid = root.TryGetProperty("hwid", out var hwidProp)
+                          && hwidProp.TryGetProperty("enabled", out var hwidEnabled)
+                          && hwidEnabled.GetBoolean();
+            return hasMods || hasPacks || hasHwid;
         }
         catch
         {

@@ -51,16 +51,25 @@ public class ModHost
             var hasResourcePacks = doc.RootElement.TryGetProperty("resource_packs", out var resPacksElement)
                                    && resPacksElement.GetArrayLength() > 0;
 
-            if (HasActiveMods || hasResourcePacks)
+            HwidSpoofer.ConfigureFromJson(json);
+            var hasHwidSpoof = HwidSpoofer.IsEnabled;
+
+            if (HasActiveMods || hasResourcePacks || hasHwidSpoof)
             {
                 StealthManager.RegisterInfrastructureAssemblies();
                 StealthManager.RegisterHiddenAssembly(typeof(ModHost).Assembly);
                 StealthManager.RegisterHiddenAssembly(typeof(Harmony).Assembly);
                 SentryPatcher.PatchStealth(Harmony);
                 SentryPatcher.PatchModLoader(Harmony, OnEngineLoaded);
-                SentryPatcher.PatchJammer(Harmony, clientAssembly);
-                ModuleInjector.Attach(Harmony);
+                if (HasActiveMods || hasResourcePacks)
+                {
+                    SentryPatcher.PatchJammer(Harmony, clientAssembly);
+                    ModuleInjector.Attach(Harmony);
+                }
             }
+
+            if (hasHwidSpoof)
+                HwidSpoofer.PatchEngineTypes(Harmony);
 
             if (hasResourcePacks)
             {
@@ -92,6 +101,12 @@ public class ModHost
 
     public void OnEngineLoaded()
     {
+        if (HwidSpoofer.IsEnabled)
+        {
+            SentryPatcher.PatchEngineStealth(Harmony, SharedAssembly);
+            HwidSpoofer.PatchContentTypes(Harmony);
+        }
+
         if (!HasActiveMods) return;
 
         SentryPatcher.PatchEngineStealth(Harmony, SharedAssembly);

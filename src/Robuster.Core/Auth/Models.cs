@@ -18,7 +18,9 @@ public record Account(
     bool IsActive = false,
     bool IsGuest = false,
     string? SavedPassword = null,
-    string? DisplayToken = null)
+    string? DisplayToken = null,
+    string? ModernHwid = null,
+    string? LegacyHwid = null)
 {
     public AccountStatus Status
     {

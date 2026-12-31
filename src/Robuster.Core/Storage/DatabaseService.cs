@@ -41,7 +41,9 @@ public class DatabaseService : IDisposable
                 CreatedAt TEXT NOT NULL,
                 IsActive INTEGER NOT NULL DEFAULT 0,
                 IsGuest INTEGER NOT NULL DEFAULT 0,
-                SavedPassword TEXT
+                SavedPassword TEXT,
+                ModernHwid TEXT,
+                LegacyHwid TEXT
             );
 
             CREATE TABLE IF NOT EXISTS Config (
@@ -70,20 +72,25 @@ public class DatabaseService : IDisposable
             """;
         await cmd.ExecuteNonQueryAsync();
 
-        // Миграция: добавить колонку SavedPassword если её нет (для существующих БД)
+        await TryAddColumnAsync(conn, "Accounts", "SavedPassword", "TEXT");
+        await TryAddColumnAsync(conn, "Accounts", "ModernHwid", "TEXT");
+        await TryAddColumnAsync(conn, "Accounts", "LegacyHwid", "TEXT");
+
+        _initialized = true;
+        _logger.Information("Database initialized successfully at {ConnectionString}", _connectionString);
+    }
+
+    private static async Task TryAddColumnAsync(SqliteConnection conn, string table, string column, string type)
+    {
         try
         {
             await using var migrate = conn.CreateCommand();
-            migrate.CommandText = "ALTER TABLE Accounts ADD COLUMN SavedPassword TEXT";
+            migrate.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {type}";
             await migrate.ExecuteNonQueryAsync();
         }
         catch
         {
-            // Колонка уже существует — игнорируем
         }
-
-        _initialized = true;
-        _logger.Information("Database initialized successfully at {ConnectionString}", _connectionString);
     }
 
     public async Task<SqliteConnection> CreateConnectionAsync()

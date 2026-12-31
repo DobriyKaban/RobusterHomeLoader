@@ -5,7 +5,7 @@ namespace Robuster.Core.Storage;
 
 public class AccountRepository(DatabaseService db)
 {
-    private const string AccountColumns = "UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword";
+    private const string AccountColumns = "UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword, ModernHwid, LegacyHwid";
 
     private static Account ReadAccount(SqliteDataReader r) => new(
         Guid.Parse(r.GetString(0)),
@@ -15,7 +15,10 @@ public class AccountRepository(DatabaseService db)
         DateTimeOffset.Parse(r.GetString(4)),
         r.GetInt32(5) == 1,
         r.GetInt32(6) == 1,
-        r.IsDBNull(7) ? null : r.GetString(7)
+        r.IsDBNull(7) ? null : r.GetString(7),
+        null,
+        r.IsDBNull(8) ? null : r.GetString(8),
+        r.IsDBNull(9) ? null : r.GetString(9)
     );
 
     public Task<List<Account>> GetAllAccountsAsync() =>
@@ -37,15 +40,17 @@ public class AccountRepository(DatabaseService db)
     public async Task SaveAccountAsync(Account account)
     {
         await db.ExecuteAsync("""
-            INSERT INTO Accounts (UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword)
-            VALUES (@UserId, @Username, @Token, @TokenExpires, @CreatedAt, @IsActive, @IsGuest, @SavedPassword)
+            INSERT INTO Accounts (UserId, Username, Token, TokenExpires, CreatedAt, IsActive, IsGuest, SavedPassword, ModernHwid, LegacyHwid)
+            VALUES (@UserId, @Username, @Token, @TokenExpires, @CreatedAt, @IsActive, @IsGuest, @SavedPassword, @ModernHwid, @LegacyHwid)
             ON CONFLICT(UserId) DO UPDATE SET
                 Username = excluded.Username,
                 Token = excluded.Token,
                 TokenExpires = excluded.TokenExpires,
                 IsActive = excluded.IsActive,
                 IsGuest = excluded.IsGuest,
-                SavedPassword = excluded.SavedPassword;
+                SavedPassword = excluded.SavedPassword,
+                ModernHwid = COALESCE(excluded.ModernHwid, Accounts.ModernHwid),
+                LegacyHwid = COALESCE(excluded.LegacyHwid, Accounts.LegacyHwid);
             """,
             ("@UserId", account.UserId.ToString()),
             ("@Username", account.Username),
@@ -54,10 +59,19 @@ public class AccountRepository(DatabaseService db)
             ("@CreatedAt", account.CreatedAt.ToString("O")),
             ("@IsActive", account.IsActive ? 1 : 0),
             ("@IsGuest", account.IsGuest ? 1 : 0),
-            ("@SavedPassword", (object?)account.SavedPassword ?? DBNull.Value));
+            ("@SavedPassword", (object?)account.SavedPassword ?? DBNull.Value),
+            ("@ModernHwid", (object?)account.ModernHwid ?? DBNull.Value),
+            ("@LegacyHwid", (object?)account.LegacyHwid ?? DBNull.Value));
 
         if (account.IsActive) await SetActiveAccountAsync(account.UserId);
     }
+
+    public Task UpdateAccountHwidsAsync(Guid userId, string modernHwid, string legacyHwid) =>
+        db.ExecuteAsync(
+            "UPDATE Accounts SET ModernHwid = @ModernHwid, LegacyHwid = @LegacyHwid WHERE UserId = @UserId",
+            ("@UserId", userId.ToString()),
+            ("@ModernHwid", modernHwid),
+            ("@LegacyHwid", legacyHwid));
 
     public Task DeleteAccountAsync(Guid userId) =>
         db.ExecuteAsync("DELETE FROM Accounts WHERE UserId = @UserId", ("@UserId", userId.ToString()));

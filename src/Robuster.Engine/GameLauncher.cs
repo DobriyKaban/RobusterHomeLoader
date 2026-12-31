@@ -18,11 +18,20 @@ public record RobusterLaunchLoggingConfig(
     [property: JsonPropertyName("separate")] bool Separate
 );
 
+public record RobusterLaunchHwidConfig(
+    [property: JsonPropertyName("enabled")] bool Enabled,
+    [property: JsonPropertyName("modern")] string ModernHwid,
+    [property: JsonPropertyName("legacy")] string LegacyHwid,
+    [property: JsonPropertyName("admin_guid")] string AdminGuid
+);
+
 public record RobusterLaunchConfig(
     [property: JsonPropertyName("mods")] List<string> ModDllPaths,
     [property: JsonPropertyName("resource_packs")] List<string> ResourcePackDirectories,
     [property: JsonPropertyName("logging"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    RobusterLaunchLoggingConfig? Logging = null
+    RobusterLaunchLoggingConfig? Logging = null,
+    [property: JsonPropertyName("hwid"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    RobusterLaunchHwidConfig? Hwid = null
 );
 
 public class GameLauncher
@@ -42,11 +51,13 @@ public class GameLauncher
         IReadOnlyDictionary<string, string?>? extraEnvironment = null,
         CancellationToken cancellationToken = default,
         GameLoggingOptions? loggingOptions = null,
-        Action<bool, bool, string>? onGameLogLine = null)
+        Action<bool, bool, string>? onGameLogLine = null,
+        HwidSpooferOptions? hwidOptions = null,
+        RobusterLaunchHwidConfig? hwidConfig = null)
     {
         LauncherPaths.EnsureDirectories();
 
-        var launchConfig = LaunchManifest.FromSelection(activeMods, activeResourcePacks, loggingOptions);
+        var launchConfig = LaunchManifest.FromSelection(activeMods, activeResourcePacks, loggingOptions, hwidConfig);
         var configPath = LaunchManifest.WriteIfNeeded(launchConfig);
 
         var loaderPath = FindLoaderExecutable();
@@ -104,6 +115,9 @@ public class GameLauncher
             startInfo.EnvironmentVariables[LaunchManifest.ConfigEnvironmentVariable] = configPath;
         if (!string.IsNullOrEmpty(overlayZipPath) && File.Exists(overlayZipPath))
             startInfo.EnvironmentVariables["SS14_LOADER_OVERLAY_ZIP"] = overlayZipPath;
+
+        if (hwidOptions?.DisallowAuthHwid == true)
+            startInfo.EnvironmentVariables["ROBUST_AUTH_ALLOW_HWID"] = "0";
 
         if (serverInfo?.Auth?.Mode != AuthMode.Disabled && account is { IsGuest: false, Token: not null and not "" })
         {

@@ -224,7 +224,10 @@ public partial class MainWindowViewModel : ViewModelBase
                     assistant: Assistant,
                     openAccounts: () => SelectNavigationItem(NavigationItems.FirstOrDefault(item => item.Id == "accounts")),
                     addons: _addonManager,
-                    openAddonSection: OpenAddonSectionPage)
+                    openAddonSection: OpenAddonSectionPage,
+                    accounts: _accountRepo,
+                    getActiveAccount: () => ActiveAccount,
+                    setActiveAccount: account => ActiveAccount = account)
             }
         ];
         SelectNavigationItem(NavigationItems[0]);
@@ -616,6 +619,8 @@ public partial class MainWindowViewModel : ViewModelBase
 
             _addonManager.EventBus.Publish(new GameStartingEvent(serverAddress, engineVersion, build.ForkId));
             var loggingOptions = await GameLoggingOptions.LoadAsync(_configRepo);
+            var hwidOptions = await HwidSpooferOptions.LoadAsync(_configRepo);
+            var hwidConfig = await ResolveLaunchHwidConfigAsync(hwidOptions);
             IReadOnlyCollection<IRobusterMod> modsToLaunch = ModEnabledState.IsRuntimeInjectionMode(_configRepo)
                 ? Array.Empty<IRobusterMod>()
                 : _modManager.Mods;
@@ -632,7 +637,9 @@ public partial class MainWindowViewModel : ViewModelBase
                             : Serilog.Events.LogEventLevel.Information;
                     var source = isLoader ? "loader" : (isError ? "game:err" : "game");
                     Robuster.App.Logging.LauncherLogFeed.Append(level, source, line);
-                });
+                },
+                hwidOptions,
+                hwidConfig);
             _runtimeInjector.TrackGameProcess(process);
             RefreshCachedModsProcesses();
             RunningGameCount++;
@@ -658,6 +665,51 @@ public partial class MainWindowViewModel : ViewModelBase
             IsBusy = false;
             DownloadProgress = 0;
         }
+    }
+
+    private async Task<RobusterLaunchHwidConfig?> ResolveLaunchHwidConfigAsync(HwidSpooferOptions options)
+    {
+        if (!options.Enabled)
+            return null;
+
+        string modern;
+        string legacy;
+
+        if (options.BindToAccount && ActiveAccount is { } account)
+        {
+            modern = HwidSpooferOptions.NormalizeHex(account.ModernHwid);
+            legacy = HwidSpooferOptions.NormalizeHex(account.LegacyHwid);
+            var changed = false;
+
+            if (string.IsNullOrEmpty(modern))
+            {
+                modern = HwidSpooferOptions.GenerateRandomHex();
+                changed = true;
+            }
+
+            if (string.IsNullOrEmpty(legacy))
+            {
+                legacy = HwidSpooferOptions.GenerateRandomHex();
+                changed = true;
+            }
+
+            if (changed)
+            {
+                await _accountRepo.UpdateAccountHwidsAsync(account.UserId, modern, legacy);
+                ActiveAccount = account with { ModernHwid = modern, LegacyHwid = legacy };
+                _logger.Information("Generated and bound HWIDs for account {Username}", account.Username);
+            }
+        }
+        else
+        {
+            modern = HwidSpooferOptions.NormalizeHex(options.ForcedModernHwid);
+            legacy = HwidSpooferOptions.NormalizeHex(options.ForcedLegacyHwid);
+            if (string.IsNullOrEmpty(legacy))
+                legacy = HwidSpooferOptions.GenerateRandomHex();
+        }
+
+        var adminGuid = ActiveAccount?.UserId.ToString() ?? string.Empty;
+        return new RobusterLaunchHwidConfig(true, modern, legacy, adminGuid);
     }
 
     [RelayCommand]
